@@ -4,10 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// The languages SafeRide Campus speaks: English and Urdu.
 ///
-/// Urdu strings render inside the existing left-to-right layout — the app
-/// does not switch to a right-to-left layout (the same approach as
-/// Hisaab Kitaab). Urdu text itself still reads right-to-left inside its
-/// own runs, as Flutter renders it; only the surrounding layout stays LTR.
+/// Urdu mirrors the whole layout to right-to-left (see main.dart), so
+/// rows, navigation and actions start from the right. Directional
+/// icons (forward chevrons, route arrows) flip with it through
+/// AppTheme.forwardChevron and AppTheme.routeArrow. Digits stay
+/// Western (0-9) in both languages: one digit system, never mixed.
 enum AppLanguage {
   english('en', 'English'),
   urdu('ur', 'اردو');
