@@ -274,8 +274,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                trailing: const Icon(
-                  Icons.chevron_right,
+                trailing: Icon(
+                  AppTheme.forwardChevron(context),
                   color: Colors.white,
                 ),
                 onTap: _openSos,
@@ -291,7 +291,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 l10n.sosEmergency,
                 style: const TextStyle(
                   fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               style: ElevatedButton.styleFrom(
@@ -328,7 +328,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             _pass!.statusLabel,
                           ),
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: Icon(AppTheme.forwardChevron(context)),
               onTap: _openPass,
             ),
           ),
@@ -348,7 +348,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         admin.studentCount,
                       ),
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: Icon(AppTheme.forwardChevron(context)),
               onTap: _openAdminDashboard,
             ),
           ),
@@ -362,7 +362,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ? l10n.driverModeEmpty
                     : l10n.studentsBoardedToday(boardedToday),
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: Icon(AppTheme.forwardChevron(context)),
               onTap: _openDriverMode,
             ),
           ),
@@ -378,7 +378,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ? l10n.gpsAvailable
                         : l10n.gpsUnavailable,
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: Icon(AppTheme.forwardChevron(context)),
               onTap: _openLiveMap,
             ),
           ),
@@ -399,7 +399,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             announcements.announcements.first.title,
                           ),
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: Icon(AppTheme.forwardChevron(context)),
               onTap: _openAnnouncements,
             ),
           ),
@@ -492,12 +492,12 @@ class _RouteCard extends StatelessWidget {
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
+                    horizontal: 8,
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
                     color: _statusColor(context).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppTheme.tagRadius),
                   ),
                   child: Text(
                     prediction.label,
@@ -510,12 +510,12 @@ class _RouteCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text('${route.from} → ${route.to}'),
+            Text('${route.from} ${AppTheme.routeArrow(context)} ${route.to}'),
             Text(l10n.departs(route.departureLabel)),
             if (usesRecordedHistory)
               Text(
                 l10n.predictionFromRecorded,
-                style: const TextStyle(fontStyle: FontStyle.italic),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             const SizedBox(height: 12),
             Row(
