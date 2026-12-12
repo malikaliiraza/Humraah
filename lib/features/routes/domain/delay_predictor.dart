@@ -84,3 +84,21 @@ class DelayPredictor {
     return DelayConfidence.low;
   }
 }
+
+/// Whether a delay badge is meaningful for [route] at [now].
+///
+/// A delay only matters near the departure: from 90 minutes before it
+/// (students deciding when to leave) until 90 minutes after it (the
+/// bus is on the road). Outside that window the card shows the
+/// scheduled time with no "Delayed" claim — a 7:30 AM bus is not
+/// "delayed" at 12:23 AM, and a 5:00 PM bus is not delayed at noon.
+bool delayBadgeRelevant(BusRoute route, DateTime now) {
+  final departure = DateTime(
+    now.year,
+    now.month,
+    now.day,
+  ).add(Duration(minutes: route.departureMinutes));
+  final diff = now.difference(departure);
+  return diff >= const Duration(minutes: -90) &&
+      diff <= const Duration(minutes: 90);
+}
