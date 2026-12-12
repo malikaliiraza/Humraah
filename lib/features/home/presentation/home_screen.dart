@@ -5,6 +5,7 @@ import '../../../core/app_localization.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/humrah_logo.dart';
 import '../../../core/page_container.dart';
+import '../../../core/role_gate.dart';
 import '../../admin/data/admin_repository.dart';
 import '../../admin/presentation/admin_dashboard_screen.dart';
 import '../../announcements/data/announcement_repository.dart';
@@ -82,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final wide = constraints.maxWidth > 640;
-                    final logo = HumrahLogo(size: wide ? 168 : 144);
+                    final logo = HumrahLogo(size: wide ? 192 : 160);
                     final text = Column(
                       crossAxisAlignment: wide
                           ? CrossAxisAlignment.start
@@ -156,34 +157,35 @@ class _HomeScreenState extends State<HomeScreen> {
                 ('$boarded', l10n.boardedToday),
                 ('${announcements.unreadCount}', l10n.unreadAlerts),
               ];
-              return GridView.count(
-                crossAxisCount: columns,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.65,
+              final itemWidth =
+                  (constraints.maxWidth - (columns - 1) * 12) / columns;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
                 children: [
                   for (final (value, label) in stats)
-                    Card(
-                      margin: EdgeInsets.zero,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(value,
-                                style: const TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppTheme.primaryTeal,
-                                    fontFeatures: [
-                                      FontFeature.tabularFigures()
-                                    ])),
-                            Text(label,
-                                style: Theme.of(context).textTheme.bodySmall),
-                          ],
+                    SizedBox(
+                      width: itemWidth,
+                      child: Card(
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(value,
+                                  style: const TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.primaryTeal,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures()
+                                      ])),
+                              Text(label,
+                                  style: Theme.of(context).textTheme.bodySmall),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -209,6 +211,9 @@ class _HomeScreenState extends State<HomeScreen> {
             SectionTitle(l10n.quickActions),
             LayoutBuilder(builder: (context, constraints) {
               final columns = constraints.maxWidth > 760 ? 3 : 2;
+              final role = auth.role ?? UserRole.student;
+              // Role gating: students and parents never see transport
+              // office, driver mode or scanning here.
               final actions = <(IconData, String, String, VoidCallback)>[
                 (
                   Icons.badge,
@@ -223,30 +228,45 @@ class _HomeScreenState extends State<HomeScreen> {
                   () => _push(const DigitalPassScreen()),
                 ),
                 (
-                  Icons.qr_code_scanner,
-                  l10n.scanTicketConductor,
-                  l10n.howStep3Body,
-                  () => _push(const QrScanScreen()),
+                  Icons.my_location,
+                  l10n.navLiveTrack,
+                  l10n.howStep2Body,
+                  () => widget.onOpenTab?.call(1),
                 ),
                 (
-                  Icons.directions_bus,
-                  l10n.driverMode,
-                  boarded == 0
-                      ? l10n.driverModeEmpty
-                      : l10n.studentsBoardedToday(boarded),
-                  () => _push(const DriverModeScreen()),
+                  Icons.route,
+                  l10n.navRoutes,
+                  l10n.howStep1Body,
+                  () => widget.onOpenTab?.call(2),
                 ),
-                (
-                  Icons.admin_panel_settings,
-                  l10n.transportOffice,
-                  admin.busCount == 0 &&
-                          admin.driverCount == 0 &&
-                          admin.studentCount == 0
-                      ? l10n.transportOfficeEmpty
-                      : l10n.officeCounts(admin.busCount, admin.driverCount,
-                          admin.studentCount),
-                  () => _push(const AdminDashboardScreen()),
-                ),
+                if (role.canScanTickets)
+                  (
+                    Icons.qr_code_scanner,
+                    l10n.scanTicketConductor,
+                    l10n.howStep3Body,
+                    () => _push(const QrScanScreen()),
+                  ),
+                if (role.canUseDriverTools)
+                  (
+                    Icons.directions_bus,
+                    l10n.driverMode,
+                    boarded == 0
+                        ? l10n.driverModeEmpty
+                        : l10n.studentsBoardedToday(boarded),
+                    () => _push(const DriverModeScreen()),
+                  ),
+                if (role.canUseOfficeTools)
+                  (
+                    Icons.admin_panel_settings,
+                    l10n.transportOffice,
+                    admin.busCount == 0 &&
+                            admin.driverCount == 0 &&
+                            admin.studentCount == 0
+                        ? l10n.transportOfficeEmpty
+                        : l10n.officeCounts(admin.busCount, admin.driverCount,
+                            admin.studentCount),
+                    () => _push(const AdminDashboardScreen()),
+                  ),
                 (
                   Icons.campaign,
                   l10n.announcements,
@@ -266,43 +286,44 @@ class _HomeScreenState extends State<HomeScreen> {
                   () => _push(const SosScreen()),
                 ),
               ];
-              return GridView.count(
-                crossAxisCount: columns,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: columns == 3 ? 1.3 : 0.95,
+              final itemWidth =
+                  (constraints.maxWidth - (columns - 1) * 12) / columns;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
                 children: [
                   for (final (icon, title, body, onTap) in actions)
-                    Card(
-                      margin: EdgeInsets.zero,
-                      child: InkWell(
-                        onTap: onTap,
-                        borderRadius: BorderRadius.circular(AppTheme.radius),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(icon,
-                                  color: title == l10n.sosEmergency
-                                      ? AppTheme.dangerRed
-                                      : AppTheme.primaryTeal),
-                              const SizedBox(height: 8),
-                              Text(title,
-                                  style: Theme.of(context).textTheme.titleSmall,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis),
-                              const SizedBox(height: 4),
-                              Expanded(
-                                child: Text(body,
+                    SizedBox(
+                      width: itemWidth,
+                      child: Card(
+                        margin: EdgeInsets.zero,
+                        child: InkWell(
+                          onTap: onTap,
+                          borderRadius: BorderRadius.circular(AppTheme.radius),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (icon == Icons.sos)
+                                  AppTheme.sosIcon(color: AppTheme.dangerRed)
+                                else
+                                  Icon(icon, color: AppTheme.primaryTeal),
+                                const SizedBox(height: 8),
+                                Text(title,
+                                    style:
+                                        Theme.of(context).textTheme.titleSmall,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis),
+                                const SizedBox(height: 4),
+                                Text(body,
                                     style:
                                         Theme.of(context).textTheme.bodySmall,
                                     maxLines: 3,
                                     overflow: TextOverflow.ellipsis),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
