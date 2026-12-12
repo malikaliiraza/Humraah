@@ -5,7 +5,9 @@ import '../../core/app_localization.dart';
 import '../../core/app_theme.dart';
 import '../../core/humrah_logo.dart';
 import '../../core/page_container.dart';
+import '../../core/role_gate.dart';
 import '../admin/presentation/admin_dashboard_screen.dart';
+import '../admin/presentation/admin_reports_screen.dart';
 import '../announcements/presentation/announcements_screen.dart';
 import '../attendance/presentation/driver_mode_screen.dart';
 import '../auth/auth_service.dart';
@@ -41,6 +43,10 @@ class MoreScreen extends StatelessWidget {
     void push(Widget screen) => Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
 
+    final role = auth.role ?? UserRole.student;
+    // Role gating: students and parents do not see transport office,
+    // driver mode or scanning. Changing the role above re-gates this
+    // list immediately.
     final tools = <(IconData, String, VoidCallback)>[
       (Icons.badge, l10n.myBusPass, () => push(const DigitalPassScreen())),
       (
@@ -48,21 +54,26 @@ class MoreScreen extends StatelessWidget {
         l10n.openAnnouncements,
         () => push(const AnnouncementsScreen())
       ),
-      (
-        Icons.admin_panel_settings,
-        l10n.transportOffice,
-        () => push(const AdminDashboardScreen())
-      ),
-      (
-        Icons.directions_bus,
-        l10n.driverMode,
-        () => push(const DriverModeScreen())
-      ),
-      (
-        Icons.qr_code_scanner,
-        l10n.scanTicketConductor,
-        () => push(const QrScanScreen())
-      ),
+      if (role.canUseOfficeTools) ...[
+        (
+          Icons.admin_panel_settings,
+          l10n.transportOffice,
+          () => push(const AdminDashboardScreen())
+        ),
+        (Icons.bar_chart, l10n.reports, () => push(const AdminReportsScreen())),
+      ],
+      if (role.canUseDriverTools)
+        (
+          Icons.directions_bus,
+          l10n.driverMode,
+          () => push(const DriverModeScreen())
+        ),
+      if (role.canScanTickets)
+        (
+          Icons.qr_code_scanner,
+          l10n.scanTicketConductor,
+          () => push(const QrScanScreen())
+        ),
       (Icons.sos, l10n.sosEmergency, () => push(const SosScreen())),
     ];
     final info = <(IconData, String, InfoKind)>[
@@ -74,7 +85,6 @@ class MoreScreen extends StatelessWidget {
 
     return SingleChildScrollView(
       child: PageContainer(
-        maxWidth: 760,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -156,7 +166,9 @@ class MoreScreen extends StatelessWidget {
                   for (var i = 0; i < tools.length; i++) ...[
                     if (i > 0) const Divider(indent: 56),
                     ListTile(
-                      leading: Icon(tools[i].$1),
+                      leading: tools[i].$1 == Icons.sos
+                          ? AppTheme.sosIcon()
+                          : Icon(tools[i].$1),
                       title: Text(tools[i].$2),
                       trailing: Icon(AppTheme.forwardChevron(context)),
                       onTap: tools[i].$3,
