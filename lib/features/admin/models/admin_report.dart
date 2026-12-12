@@ -335,7 +335,7 @@ class AdminReport {
       ReportPeriod.allTime => l10n.allTime,
     };
     final lines = <String>[
-      'SafeRide Campus admin report',
+      'Humrah admin report',
       'University: $universityName',
       'Period: $periodLabel',
       'Generated: ${_dateKey(generatedAt)}',
