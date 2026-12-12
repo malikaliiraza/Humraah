@@ -32,91 +32,101 @@ class SignInScreen extends StatelessWidget {
     final languageService = context.watch<LanguageService>();
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: PageContainer(
-            maxWidth: 560,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: SegmentedButton<AppLanguage>(
-                    showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(
-                        value: AppLanguage.english,
-                        label: Text('English'),
-                      ),
-                      ButtonSegment(
-                        value: AppLanguage.urdu,
-                        label: Text('اردو'),
-                      ),
-                    ],
-                    selected: {languageService.language},
-                    onSelectionChanged: (s) =>
-                        languageService.setLanguage(s.first),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Center(child: HumrahLogo(size: 168)),
-                const SizedBox(height: 24),
-                Text(
-                  l10n.signInTitle,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.signInBody,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 24),
-                OutlinedButton.icon(
-                  onPressed: auth.busy ? null : () => _google(context),
-                  icon: const _GoogleMark(),
-                  label: Text(l10n.continueWithGoogle),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: AppTheme.primaryTeal),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: auth.busy
-                      ? null
-                      : () => context.read<AuthService>().continueAsGuest(),
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                  ),
-                  child: Text(l10n.continueAsGuest),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  l10n.guestDemoNote,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                if (!auth.googleAvailable) ...[
-                  const SizedBox(height: 16),
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.info_outline),
-                      title: Text(
-                        l10n.googleSetupNotice,
-                        style: Theme.of(context).textTheme.bodyMedium,
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: PageContainer(
+                maxWidth: 560,
+                alignment: Alignment.center,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: SegmentedButton<AppLanguage>(
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment(
+                            value: AppLanguage.english,
+                            label: Text('English'),
+                          ),
+                          ButtonSegment(
+                            value: AppLanguage.urdu,
+                            label: Text('اردو'),
+                          ),
+                        ],
+                        selected: {languageService.language},
+                        onSelectionChanged: (s) =>
+                            languageService.setLanguage(s.first),
                       ),
                     ),
-                  ),
-                ],
-                const SizedBox(height: 24),
-                Text(
-                  l10n.versionLabel,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall,
+                    const SizedBox(height: 16),
+                    const Center(child: HumrahLogo(size: 168)),
+                    const SizedBox(height: 24),
+                    Text(
+                      l10n.signInTitle,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.signInBody,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 24),
+                    OutlinedButton.icon(
+                      onPressed: auth.busy ? null : () => _google(context),
+                      icon: const _GoogleMark(),
+                      label: Text(l10n.continueWithGoogle),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(color: AppTheme.primaryTeal),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: auth.busy
+                          ? null
+                          : () => context.read<AuthService>().continueAsGuest(),
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                      ),
+                      child: Text(l10n.continueAsGuest),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.guestDemoNote,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    if (!auth.googleAvailable) ...[
+                      const SizedBox(height: 16),
+                      Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.info_outline),
+                          title: Text(
+                            l10n.googleSetupNotice,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                    Text(
+                      l10n.versionLabel,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    if (constraints.maxWidth > 700) ...[
+                      const SizedBox(height: 28),
+                      const _HowStrip(),
+                    ],
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -199,41 +209,93 @@ class RoleSelectionScreen extends StatelessWidget {
     ];
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: PageContainer(
-            maxWidth: 640,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Center(child: HumrahLogo(size: 128, showTagline: false)),
-                const SizedBox(height: 24),
-                Text(
-                  l10n.chooseRole,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.chooseRoleBody,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 24),
-                for (final (role, icon, title, body) in roles) ...[
-                  Card(
-                    child: ListTile(
-                      leading: Icon(icon),
-                      title: Text(title),
-                      subtitle: Text(body),
-                      trailing: Icon(AppTheme.forwardChevron(context)),
-                      onTap: () => context.read<AuthService>().chooseRole(role),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: PageContainer(
+                maxWidth: 640,
+                alignment: Alignment.center,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Center(
+                        child: HumrahLogo(size: 128, showTagline: false)),
+                    const SizedBox(height: 24),
+                    Text(
+                      l10n.chooseRole,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineSmall,
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-              ],
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.chooseRoleBody,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 24),
+                    for (final (role, icon, title, body) in roles) ...[
+                      Card(
+                        child: ListTile(
+                          leading: Icon(icon),
+                          title: Text(title),
+                          subtitle: Text(body),
+                          trailing: Icon(AppTheme.forwardChevron(context)),
+                          onTap: () =>
+                              context.read<AuthService>().chooseRole(role),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (constraints.maxWidth > 700) ...[
+                      const SizedBox(height: 16),
+                      const _HowStrip(),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// How Humrah works, in three short steps. Shown under the sign-in and
+/// role cards on wide screens so the page is balanced, not half empty.
+class _HowStrip extends StatelessWidget {
+  const _HowStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final steps = <(IconData, String)>[
+      (Icons.route, l10n.howStep1),
+      (Icons.my_location, l10n.howStep2),
+      (Icons.qr_code_2, l10n.howStep3),
+    ];
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            for (var i = 0; i < steps.length; i++) ...[
+              if (i > 0) const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  children: [
+                    Icon(steps[i].$1, color: AppTheme.primaryTeal),
+                    const SizedBox(height: 8),
+                    Text(steps[i].$2,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
