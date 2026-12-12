@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:saferide_campus/features/map/live_map_screen.dart';
 
 /// Widget tests for the live map screen.
 ///
-/// Only the empty state is tested here: with location services mocked
-/// off, the screen must show the honest "Location unavailable" state
-/// instead of a map. Pumping FlutterMap with a fake position would need
-/// tile-network access, so that path is deliberately not faked — the
-/// map itself is verified by running the app on a device, not by this
-/// test.
+/// With location services mocked off, the screen must still show the
+/// map (centred on Sahiwal) with the honest "Location unavailable"
+/// permission card, stats as "—", and the live buses list (v0.13.1).
+/// No fake position is used.
 ///
 /// The geolocator method channel is mocked because, with no handler, a
 /// platform call never completes in tests (the test messenger forwards
@@ -49,9 +48,11 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('no GPS shows the empty state, not a map', (tester) async {
+  testWidgets('no GPS still shows the map with the permission card',
+      (tester) async {
     await settleMap(tester);
 
+    expect(find.byType(FlutterMap), findsOneWidget);
     expect(
       find.text(
         'Location unavailable — turn on location to see your bus on the map',
@@ -59,13 +60,17 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Try again'), findsOneWidget);
-    expect(
-      find.text(
-        'This map shows this phone GPS. Buses appear when their driver '
-        'shares live location for the route.',
+    // Stats are honest dashes until a fix, share is disabled, and the
+    // live buses section is present regardless of permission.
+    expect(find.text('—'), findsWidgets);
+    final share = tester.widget<OutlinedButton>(
+      find.ancestor(
+        of: find.text('Share my location'),
+        matching: find.byType(OutlinedButton),
       ),
-      findsOneWidget,
     );
+    expect(share.onPressed, isNull);
+    expect(find.text('Live buses'), findsOneWidget);
   });
 
   testWidgets('Try again does not crash when GPS is still unavailable',

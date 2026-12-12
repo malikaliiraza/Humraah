@@ -63,7 +63,8 @@ void main() {
     expect(find.text('General notice'), findsOneWidget);
     expect(find.textContaining('(Sample)'), findsNWidgets(2));
     expect(find.text('Route A'), findsOneWidget);
-    // Both samples are unread: two amber dots, one per announcement.
+    // Opening Announcements clears the unread dots and badge (v0.13.1).
+    expect(repository.unreadCount, 0);
     expect(
       find.byWidgetPredicate(
         (widget) =>
@@ -71,18 +72,16 @@ void main() {
             widget.icon == Icons.circle &&
             widget.color != null,
       ),
-      findsNWidgets(2),
+      findsNothing,
     );
-    expect(find.text('Mark all read'), findsOneWidget);
+    expect(find.text('Mark all read'), findsNothing);
   });
 
-  testWidgets('tapping Mark all read clears the unread dots', (tester) async {
+  testWidgets('opening the feed clears the unread dots', (tester) async {
     final repository = AnnouncementRepository();
     await repository.load();
-    await pumpFeed(tester, repository);
-
     expect(repository.unreadCount, 2);
-    await tester.tap(find.text('Mark all read'));
+    await pumpFeed(tester, repository);
     await tester.pump();
 
     expect(repository.unreadCount, 0);
@@ -101,15 +100,15 @@ void main() {
     await repository.load();
     await pumpFeed(tester, repository);
 
-    await tester.tap(find.textContaining('Route A delayed'));
+    await tester.tap(find.textContaining('Route A delay updates'));
     await tester.pump();
 
-    expect(repository.unreadCount, 1);
+    expect(repository.unreadCount, 0);
     expect(
       find.byWidgetPredicate(
         (widget) => widget is Icon && widget.icon == Icons.circle,
       ),
-      findsOneWidget,
+      findsNothing,
     );
   });
 

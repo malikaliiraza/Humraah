@@ -123,7 +123,7 @@ void main() {
     // dashboard has several Scrollables (the tab lists), so name the
     // outer one — the first in tree order — as the scrollable.
     await tester.scrollUntilVisible(
-      find.text('City Centre \u2192 Main Campus\n1 student • Departs 7:30 AM'),
+      find.text('City Centre — Main Campus\n1 student • Departs 7:30 AM'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
@@ -136,13 +136,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(
-        find.text(
-            'City Centre \u2192 Main Campus\n1 student • Departs 7:30 AM'),
+    expect(find.text('City Centre — Main Campus\n1 student • Departs 7:30 AM'),
         findsOneWidget);
     expect(
-      find.text(
-          'Railway Station \u2192 Main Campus\n0 students • Departs 8:00 AM'),
+      find.text('Railway Station — Main Campus\n0 students • Departs 8:00 AM'),
       findsOneWidget,
     );
     // Sample routes are labelled as samples. The Add route action and

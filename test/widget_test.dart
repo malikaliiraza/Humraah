@@ -27,10 +27,10 @@ void main() {
     await tester.scrollUntilVisible(find.text('My bus pass'), 200,
         scrollable: find.byType(Scrollable).first);
     expect(find.text('My bus pass'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Driver mode'), 200,
-        scrollable: find.byType(Scrollable).first);
-    expect(find.text('Driver mode'), findsOneWidget);
-    expect(find.text('Scan ticket (conductor)'), findsWidgets);
+    // Student role: driver mode and scanning are gated away (v0.13.1).
+    expect(find.text('Driver mode'), findsNothing);
+    expect(find.text('Scan ticket (conductor)'), findsNothing);
+    expect(find.text('Transport office'), findsNothing);
   });
 
   testWidgets('bottom navigation switches pages', (tester) async {
@@ -53,7 +53,7 @@ void main() {
         of: find.byType(NavigationBar), matching: find.text('Alerts')));
     await tester.pumpAndSettle();
     expect(find.text('Alerts centre'), findsOneWidget);
-    expect(find.text('Parent safe-arrival alerts'), findsOneWidget);
+    expect(find.text('Parent safe-arrival alerts'), findsNothing);
 
     await tester.tap(find.descendant(
         of: find.byType(NavigationBar), matching: find.text('More')));

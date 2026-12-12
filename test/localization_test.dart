@@ -45,7 +45,7 @@ void main() {
       expect(urdu.delete, 'حذف کریں');
       expect(urdu.today, 'آج');
       expect(urdu.myBusPass, 'میرا بس پاس');
-      expect(urdu.sosEmergency, 'ایس او ایس — ہنگامی صورتحال');
+      expect(urdu.sosEmergency, 'SOS — ہنگامی صورتحال');
       expect(urdu.paySemesterFee, 'سمسٹر فیس ادا کریں');
     });
 
@@ -83,9 +83,9 @@ void main() {
       expect(english.dateLabel(DateTime(2026, 12, 3)), '3 Dec 2026');
       expect(urdu.dateLabel(DateTime(2026, 12, 3)), '3 دسمبر 2026');
       expect(english.time12h(DateTime(2026, 12, 3, 8, 5)), '8:05 AM');
-      expect(urdu.time12h(DateTime(2026, 12, 3, 8, 5)), '8:05 صبح');
+      expect(urdu.time12h(DateTime(2026, 12, 3, 8, 5)), 'صبح 8:05');
       expect(english.time12h(DateTime(2026, 12, 3, 17, 30)), '5:30 PM');
-      expect(urdu.time12h(DateTime(2026, 12, 3, 17, 30)), '5:30 شام');
+      expect(urdu.time12h(DateTime(2026, 12, 3, 17, 30)), 'شام 5:30');
     });
 
     test('relative labels are translated', () {

@@ -59,15 +59,14 @@ void main() {
     expect(reloaded.stage, AuthStage.ready);
   });
 
-  testWidgets('alerts centre shows delay alerts and mark all read',
-      (tester) async {
-    await pumpApp(tester, auth: AuthService.demo());
+  testWidgets(
+      'alerts centre shows announcements; parent toggle is '
+      'parent-only', (tester) async {
+    await pumpApp(tester, auth: AuthService.demo(role: UserRole.parent));
     await tester.tap(find.descendant(
         of: find.byType(NavigationBar), matching: find.text('Alerts')));
     await tester.pumpAndSettle();
     expect(find.text('Alerts centre'), findsOneWidget);
-    // Route C sample history predicts a delay, so a delay alert shows.
-    expect(find.textContaining('may be delayed'), findsWidgets);
     expect(find.text('Parent safe-arrival alerts'), findsOneWidget);
   });
 

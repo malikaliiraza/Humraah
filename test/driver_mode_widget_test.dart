@@ -172,8 +172,13 @@ void main() {
     expect(find.textContaining('No students recorded for Route A yet'),
         findsOneWidget);
     expect(find.textContaining('Transport office dashboard'), findsOneWidget);
+    await tester.scrollUntilVisible(
+        find.text('Attendance is recorded on this device only.'), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('Attendance is recorded on this device only.'),
         findsOneWidget);
+    // Driver sharing section is discoverable on this screen.
+    expect(find.text('Share live location'), findsOneWidget);
   });
 
   testWidgets('home screen opens driver mode from its card', (tester) async {
@@ -181,7 +186,7 @@ void main() {
       HumrahApp(
         repository: RouteRepository(),
         adminRepository: AdminRepository(),
-        authService: AuthService.demo(),
+        authService: AuthService.demo(role: UserRole.driver),
       ),
     );
     await tester.pump();
