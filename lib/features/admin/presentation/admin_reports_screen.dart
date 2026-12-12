@@ -68,7 +68,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       await SharePlus.instance.share(
         ShareParams(
           text: report.toCsv(universityName: universityName),
-          subject: 'SafeRide Campus admin report',
+          subject: 'Humrah admin report',
         ),
       );
     } catch (_) {
