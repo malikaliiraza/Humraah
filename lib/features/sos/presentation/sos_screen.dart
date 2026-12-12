@@ -169,7 +169,7 @@ class _SosScreenState extends State<SosScreen> {
       case SosStatus.resolved:
         return AppTheme.onTimeGreen;
       case SosStatus.cancelled:
-        return Colors.grey;
+        return AppTheme.inkMuted;
     }
   }
 
@@ -204,7 +204,7 @@ class _SosScreenState extends State<SosScreen> {
                   l10n.sosEmergency,
                   style: const TextStyle(
                     fontSize: 22,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -219,7 +219,7 @@ class _SosScreenState extends State<SosScreen> {
           const SizedBox(height: 8),
           Text(
             l10n.sosTapOnlyReal,
-            style: const TextStyle(fontStyle: FontStyle.italic),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 20),
           Text(
@@ -282,7 +282,7 @@ class _ActiveAlertCard extends StatelessWidget {
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -374,10 +374,10 @@ class _HistoryRow extends StatelessWidget {
               : '${alert.routeName} • $timeLabel • ${alert.locationLabel}',
         ),
         trailing: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
             color: statusColor.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppTheme.tagRadius),
           ),
           child: Text(
             alert.status.label,
