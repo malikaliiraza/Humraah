@@ -181,7 +181,7 @@ class _TripTrackingScreenState extends State<TripTrackingScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${widget.route.from} → ${widget.route.to}',
+                    '${widget.route.from} ${AppTheme.routeArrow(context)} ${widget.route.to}',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 4),
@@ -238,7 +238,7 @@ class _TripTrackingScreenState extends State<TripTrackingScreen> {
                       l10n.arrivedSafely,
                       style: const TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 8),
