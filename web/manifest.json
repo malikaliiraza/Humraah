@@ -1,6 +1,6 @@
 {
     "background_color": "#0C4444",
-    "description": "Safe university transport for Pakistan: live GPS trip tracking, delay prediction from recorded trips, offline QR tickets and parent safe-arrival alerts.",
+    "description": "Smart university transport for Pakistan: live bus tracking, Google sign-in, delay alerts, digital semester pass and offline QR tickets.",
     "display": "standalone",
     "icons": [
         {
@@ -26,10 +26,10 @@
             "type": "image/png"
         }
     ],
-    "name": "SafeRide Campus",
+    "name": "ہمراہ | Humrah",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
-    "short_name": "SafeRide Campus",
+    "short_name": "ہمراہ",
     "start_url": ".",
     "theme_color": "#0C4444"
 }
