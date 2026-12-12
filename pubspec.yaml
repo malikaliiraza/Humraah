@@ -1,7 +1,7 @@
 name: saferide_campus
 description: "SafeRide Campus — safe university transport for Pakistan: delay predictor, parent safe-arrival alerts, offline QR ticket."
 publish_to: 'none'
-version: 0.12.0+13
+version: 0.12.1+14
 
 environment:
   sdk: ^3.0.0
