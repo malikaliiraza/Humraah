@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../../core/app_localization.dart';
 import '../../../core/app_theme.dart';
+import '../../../core/role_gate.dart';
+import '../../../core/page_container.dart';
 import '../../admin/data/admin_repository.dart';
 import '../../admin/models/admin_student.dart';
 import '../../routes/data/models/bus_route.dart';
@@ -170,92 +172,109 @@ class _DriverScanScreenState extends State<DriverScanScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final blocked = roleGateBlock(context,
+        allowed: (role) => role.canUseDriverTools, title: l10n.scanPassQr);
+    if (blocked != null) return blocked;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.scanBoardingTitle(widget.route.name))),
-      body: ListView(
-        padding: const EdgeInsets.all(AppTheme.spacing),
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppTheme.radius),
-            child: SizedBox(
-              height: 280,
-              child: MobileScanner(
-                onDetect: (capture) {
-                  final code = capture.barcodes.firstOrNull?.rawValue;
-                  if (code != null) _checkCode(code);
-                },
-                errorBuilder: (context, error) {
-                  return ColoredBox(
-                    color: Colors.black12,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(
-                          l10n.cameraUnavailableStudent,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(l10n.pointCameraStudent),
-          const SizedBox(height: 8),
-          Row(
+      body: PageContainer(
+          padding: EdgeInsets.zero,
+          child: ListView(
+            padding: const EdgeInsets.all(AppTheme.spacing),
             children: [
-              Expanded(
-                child: TextField(
-                  controller: _manualController,
-                  decoration: InputDecoration(
-                    labelText: l10n.studentIdOrPassSerial,
-                    hintText: l10n.studentIdOrPassHint,
-                    border: const OutlineInputBorder(),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppTheme.radius),
+                child: SizedBox(
+                  height: 280,
+                  child: MobileScanner(
+                    onDetect: (capture) {
+                      final code = capture.barcodes.firstOrNull?.rawValue;
+                      if (code != null) _checkCode(code);
+                    },
+                    errorBuilder: (context, error) {
+                      return ColoredBox(
+                        color: Colors.black12,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              l10n.cameraUnavailableStudent,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              ElevatedButton(
-                onPressed:
-                    _checking ? null : () => _checkCode(_manualController.text),
-                child: Text(l10n.check),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          if (_checking) const Center(child: CircularProgressIndicator()),
-          if (_outcome != null && !_checking)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _lastCode ?? '',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _resultText(l10n),
-                      style: TextStyle(
-                        color: _resultColor(),
-                        fontWeight: FontWeight.w600,
+              const SizedBox(height: 16),
+              Text(l10n.pointCameraStudent),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _manualController,
+                      onSubmitted: (value) => _checkCode(value),
+                      decoration: InputDecoration(
+                        labelText: l10n.enterCodeManually,
+                        hintText: l10n.studentIdOrPassHint,
+                        helperText: l10n.studentIdOrPassSerial,
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: const OutlineInputBorder(
+                          borderSide: BorderSide(
+                              color: AppTheme.primaryTeal, width: 1.2),
+                        ),
+                        enabledBorder: const OutlineInputBorder(
+                          borderSide: BorderSide(
+                              color: AppTheme.primaryTeal, width: 1.2),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: _scanAnother,
-                      child: Text(l10n.scanAnother),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: _checking
+                        ? null
+                        : () => _checkCode(_manualController.text),
+                    child: Text(l10n.check),
+                  ),
+                ],
               ),
-            ),
-        ],
-      ),
+              const SizedBox(height: 16),
+              if (_checking) const Center(child: CircularProgressIndicator()),
+              if (_outcome != null && !_checking)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _lastCode ?? '',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _resultText(l10n),
+                          style: TextStyle(
+                            color: _resultColor(),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: _scanAnother,
+                          child: Text(l10n.scanAnother),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          )),
     );
   }
 }
