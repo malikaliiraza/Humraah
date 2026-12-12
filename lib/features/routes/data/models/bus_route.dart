@@ -110,14 +110,18 @@ class BusRoute {
     ).isEmpty;
   }
 
-  /// "7:30 AM" style label for [departureMinutes], "7:30 صبح" in Urdu.
+  /// "7:30 AM" style label for [departureMinutes]; in Urdu the period
+  /// comes first, "صبح 7:30", the natural Urdu order.
   String get departureLabel {
     final hour24 = departureMinutes ~/ 60;
     final minute = departureMinutes % 60;
     final l10n = AppLocalizations.current;
     final period = hour24 >= 12 ? l10n.pm : l10n.am;
     final hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
-    return '$hour12:${minute.toString().padLeft(2, '0')} $period';
+    final time = '$hour12:${minute.toString().padLeft(2, '0')}';
+    return l10n.language == AppLanguage.urdu
+        ? '$period $time'
+        : '$time $period';
   }
 
   BusRoute copyWith({
