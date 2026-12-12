@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/app_localization.dart';
+import '../../core/app_theme.dart';
+import '../../core/humrah_logo.dart';
+import '../alerts/presentation/alerts_centre_screen.dart';
+import '../announcements/data/announcement_repository.dart';
+import '../auth/auth_service.dart';
+import '../home/presentation/home_screen.dart';
+import '../map/live_map_screen.dart';
+import '../more/more_screen.dart';
+import '../routes/presentation/routes_screen.dart';
+
+/// App shell: five pages (Home, Live Track, Routes, Alerts, More).
+/// Bottom NavigationBar on narrow screens, NavigationRail on wide
+/// screens. The Alerts destination carries the unread badge.
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int _index = 0;
+
+  /// Pages build on first visit and stay alive after, so the Live
+  /// Track GPS stream does not start until the page is opened.
+  final Set<int> _visited = {0};
+
+  void _openTab(int index) => setState(() {
+        _index = index;
+        _visited.add(index);
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final announcements = context.watch<AnnouncementRepository>();
+    final auth = context.watch<AuthService>();
+    final unread = announcements.unreadCount;
+    final pages = <Widget>[
+      HomeScreen(onOpenTab: _openTab),
+      const LiveMapScreen(embedded: true),
+      const RoutesScreen(),
+      const AlertsCentreScreen(),
+      const MoreScreen(),
+    ];
+    final destinations = <(IconData, IconData, String)>[
+      (Icons.home_outlined, Icons.home, l10n.navHome),
+      (Icons.my_location_outlined, Icons.my_location, l10n.navLiveTrack),
+      (Icons.route_outlined, Icons.route, l10n.navRoutes),
+      (Icons.notifications_outlined, Icons.notifications, l10n.navAlerts),
+      (Icons.more_horiz, Icons.more_horiz, l10n.navMore),
+    ];
+
+    Widget badgeIcon(IconData icon, int i) {
+      if (i != 3 || unread == 0) return Icon(icon);
+      return Badge(
+        label: Text('$unread'),
+        backgroundColor: AppTheme.amberBright,
+        child: Icon(icon),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 900;
+        final body = IndexedStack(
+          index: _index,
+          children: [
+            for (var i = 0; i < pages.length; i++)
+              _visited.contains(i) ? pages[i] : const SizedBox.shrink(),
+          ],
+        );
+        return Scaffold(
+          appBar: AppBar(
+            title: const HumrahWordmark(),
+            actions: [
+              if (auth.photoUrl != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: CircleAvatar(
+                    radius: 16,
+                    backgroundImage: NetworkImage(auth.photoUrl!),
+                  ),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 16),
+                  child: Center(
+                    child: Text(
+                      auth.isGuest
+                          ? l10n.guestUser
+                          : (auth.displayName ?? auth.email ?? ''),
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          body: wide
+              ? Row(
+                  children: [
+                    NavigationRail(
+                      selectedIndex: _index,
+                      onDestinationSelected: _openTab,
+                      labelType: NavigationRailLabelType.all,
+                      backgroundColor: Colors.white,
+                      indicatorColor:
+                          AppTheme.primaryTeal.withValues(alpha: 0.12),
+                      destinations: [
+                        for (var i = 0; i < destinations.length; i++)
+                          NavigationRailDestination(
+                            icon: badgeIcon(destinations[i].$1, i),
+                            selectedIcon: badgeIcon(destinations[i].$2, i),
+                            label: Text(destinations[i].$3),
+                          ),
+                      ],
+                    ),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: body),
+                  ],
+                )
+              : body,
+          bottomNavigationBar: wide
+              ? null
+              : NavigationBar(
+                  selectedIndex: _index,
+                  onDestinationSelected: _openTab,
+                  backgroundColor: Colors.white,
+                  indicatorColor: AppTheme.primaryTeal.withValues(alpha: 0.12),
+                  destinations: [
+                    for (var i = 0; i < destinations.length; i++)
+                      NavigationDestination(
+                        icon: badgeIcon(destinations[i].$1, i),
+                        selectedIcon: badgeIcon(destinations[i].$2, i),
+                        label: destinations[i].$3,
+                      ),
+                  ],
+                ),
+        );
+      },
+    );
+  }
+}
