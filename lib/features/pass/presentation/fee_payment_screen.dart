@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_localization.dart';
+import '../../../core/page_container.dart';
 import '../data/bus_pass_repository.dart';
 import '../models/bus_pass.dart';
 
@@ -73,64 +74,65 @@ class _FeePaymentScreenState extends State<FeePaymentScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.paySemesterFee)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.pass.studentName,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    Text(
-                      '${widget.pass.routeName} • ${widget.pass.semesterLabel}',
-                    ),
-                    const SizedBox(height: 8),
-                    Text(l10n.paymentRecordsNote),
-                  ],
+        child: PageContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.pass.studentName,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      Text(
+                        '${widget.pass.routeName} • ${widget.pass.semesterLabel}',
+                      ),
+                      const SizedBox(height: 8),
+                      Text(l10n.paymentRecordsNote),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _amountController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: l10n.amountPaid,
-                errorText: _error,
-                border: const OutlineInputBorder(),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _amountController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: l10n.amountPaid,
+                  errorText: _error,
+                  border: const OutlineInputBorder(),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _method,
-              decoration: InputDecoration(
-                labelText: l10n.paidViaField,
-                border: const OutlineInputBorder(),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                initialValue: _method,
+                decoration: InputDecoration(
+                  labelText: l10n.paidViaField,
+                  border: const OutlineInputBorder(),
+                ),
+                items: BusPass.paymentMethods
+                    .map(
+                      (method) => DropdownMenuItem<String>(
+                        value: method,
+                        child: Text(method),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) setState(() => _method = value);
+                },
               ),
-              items: BusPass.paymentMethods
-                  .map(
-                    (method) => DropdownMenuItem<String>(
-                      value: method,
-                      child: Text(method),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (value) {
-                if (value != null) setState(() => _method = value);
-              },
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: _saving ? null : _confirmPayment,
-              child: Text(l10n.recordFeeAsPaid),
-            ),
-          ],
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: _saving ? null : _confirmPayment,
+                child: Text(l10n.recordFeeAsPaid),
+              ),
+            ],
+          ),
         ),
       ),
     );

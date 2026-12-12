@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/app_localization.dart';
 import '../../../core/app_theme.dart';
+import '../../../core/page_container.dart';
 import '../../branding/data/university_profile_repository.dart';
 import '../../routes/data/models/bus_route.dart';
 import '../../routes/data/repositories/route_repository.dart';
@@ -157,27 +158,28 @@ class _DigitalPassScreenState extends State<DigitalPassScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.myBusPass)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: pass == null
-            ? _SetupForm(
-                nameController: _nameController,
-                idController: _idController,
-                semesterController: _semesterController,
-                feeController: _feeController,
-                routes: routes,
-                selectedRouteId: _selectedRouteId,
-                onRouteChanged: (value) {
-                  setState(() => _selectedRouteId = value);
-                },
-                error: _error,
-                onCreate: _createPass,
-              )
-            : _PassCard(
-                pass: pass,
-                statusColor: _statusColor(pass),
-                onPayFee: _openPayment,
-                onRemove: _removePass,
-              ),
+        child: PageContainer(
+          child: pass == null
+              ? _SetupForm(
+                  nameController: _nameController,
+                  idController: _idController,
+                  semesterController: _semesterController,
+                  feeController: _feeController,
+                  routes: routes,
+                  selectedRouteId: _selectedRouteId,
+                  onRouteChanged: (value) {
+                    setState(() => _selectedRouteId = value);
+                  },
+                  error: _error,
+                  onCreate: _createPass,
+                )
+              : _PassCard(
+                  pass: pass,
+                  statusColor: _statusColor(pass),
+                  onPayFee: _openPayment,
+                  onRemove: _removePass,
+                ),
+        ),
       ),
     );
   }
