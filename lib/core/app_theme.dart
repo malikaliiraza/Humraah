@@ -52,10 +52,14 @@ class AppTheme {
   /// Page padding step; all spacing sits on the 4px grid.
   static const double spacing = 16;
 
-  /// The arrow between a route's start and end, pointing the way the
-  /// current language reads: right in English, left in Urdu.
-  static String routeArrow(BuildContext context) =>
-      Directionality.of(context) == TextDirection.rtl ? '←' : '→';
+  /// The SOS icon, forced left-to-right so the Latin letters never
+  /// mirror in Urdu.
+  static Widget sosIcon({double? size, Color? color}) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Icon(Icons.sos, size: size, color: color),
+    );
+  }
 
   /// The "go to this screen" chevron, mirrored in Urdu.
   static IconData forwardChevron(BuildContext context) =>
@@ -382,6 +386,22 @@ class AppTheme {
         ),
         titleTextStyle: textTheme.titleLarge,
         contentTextStyle: textTheme.bodyMedium,
+      ),
+      tabBarTheme: const TabBarThemeData(
+        labelColor: Colors.white,
+        unselectedLabelColor: Color(0xCCFFFFFF),
+        indicatorColor: amberBright,
+        indicatorSize: TabBarIndicatorSize.tab,
+        labelStyle: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0,
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0,
+        ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: _card,

@@ -6,19 +6,27 @@ import 'app_theme.dart';
 /// app never stretches edge to edge on a wide screen. Narrow screens
 /// use the full width with the standard 16px page padding.
 class PageContainer extends StatelessWidget {
-  const PageContainer({required this.child, this.maxWidth = 1100, super.key});
+  const PageContainer({
+    required this.child,
+    this.maxWidth = 1100,
+    this.padding = const EdgeInsets.all(AppTheme.spacing),
+    this.alignment = Alignment.topCenter,
+    super.key,
+  });
 
   final Widget child;
   final double maxWidth;
+  final EdgeInsetsGeometry padding;
+  final AlignmentGeometry alignment;
 
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: Alignment.topCenter,
+      alignment: alignment,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: Padding(
-          padding: const EdgeInsets.all(AppTheme.spacing),
+          padding: padding,
           child: child,
         ),
       ),

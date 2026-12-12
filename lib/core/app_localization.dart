@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Urdu mirrors the whole layout to right-to-left (see main.dart), so
 /// rows, navigation and actions start from the right. Directional
 /// icons (forward chevrons, route arrows) flip with it through
-/// AppTheme.forwardChevron and AppTheme.routeArrow. Digits stay
+/// AppTheme.forwardChevron and directional arrow icons. Digits stay
 /// Western (0-9) in both languages: one digit system, never mixed.
 enum AppLanguage {
   english('en', 'English'),
@@ -151,7 +151,7 @@ class AppLocalizations {
     'sosEmergency': 'SOS — Emergency',
     'myBusPass': 'My bus pass',
     'noPassYet':
-        'No pass yet — set one up to keep your semester fee record on this phone.',
+        'No pass yet — set one up to keep your semester fee record on this device.',
     'passActiveDaysLeft': '{semester} • Active, {days} day left',
     'passActiveDaysLeftPlural': '{semester} • Active, {days} days left',
     'passStatusLine': '{semester} • {status}',
@@ -404,7 +404,7 @@ class AppLocalizations {
     'brandColorPlum': 'Plum',
     // Bus pass.
     'setupPassIntro':
-        'Set up your semester bus pass. It lives only on this phone — no account needed.',
+        'Set up your semester bus pass. It lives only on this device — no account needed.',
     'busRouteField': 'Bus route',
     'semesterField': 'Semester (e.g. Fall 2026)',
     'semesterFeeField': 'Semester fee (Rs.)',
@@ -417,7 +417,7 @@ class AppLocalizations {
     'showCodeConductor': 'Show this code to the conductor. It works offline.',
     'removeBusPassTitle': 'Remove bus pass?',
     'removeBusPassBody':
-        'This deletes the pass and its fee record from this phone.',
+        'This deletes the pass and its fee record from this device.',
     'removePass': 'Remove pass',
     'passRowStudent': 'Student',
     'passRowStudentId': 'Student ID',
@@ -450,7 +450,7 @@ class AppLocalizations {
     'recordFeeAsPaid': 'Record fee as paid',
     'enterFeeAmount': 'Enter the fee amount in rupees.',
     'paymentRecordsNote':
-        'This records the payment on this phone so your pass shows as active. It does not move money — pay the university first, then record it here.',
+        'This records the payment on this device so your pass shows as active. It does not move money — pay the university first, then record it here.',
     'feeRecordedUntil': 'Fee recorded — your pass is active until {date}.',
     // Live map.
     'locationUnavailableTitle':
@@ -459,7 +459,7 @@ class AppLocalizations {
     'locationServicesOff': 'Location services are off.',
     'noGpsFixYet': 'No GPS fix yet.',
     'mapScopeNote':
-        'This map shows this phone GPS. Buses appear when their driver shares live location for the route.',
+        'The map centres on Sahiwal until your location is found. Buses appear when their driver shares live location for the route and location permission is granted.',
     'youOnTheBus': 'You — on the bus',
     'zoomIn': 'Zoom in',
     'zoomOut': 'Zoom out',
@@ -618,11 +618,12 @@ class AppLocalizations {
     'contactOffice': 'Contact Transport Office',
     'moreTitle': 'More',
     'aboutBody':
-        'Humrah (ہمراہ) is smart transport for Pakistani universities. It brings live bus tracking, delay prediction from real recorded trips, digital semester passes, offline QR tickets, boarding attendance, SOS alerts, announcements and admin reports together in English and Urdu',
+        'Humrah (ہمراہ) is smart transport for Pakistani universities. It brings live bus tracking when a driver shares location, delay estimates from the schedule and recorded trips, digital semester passes, offline QR tickets, boarding attendance, SOS alerts, announcements and admin reports together in English and Urdu',
     'aboutBenefitsTitle': 'What a university gets',
     'aboutBenefit1':
-        'Students stop waiting blind at stops, because the bus position and expected delay are visible',
-    'aboutBenefit2': 'Parents get safe-arrival alerts and can follow the route',
+        'Students stop waiting blind at stops, because the expected delay is visible and the bus position shows when the driver shares it',
+    'aboutBenefit2':
+        'Parents can follow the route when the driver shares location, and safe-arrival alerts are recorded on the device',
     'aboutBenefit3':
         'The transport office manages routes, buses, drivers and students, and exports attendance and delay reports as CSV',
     'aboutBenefit4':
@@ -639,16 +640,50 @@ class AppLocalizations {
         'Passes, QR tickets, routes and recorded trips work offline on the device. Live bus sharing and Google sign-in need internet',
     'faqQ2': 'Why can I not see my bus live?',
     'faqA2':
-        'A bus appears when its driver or the transport office starts sharing its location for that route. Your own GPS position always shows on the Live Track page',
+        'A bus appears when its driver or the transport office starts sharing its location for that route, with location permission granted and internet available. The Live Track map always opens; your own position shows once permission is granted and a GPS fix is found',
     'faqQ3': 'How does the delay prediction work?',
     'faqA3':
-        'It learns from trips recorded on the device. Routes with no recorded trips use the sample history and say so',
+        'The estimate comes from the scheduled departure and delays from trips recorded on the device and driver reports. Routes with no recorded trips use the sample history and say so. A delay badge only shows near the departure time',
     'faqQ4': 'Can parents use Humrah in Urdu?',
     'faqA4':
         'Yes. Switch between English and Urdu from the More page. The whole layout mirrors for Urdu',
     'contactBody':
         'For route changes, bus timings or a lost item, contact your university transport office. Students at Riphah International University, Sahiwal Campus can visit the transport office on campus during office hours',
-    'versionLabel': 'Version 0.13.0',
+    'contactHoursTitle': 'Transport office hours',
+    'contactHoursBody':
+        'Monday to Friday during university office hours. Visit the transport office on campus for route changes, bus timings and lost items',
+    'contactDetailsNote':
+        'Phone and email are added by your university when it adopts Humrah, so no number is shown here until then',
+    'versionLabel': 'Version 0.13.1',
+    'back': 'Back',
+    'close': 'Close',
+    'roleGateOfficeTitle': 'This area is for the transport office',
+    'roleGateDriverTitle': 'This area is for drivers and the transport office',
+    'roleGateBody':
+        'Your current role does not open this area. Change your role in More if this is wrong',
+    'shareLiveLocation': 'Share live location',
+    'sharingNeedsSignIn':
+        'Sharing live location needs Google sign-in, so students can trust the bus position. Guests can watch live buses but cannot share',
+    'signInToShare': 'Sign in with Google to share',
+    'lastSentAt': 'Last sent {time}',
+    'sharingWaitingGps': 'Sharing is on. Waiting for the first GPS fix',
+    'sharingLocationOff':
+        'Location permission is off, so this bus cannot be shared yet. Turn on location and try again',
+    'shareNeedsLocation':
+        'Share my location becomes available once your location is found',
+    'scheduledAt': 'Scheduled {label}',
+    'sampleTicket': 'Sample ticket',
+    'sampleTicketNote':
+        'This is a demo ticket for the university demo. It is not a paid booking',
+    'emergencyNumbers': 'Emergency numbers in Pakistan',
+    'emergencyRescue': 'Rescue 1122',
+    'emergencyPolice': 'Police 15',
+    'emergencyEdhi': 'Edhi 115',
+    'tapToCall': 'Tap to call',
+    'stopsLabel': 'Stops',
+    'driverAndBus': 'Driver and bus',
+    'driverAssignedByOffice': 'Driver assigned by transport office',
+    'enterCodeManually': 'Enter the code manually',
     'openAnnouncements': 'Announcements',
     'myProfile': 'My profile',
   };
@@ -709,7 +744,7 @@ class AppLocalizations {
         'والدین کی اطلاع آن ہے — بس پہنچنے پر اس فون پر اطلاع آئے گی۔',
     'parentAlertsOff': 'والدین کی اطلاع بند ہے۔',
     'sosActiveBanner': 'ایس او ایس الرٹ فعال ہے — دیکھنے کے لیے ٹیپ کریں',
-    'sosEmergency': 'ایس او ایس — ہنگامی صورتحال',
+    'sosEmergency': 'SOS — ہنگامی صورتحال',
     'myBusPass': 'میرا بس پاس',
     'noPassYet':
         'ابھی کوئی پاس نہیں ہے — سمسٹر فیس کا ریکارڈ اس فون پر رکھنے کے لیے پاس بنائیں۔',
@@ -1182,7 +1217,7 @@ class AppLocalizations {
     'contactOffice': 'ٹرانسپورٹ آفس سے رابطہ',
     'moreTitle': 'مزید',
     'aboutBody':
-        'ہمراہ پاکستانی یونیورسٹیوں کے لیے اسمارٹ ٹرانسپورٹ ہے۔ لائیو بس ٹریکنگ، اصل ریکارڈ شدہ سفروں سے تاخیر کی پیش گوئی، ڈیجیٹل سمسٹر پاس، آف لائن کیو آر ٹکٹ، سواری کی حاضری، ایمرجنسی الرٹس، اعلانات اور انتظامی رپورٹس اردو اور انگریزی میں ایک ساتھ',
+        'ہمراہ پاکستانی یونیورسٹیوں کے لیے اسمارٹ ٹرانسپورٹ ہے۔ ڈرائیور جگہ شیئر کرے تو لائیو بس ٹریکنگ، شیڈول اور ریکارڈ شدہ سفروں سے تاخیر کا اندازہ، ڈیجیٹل سمسٹر پاس، آف لائن کیو آر ٹکٹ، سواری کی حاضری، ایمرجنسی الرٹس، اعلانات اور انتظامی رپورٹس اردو اور انگریزی میں ایک ساتھ',
     'aboutBenefitsTitle': 'یونیورسٹی کو کیا ملتا ہے',
     'aboutBenefit1':
         'طلبہ اسٹاپ پر اندھیرے میں نہیں کھڑے رہتے، کیونکہ بس کی جگہ اور متوقع تاخیر نظر آتی ہے',
@@ -1204,16 +1239,49 @@ class AppLocalizations {
         'پاس، کیو آر ٹکٹ، روٹس اور ریکارڈ شدہ سفر ڈیوائس پر آف لائن کام کرتے ہیں۔ لائیو بس شیئرنگ اور گوگل سائن ان کے لیے انٹرنیٹ چاہیے',
     'faqQ2': 'میری بس لائیو کیوں نظر نہیں آتی؟',
     'faqA2':
-        'بس تب نظر آتی ہے جب اس کا ڈرائیور یا ٹرانسپورٹ آفس اس روٹ کی جگہ شیئر کرنا شروع کرے۔ آپ کی اپنی جی پی ایس جگہ ہمیشہ لائیو ٹریک صفحے پر نظر آتی ہے',
+        'بس تب نظر آتی ہے جب ڈرائیور یا ٹرانسپورٹ آفس اس روٹ کی جگہ شیئر کرنا شروع کرے، جگہ کی اجازت ملی ہو اور انٹرنیٹ موجود ہو۔ لائیو ٹریک کا نقشہ ہمیشہ کھلتا ہے؛ آپ کی اپنی جگہ اجازت اور جی پی ایس فکس ملنے پر نظر آتی ہے',
     'faqQ3': 'تاخیر کی پیش گوئی کیسے کام کرتی ہے؟',
     'faqA3':
-        'یہ ڈیوائس پر ریکارڈ شدہ سفروں سے سیکھتی ہے۔ جن روٹس کا کوئی ریکارڈ شدہ سفر نہ ہو وہ نمونہ تاریخ استعمال کرتے ہیں اور یہ بات لکھی بھی ہوتی ہے',
+        'اندازہ شیڈول روانگی اور ڈیوائس پر ریکارڈ شدہ سفروں اور ڈرائیور رپورٹس کی تاخیر سے بنتا ہے۔ جن روٹس کا کوئی ریکارڈ شدہ سفر نہ ہو وہ نمونہ تاریخ استعمال کرتے ہیں اور یہ بات لکھی بھی ہوتی ہے۔ تاخیر کا بیج صرف روانگی کے قریب وقت میں نظر آتا ہے',
     'faqQ4': 'کیا والدین ہمراہ اردو میں استعمال کر سکتے ہیں؟',
     'faqA4':
         'جی ہاں۔ مزید صفحے سے انگریزی اور اردو میں بدلیں۔ اردو کے لیے پورا لے آؤٹ الٹ جاتا ہے',
     'contactBody':
         'روٹ کی تبدیلی، بس کے اوقات یا گم شدہ چیز کے لیے اپنی یونیورسٹی کے ٹرانسپورٹ آفس سے رابطہ کریں۔ رفاہ انٹرنیشنل یونیورسٹی، ساہیوال کیمپس کے طلبہ دفتر کے اوقات میں کیمپس کے ٹرانسپورٹ آفس آ سکتے ہیں',
-    'versionLabel': 'ورژن 0.13.0',
+    'contactHoursTitle': 'ٹرانسپورٹ آفس کے اوقات',
+    'contactHoursBody':
+        'پیر سے جمعہ، یونیورسٹی کے دفتر کے اوقات میں۔ روٹ کی تبدیلی، بس کے اوقات اور گم شدہ چیز کے لیے کیمپس کے ٹرانسپورٹ آفس آئیں',
+    'contactDetailsNote':
+        'فون اور ای میل آپ کی یونیورسٹی ہمراہ اپنانے پر شامل کرے گی، اس لیے تب تک یہاں کوئی نمبر نہیں دکھایا جاتا',
+    'versionLabel': 'ورژن 0.13.1',
+    'back': 'واپس',
+    'close': 'بند کریں',
+    'roleGateOfficeTitle': 'یہ حصہ ٹرانسپورٹ آفس کے لیے ہے',
+    'roleGateDriverTitle': 'یہ حصہ ڈرائیوروں اور ٹرانسپورٹ آفس کے لیے ہے',
+    'roleGateBody':
+        'آپ کا موجودہ کردار یہ حصہ نہیں کھولتا۔ اگر یہ غلط ہے تو مزید میں کردار بدل لیں',
+    'shareLiveLocation': 'لائیو جگہ شیئر کریں',
+    'sharingNeedsSignIn':
+        'لائیو جگہ شیئر کرنے کے لیے گوگل سائن ان چاہیے تاکہ طلبہ بس کی جگہ پر بھروسا کر سکیں۔ مہمان لائیو بسیں دیکھ سکتے ہیں، شیئر نہیں کر سکتے',
+    'signInToShare': 'شیئر کرنے کے لیے گوگل سے سائن ان کریں',
+    'lastSentAt': 'آخری بار {time} بھیجا گیا',
+    'sharingWaitingGps': 'شیئرنگ آن ہے۔ پہلے جی پی ایس فکس کا انتظار ہے',
+    'sharingLocationOff':
+        'جگہ کی اجازت بند ہے، اس لیے یہ بس ابھی شیئر نہیں ہو سکتی۔ جگہ آن کر کے دوبارہ کوشش کریں',
+    'shareNeedsLocation': 'میری جگہ شیئر کرنا آپ کی جگہ ملنے پر دستیاب ہوگا',
+    'scheduledAt': 'شیڈول {label}',
+    'sampleTicket': 'نمونہ ٹکٹ',
+    'sampleTicketNote':
+        'یہ یونیورسٹی ڈیمو کے لیے نمونہ ٹکٹ ہے۔ یہ ادا شدہ بکنگ نہیں ہے',
+    'emergencyNumbers': 'پاکستان میں ہنگامی نمبر',
+    'emergencyRescue': 'ریسکیو 1122',
+    'emergencyPolice': 'پولیس 15',
+    'emergencyEdhi': 'ایدھی 115',
+    'tapToCall': 'کال کے لیے دبائیں',
+    'stopsLabel': 'اسٹاپ',
+    'driverAndBus': 'ڈرائیور اور بس',
+    'driverAssignedByOffice': 'ڈرائیور ٹرانسپورٹ آفس مقرر کرتا ہے',
+    'enterCodeManually': 'کوڈ خود لکھیں',
     'openAnnouncements': 'اعلانات',
     'myProfile': 'میرا پروفائل',
   };
@@ -1369,12 +1437,14 @@ class AppLocalizations {
     return '$hour:$minute';
   }
 
-  /// "8:05 AM" / "8:05 صبح".
+  /// "8:05 AM" in English, "صبح 8:05" in Urdu (period first, the
+  /// natural Urdu order).
   String time12h(DateTime date) {
     final hour24 = date.hour;
     final period = hour24 >= 12 ? pm : am;
     final hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
-    return '$hour12:${date.minute.toString().padLeft(2, '0')} $period';
+    final time = '$hour12:${date.minute.toString().padLeft(2, '0')}';
+    return language == AppLanguage.urdu ? '$period $time' : '$time $period';
   }
 
   /// "Just now", "5m ago", "3h ago", "Yesterday", or "3 Dec 2026" —
@@ -2054,6 +2124,33 @@ class AppLocalizations {
   String get faqA4 => _t('faqA4');
   String get contactBody => _t('contactBody');
   String get versionLabel => _t('versionLabel');
+  String get back => _t('back');
+  String get close => _t('close');
+  String get roleGateOfficeTitle => _t('roleGateOfficeTitle');
+  String get roleGateDriverTitle => _t('roleGateDriverTitle');
+  String get roleGateBody => _t('roleGateBody');
+  String get shareLiveLocation => _t('shareLiveLocation');
+  String get sharingNeedsSignIn => _t('sharingNeedsSignIn');
+  String get signInToShare => _t('signInToShare');
+  String lastSentAt(String time) => _f('lastSentAt', {'time': time});
+  String get sharingWaitingGps => _t('sharingWaitingGps');
+  String get sharingLocationOff => _t('sharingLocationOff');
+  String get shareNeedsLocation => _t('shareNeedsLocation');
+  String scheduledAt(String label) => _f('scheduledAt', {'label': label});
+  String get sampleTicket => _t('sampleTicket');
+  String get sampleTicketNote => _t('sampleTicketNote');
+  String get emergencyNumbers => _t('emergencyNumbers');
+  String get emergencyRescue => _t('emergencyRescue');
+  String get emergencyPolice => _t('emergencyPolice');
+  String get emergencyEdhi => _t('emergencyEdhi');
+  String get tapToCall => _t('tapToCall');
+  String get stopsLabel => _t('stopsLabel');
+  String get driverAndBus => _t('driverAndBus');
+  String get driverAssignedByOffice => _t('driverAssignedByOffice');
+  String get enterCodeManually => _t('enterCodeManually');
+  String get contactHoursTitle => _t('contactHoursTitle');
+  String get contactHoursBody => _t('contactHoursBody');
+  String get contactDetailsNote => _t('contactDetailsNote');
   String get openAnnouncements => _t('openAnnouncements');
   String get myProfile => _t('myProfile');
 
@@ -2103,7 +2200,7 @@ class LanguageService extends ChangeNotifier {
     if (language == _language) return;
     _language = language;
     AppLocalizations.setCurrent(language);
-    await _prefs?.setString(storageKey, language.code);
     notifyListeners();
+    await _prefs?.setString(storageKey, language.code);
   }
 }
