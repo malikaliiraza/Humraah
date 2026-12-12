@@ -4,6 +4,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/app_localization.dart';
 import '../../../core/app_theme.dart';
+import '../../../core/role_gate.dart';
+import '../../../core/page_container.dart';
 import '../../attendance/data/attendance_repository.dart';
 import '../../branding/data/university_profile_repository.dart';
 import '../../routes/data/repositories/route_repository.dart';
@@ -90,6 +92,9 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     context.watch<RouteRepository>();
 
     final l10n = AppLocalizations.of(context);
+    final blocked = roleGateBlock(context,
+        allowed: (role) => role.canUseOfficeTools, title: l10n.reports);
+    if (blocked != null) return blocked;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.reports),
@@ -109,93 +114,96 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
 
   Widget _reportBody(AdminReport report) {
     final l10n = AppLocalizations.of(context);
-    return ListView(
-      padding: const EdgeInsets.all(AppTheme.spacing),
-      children: [
-        Wrap(
-          spacing: 8,
+    return PageContainer(
+        padding: EdgeInsets.zero,
+        child: ListView(
+          padding: const EdgeInsets.all(AppTheme.spacing),
           children: [
-            for (final period in ReportPeriod.values)
-              ChoiceChip(
-                label: Text(period.label),
-                selected: _period == period,
-                selectedColor: AppTheme.primaryTeal,
-                labelStyle: TextStyle(
-                  color: _period == period ? Colors.white : null,
-                  fontWeight:
-                      _period == period ? FontWeight.w600 : FontWeight.normal,
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final period in ReportPeriod.values)
+                  ChoiceChip(
+                    label: Text(period.label),
+                    selected: _period == period,
+                    selectedColor: AppTheme.primaryTeal,
+                    labelStyle: TextStyle(
+                      color: _period == period ? Colors.white : null,
+                      fontWeight: _period == period
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                    ),
+                    onSelected: (selected) {
+                      if (!selected) return;
+                      setState(() => _period = period);
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                _SummaryCard(
+                  label: l10n.boardings,
+                  value: '${report.totalBoardings}',
                 ),
-                onSelected: (selected) {
-                  if (!selected) return;
-                  setState(() => _period = period);
-                },
+                const SizedBox(width: 8),
+                _SummaryCard(
+                  label: l10n.studentsBoarded,
+                  value: '${report.uniqueStudentsBoarded}',
+                ),
+                const SizedBox(width: 8),
+                _SummaryCard(
+                  label: l10n.onTimePercent,
+                  value: l10n.onTimePercentValue(report.overallOnTimePercent),
+                ),
+                const SizedBox(width: 8),
+                _SummaryCard(
+                  label: l10n.avgDelay,
+                  value: l10n.avgDelayValue(report.overallAverageDelay),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.info_outline),
+                title: Text(l10n.reportsStayOnDevice),
+                subtitle: Text(l10n.reportsStaySubtitle),
               ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.attendanceByRoute,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            if (report.totalBoardings == 0)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(l10n.noBoardingRecords),
+                ),
+              )
+            else
+              for (final row in report.attendanceRows) _attendanceCard(row),
+            const SizedBox(height: 16),
+            Text(
+              l10n.delaysByRoute,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            if (report.totalTrips == 0)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(l10n.noTripsRecordedReports),
+                ),
+              )
+            else
+              for (final row in report.delayRows) _delayCard(row),
           ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            _SummaryCard(
-              label: l10n.boardings,
-              value: '${report.totalBoardings}',
-            ),
-            const SizedBox(width: 8),
-            _SummaryCard(
-              label: l10n.studentsBoarded,
-              value: '${report.uniqueStudentsBoarded}',
-            ),
-            const SizedBox(width: 8),
-            _SummaryCard(
-              label: l10n.onTimePercent,
-              value: l10n.onTimePercentValue(report.overallOnTimePercent),
-            ),
-            const SizedBox(width: 8),
-            _SummaryCard(
-              label: l10n.avgDelay,
-              value: l10n.avgDelayValue(report.overallAverageDelay),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.info_outline),
-            title: Text(l10n.reportsStayOnDevice),
-            subtitle: Text(l10n.reportsStaySubtitle),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          l10n.attendanceByRoute,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 8),
-        if (report.totalBoardings == 0)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.noBoardingRecords),
-            ),
-          )
-        else
-          for (final row in report.attendanceRows) _attendanceCard(row),
-        const SizedBox(height: 16),
-        Text(
-          l10n.delaysByRoute,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 8),
-        if (report.totalTrips == 0)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.noTripsRecordedReports),
-            ),
-          )
-        else
-          for (final row in report.delayRows) _delayCard(row),
-      ],
-    );
+        ));
   }
 
   Widget _attendanceCard(RouteAttendanceRow row) {

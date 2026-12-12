@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../core/app_localization.dart';
 import '../../../core/app_theme.dart';
+import '../../../core/role_gate.dart';
+import '../../../core/page_container.dart';
 import '../../announcements/models/announcement.dart';
 import '../../announcements/presentation/post_announcement_sheet.dart';
 import '../../branding/data/university_profile_repository.dart';
@@ -209,6 +211,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
         context.watch<UniversityProfileRepository>().profile;
     final l10n = AppLocalizations.of(context);
 
+    final blocked = roleGateBlock(context,
+        allowed: (role) => role.canUseOfficeTools, title: l10n.transportOffice);
+    if (blocked != null) return blocked;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.transportOffice),
@@ -249,128 +254,130 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           AdminEntryKind.student => l10n.addStudent,
         }),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppTheme.spacing),
-        children: [
-          Row(
+      body: PageContainer(
+          padding: EdgeInsets.zero,
+          child: ListView(
+            padding: const EdgeInsets.all(AppTheme.spacing),
             children: [
-              _CountCard(label: l10n.buses, count: admin.busCount),
-              const SizedBox(width: 8),
-              _CountCard(label: l10n.drivers, count: admin.driverCount),
-              const SizedBox(width: 8),
-              _CountCard(label: l10n.students, count: admin.studentCount),
-              const SizedBox(width: 8),
-              _CountCard(label: l10n.routes, count: routes.routes.length),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: universityProfile.brandColor,
-                child: Text(
-                  universityProfile.monogram,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              Row(
+                children: [
+                  _CountCard(label: l10n.buses, count: admin.busCount),
+                  const SizedBox(width: 8),
+                  _CountCard(label: l10n.drivers, count: admin.driverCount),
+                  const SizedBox(width: 8),
+                  _CountCard(label: l10n.students, count: admin.studentCount),
+                  const SizedBox(width: 8),
+                  _CountCard(label: l10n.routes, count: routes.routes.length),
+                ],
               ),
-              title: Text(universityProfile.name),
-              subtitle: Text(
-                l10n.brandingTapToEdit(universityProfile.tagline),
-              ),
-              trailing: Icon(AppTheme.forwardChevron(context)),
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const UniversityBrandingScreen(),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.info_outline),
-              title: Text(l10n.recordsStayOnDevice),
-              subtitle: Text(l10n.recordsStaySubtitle),
-            ),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            height: _tabContentHeight(admin),
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _busList(admin),
-                _driverList(admin),
-                _studentList(admin),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.routes,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              TextButton.icon(
-                onPressed: _addRoute,
-                icon: const Icon(Icons.add),
-                label: Text(l10n.addRoute),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(l10n.routesSampleNote),
-          const SizedBox(height: 8),
-          for (final route in routes.routes)
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.route),
-                title: Text(route.name),
-                subtitle: Text(
-                  '${route.from} \u2192 ${route.to}\n'
-                  '${l10n.studentsOnRoute(
-                    admin.studentsOnRoute(route.id).length,
-                    route.departureLabel,
-                  )}',
-                ),
-                isThreeLine: true,
-                trailing: route.isCustom
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _StatusChip(
-                            label: l10n.customRouteLabel,
-                            color: AppTheme.primaryTeal,
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.edit_outlined),
-                            tooltip: l10n.editTooltip(route.name),
-                            onPressed: () => _editRoute(route),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline),
-                            tooltip: l10n.deleteTooltip(route.name),
-                            onPressed: () => _deleteRoute(route),
-                          ),
-                        ],
-                      )
-                    : _StatusChip(
-                        label: l10n.sampleRouteLabel,
-                        color: AppTheme.alertAmber,
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: universityProfile.brandColor,
+                    child: Text(
+                      universityProfile.monogram,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
                       ),
-                onTap: route.isCustom ? () => _editRoute(route) : null,
+                    ),
+                  ),
+                  title: Text(universityProfile.name),
+                  subtitle: Text(
+                    l10n.brandingTapToEdit(universityProfile.tagline),
+                  ),
+                  trailing: Icon(AppTheme.forwardChevron(context)),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const UniversityBrandingScreen(),
+                      ),
+                    );
+                  },
+                ),
               ),
-            ),
-        ],
-      ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: Text(l10n.recordsStayOnDevice),
+                  subtitle: Text(l10n.recordsStaySubtitle),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                height: _tabContentHeight(admin),
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _busList(admin),
+                    _driverList(admin),
+                    _studentList(admin),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.routes,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _addRoute,
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.addRoute),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(l10n.routesSampleNote),
+              const SizedBox(height: 8),
+              for (final route in routes.routes)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.route),
+                    title: Text(route.name),
+                    subtitle: Text(
+                      '${route.from} — ${route.to}\n'
+                      '${l10n.studentsOnRoute(
+                        admin.studentsOnRoute(route.id).length,
+                        route.departureLabel,
+                      )}',
+                    ),
+                    isThreeLine: true,
+                    trailing: route.isCustom
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _StatusChip(
+                                label: l10n.customRouteLabel,
+                                color: AppTheme.primaryTeal,
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.edit_outlined),
+                                tooltip: l10n.editTooltip(route.name),
+                                onPressed: () => _editRoute(route),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.delete_outline),
+                                tooltip: l10n.deleteTooltip(route.name),
+                                onPressed: () => _deleteRoute(route),
+                              ),
+                            ],
+                          )
+                        : _StatusChip(
+                            label: l10n.sampleRouteLabel,
+                            color: AppTheme.alertAmber,
+                          ),
+                    onTap: route.isCustom ? () => _editRoute(route) : null,
+                  ),
+                ),
+            ],
+          )),
     );
   }
 
