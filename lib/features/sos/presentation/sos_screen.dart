@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/app_localization.dart';
 import '../../../core/app_theme.dart';
+import '../../../core/page_container.dart';
 import '../../routes/data/models/bus_route.dart';
 import '../../routes/data/repositories/route_repository.dart';
 import '../../tracking/location_service.dart';
@@ -173,6 +176,21 @@ class _SosScreenState extends State<SosScreen> {
     }
   }
 
+  Future<void> _callEmergency(String number) async {
+    final uri = Uri(scheme: 'tel', path: number);
+    try {
+      if (await launchUrl(uri)) return;
+    } catch (_) {
+      // Fall through to copying the number.
+    }
+    await Clipboard.setData(ClipboardData(text: number));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(number)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final sos = context.watch<SosRepository>();
@@ -182,67 +200,98 @@ class _SosScreenState extends State<SosScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.sosEmergency)),
-      body: ListView(
-        padding: const EdgeInsets.all(AppTheme.spacing),
-        children: [
-          if (active != null)
-            _ActiveAlertCard(
-              alert: active,
-              timeLabel: l10n.timeLabel(active.triggeredAt),
-              elapsedLabel: _elapsedLabel(active.triggeredAt, l10n),
-              onCancel: () => _cancelAlert(active),
-              onResolve: () => _resolveAlert(active),
-            )
-          else
-            SizedBox(
-              height: 120,
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _sending ? null : _openConfirmSheet,
-                icon: const Icon(Icons.sos, size: 36),
-                label: Text(
-                  l10n.sosEmergency,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
+      body: PageContainer(
+          padding: EdgeInsets.zero,
+          child: ListView(
+            padding: const EdgeInsets.all(AppTheme.spacing),
+            children: [
+              if (active != null)
+                _ActiveAlertCard(
+                  alert: active,
+                  timeLabel: l10n.timeLabel(active.triggeredAt),
+                  elapsedLabel: _elapsedLabel(active.triggeredAt, l10n),
+                  onCancel: () => _cancelAlert(active),
+                  onResolve: () => _resolveAlert(active),
+                )
+              else
+                SizedBox(
+                  height: 120,
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: _sending ? null : _openConfirmSheet,
+                    icon: AppTheme.sosIcon(size: 36, color: Colors.white),
+                    label: Text(
+                      l10n.sosEmergency,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.dangerRed,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppTheme.radius),
+                      ),
+                    ),
                   ),
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.dangerRed,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppTheme.radius),
+              const SizedBox(height: 8),
+              Text(
+                l10n.sosTapOnlyReal,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 20),
+              Text(
+                l10n.sosAlertHistory,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              if (history.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(l10n.sosNoAlerts),
                   ),
+                )
+              else
+                for (final alert in history)
+                  _HistoryRow(
+                    alert: alert,
+                    timeLabel: l10n.timeLabel(alert.triggeredAt),
+                    statusColor: _statusColor(alert.status),
+                  ),
+              const SizedBox(height: 20),
+              Text(
+                l10n.emergencyNumbers,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Card(
+                child: Column(
+                  children: [
+                    for (final (label, number) in <(String, String)>[
+                      (l10n.emergencyRescue, '1122'),
+                      (l10n.emergencyPolice, '15'),
+                      (l10n.emergencyEdhi, '115'),
+                    ]) ...[
+                      ListTile(
+                        leading:
+                            const Icon(Icons.call, color: AppTheme.dangerRed),
+                        title: Text(label,
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text(l10n.tapToCall),
+                        trailing: Icon(AppTheme.forwardChevron(context)),
+                        onTap: () => _callEmergency(number),
+                      ),
+                      if (number != '115') const Divider(indent: 56),
+                    ],
+                  ],
                 ),
               ),
-            ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.sosTapOnlyReal,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 20),
-          Text(
-            l10n.sosAlertHistory,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          if (history.isEmpty)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(l10n.sosNoAlerts),
-              ),
-            )
-          else
-            for (final alert in history)
-              _HistoryRow(
-                alert: alert,
-                timeLabel: l10n.timeLabel(alert.triggeredAt),
-                statusColor: _statusColor(alert.status),
-              ),
-        ],
-      ),
+            ],
+          )),
     );
   }
 }
@@ -364,7 +413,7 @@ class _HistoryRow extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
-        leading: Icon(Icons.sos, color: statusColor),
+        leading: AppTheme.sosIcon(color: statusColor),
         title: Text(
           '${alert.reason.label} — ${alert.studentName}',
         ),
@@ -531,7 +580,7 @@ class _SosConfirmSheetState extends State<_SosConfirmSheet> {
                           note: _noteController.text,
                         );
                       },
-                icon: const Icon(Icons.sos),
+                icon: AppTheme.sosIcon(),
                 label: Text(l10n.sosSend),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.dangerRed,
