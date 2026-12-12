@@ -1,11 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- SafeRide Campus needs these at runtime: GPS trip tracking, QR ticket scan, arrival alerts. -->
+    <!-- Humrah needs these at runtime: GPS trip tracking, QR ticket scan, arrival alerts. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
-        android:label="SafeRide Campus"
+        android:label="ہمراہ"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
