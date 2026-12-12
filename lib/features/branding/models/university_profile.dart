@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_localization.dart';
 
-/// The university this SafeRide Campus install belongs to.
+/// The university this Humrah install belongs to.
 ///
 /// The transport office sets its own name, tagline and brand colour in
 /// the app, so the same build can be sold to any university instead of
@@ -54,14 +54,14 @@ class UniversityProfile {
   /// Uppercase initials of the first two words of the name, for the
   /// monogram avatar: "Riphah International University" → "RI". A
   /// single-word name gives its first two letters; a blank name gives
-  /// "SR" (SafeRide).
+  /// "H" (Humrah).
   String get monogram {
     final words = name
         .trim()
         .split(RegExp(r'\s+'))
         .where((word) => word.isNotEmpty)
         .toList(growable: false);
-    if (words.isEmpty) return 'SR';
+    if (words.isEmpty) return 'H';
     if (words.length == 1) {
       final word = words.first;
       return word.length == 1
