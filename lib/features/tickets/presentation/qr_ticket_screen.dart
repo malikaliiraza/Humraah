@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/app_localization.dart';
 import '../../../core/app_theme.dart';
+import '../../../core/page_container.dart';
+import '../../auth/auth_service.dart';
 import '../data/models/campus_ticket.dart';
 
 /// Shows one offline ticket as a QR code.
@@ -17,49 +20,82 @@ class QrTicketScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    var isGuest = true;
+    try {
+      isGuest = context.watch<AuthService>().isGuest;
+    } on ProviderNotFoundException {
+      isGuest = true;
+    }
     return Scaffold(
       appBar: AppBar(title: Text(l10n.myTicket)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
+        child: PageContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (isGuest) ...[
+                Card(
+                  color: AppTheme.amberBright.withValues(alpha: 0.14),
+                  child: ListTile(
+                    leading: const Icon(Icons.info_outline,
+                        color: AppTheme.alertAmber),
+                    title: Text(l10n.sampleTicket,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(l10n.sampleTicketNote),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      QrImageView(
+                        data: ticket.code,
+                        version: QrVersions.auto,
+                        size: 220,
+                        backgroundColor: Colors.white,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        ticket.code,
+                        style: Theme.of(context).textTheme.titleMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.showCodeConductor,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _TicketRow(label: l10n.passRowRoute, value: ticket.routeName),
+              _TicketRow(
+                label: l10n.ticketRowJourney,
+                valueWidget: Row(
                   children: [
-                    QrImageView(
-                      data: ticket.code,
-                      version: QrVersions.auto,
-                      size: 220,
-                      backgroundColor: Colors.white,
+                    Flexible(child: Text(ticket.from)),
+                    const SizedBox(width: 8),
+                    Icon(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? Icons.arrow_back
+                          : Icons.arrow_forward,
+                      size: 18,
+                      color: AppTheme.primaryTeal,
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      ticket.code,
-                      style: Theme.of(context).textTheme.titleMedium,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.showCodeConductor,
-                      textAlign: TextAlign.center,
-                    ),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(ticket.to)),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            _TicketRow(label: l10n.passRowRoute, value: ticket.routeName),
-            _TicketRow(
-              label: l10n.ticketRowJourney,
-              value:
-                  '${ticket.from} ${AppTheme.routeArrow(context)} ${ticket.to}',
-            ),
-            _TicketRow(label: l10n.ticketRowDate, value: ticket.dateLabel),
-            _TicketRow(label: l10n.ticketRowSeat, value: ticket.seat),
-          ],
+              _TicketRow(label: l10n.ticketRowDate, value: ticket.dateLabel),
+              _TicketRow(label: l10n.ticketRowSeat, value: ticket.seat),
+            ],
+          ),
         ),
       ),
     );
@@ -67,10 +103,11 @@ class QrTicketScreen extends StatelessWidget {
 }
 
 class _TicketRow extends StatelessWidget {
-  const _TicketRow({required this.label, required this.value});
+  const _TicketRow({required this.label, this.value, this.valueWidget});
 
   final String label;
-  final String value;
+  final String? value;
+  final Widget? valueWidget;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +125,8 @@ class _TicketRow extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Text(value, style: Theme.of(context).textTheme.bodyLarge),
+            child: valueWidget ??
+                Text(value ?? '', style: Theme.of(context).textTheme.bodyLarge),
           ),
         ],
       ),
