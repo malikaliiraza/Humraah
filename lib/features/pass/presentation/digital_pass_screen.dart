@@ -333,7 +333,7 @@ class _PassCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppTheme.tagRadius),
                   ),
                   child: Text(
                     pass.statusLabel,
