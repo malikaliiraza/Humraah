@@ -7,7 +7,9 @@ import '../../../core/page_container.dart';
 import '../../announcements/data/announcement_repository.dart';
 import '../../announcements/models/announcement.dart';
 import '../../announcements/presentation/announcements_screen.dart';
+import '../../auth/auth_service.dart';
 import '../../routes/data/repositories/route_repository.dart';
+import '../../routes/domain/delay_predictor.dart';
 import '../../sos/data/sos_repository.dart';
 import '../../sos/models/sos_alert.dart';
 import '../../sos/presentation/sos_screen.dart';
@@ -50,6 +52,10 @@ class _AlertsCentreScreenState extends State<AlertsCentreScreen> {
   @override
   void initState() {
     super.initState();
+    // Opening Alerts clears the unread badge and dots.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<AnnouncementRepository>().markAllRead();
+    });
     _alerts.alertsEnabled().then((value) {
       if (mounted) setState(() => _alertsEnabled = value);
     });
@@ -90,9 +96,18 @@ class _AlertsCentreScreenState extends State<AlertsCentreScreen> {
         ),
       ));
     }
+    final announcedDelayRoutes = <String>{
+      for (final a in announcements.announcements)
+        if (a.kind == AnnouncementKind.delay && a.routeId != null) a.routeId!,
+    };
     for (final route in routes.routes) {
       final prediction = routes.predictionFor(route);
-      if (!prediction.isOnTime) {
+      // One delay value per route: a delay announcement for the route
+      // replaces the generated estimate, never duplicates it. And a
+      // delay only alerts near the departure time.
+      if (!prediction.isOnTime &&
+          delayBadgeRelevant(route, DateTime.now()) &&
+          !announcedDelayRoutes.contains(route.id)) {
         items.add(_AlertItem(
           severity: _Severity.delay,
           title: l10n.delayAlertTitle(route.name),
@@ -101,7 +116,9 @@ class _AlertsCentreScreenState extends State<AlertsCentreScreen> {
         ));
       }
     }
+    final seenIds = <String>{};
     for (final announcement in announcements.announcements) {
+      if (!seenIds.add(announcement.id)) continue;
       items.add(_AlertItem(
         severity: switch (announcement.kind) {
           AnnouncementKind.urgent => _Severity.emergency,
@@ -141,15 +158,17 @@ class _AlertsCentreScreenState extends State<AlertsCentreScreen> {
             Text(l10n.alertsIntro,
                 style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 16),
-            Card(
-              child: SwitchListTile(
-                title: Text(l10n.parentAlertsTitle),
-                subtitle: Text(l10n.parentAlertsSubtitle),
-                value: _alertsEnabled,
-                onChanged: _toggle,
+            if (context.watch<AuthService>().role == UserRole.parent) ...[
+              Card(
+                child: SwitchListTile(
+                  title: Text(l10n.parentAlertsTitle),
+                  subtitle: Text(l10n.parentAlertsSubtitle),
+                  value: _alertsEnabled,
+                  onChanged: _toggle,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
+            ],
             if (items.isEmpty)
               Card(
                 child: Padding(
