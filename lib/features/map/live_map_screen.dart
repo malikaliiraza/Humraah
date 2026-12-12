@@ -37,6 +37,11 @@ typedef LiveTrackScreen = LiveMapScreen;
 
 class _LiveMapScreenState extends State<LiveMapScreen> {
   static const double _initialZoom = 16;
+
+  /// Sahiwal / Riphah area: where the map opens before any GPS fix, so
+  /// the page is never empty when location is off.
+  static const LatLng _defaultCentre = LatLng(30.66, 73.11);
+  static const double _defaultZoom = 13;
   final LocationService _location = const LocationService();
   final LiveBusService _liveBuses = const LiveBusService();
   final MapViewModel _viewModel = MapViewModel();
@@ -47,7 +52,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
   LocationStatus? _status;
   bool _loading = true;
   bool _mapReady = false;
-  double _zoom = _initialZoom;
+  double _zoom = _defaultZoom;
   LiveLocation? _lastFix;
   String? _sharingRouteId;
   String? _selectedRouteId;
@@ -80,6 +85,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
     final point = LatLng(fix.latitude, fix.longitude);
     _viewModel.applyFix(point);
     if (_viewModel.followMe && _mapReady) {
+      if (_zoom == _defaultZoom) _zoom = _initialZoom;
       _mapController.move(point, _zoom);
     }
     _maybePublish(fix);
@@ -183,9 +189,6 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
     final body = ListenableBuilder(
       listenable: _viewModel,
       builder: (context, _) {
-        if (_loading) {
-          return const Center(child: CircularProgressIndicator());
-        }
         return SingleChildScrollView(
           child: PageContainer(
             child: Column(
@@ -194,13 +197,18 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                 Text(l10n.navLiveTrack,
                     style: Theme.of(context).textTheme.headlineSmall),
                 const SizedBox(height: 12),
-                if (!_viewModel.hasPosition)
-                  _EmptyState(status: _status, onTryAgain: _begin)
-                else ...[
-                  _buildMap(context),
+                if (_loading) ...[
+                  const LinearProgressIndicator(),
                   const SizedBox(height: 12),
-                  _buildStats(context),
                 ],
+                _buildMap(context),
+                const SizedBox(height: 12),
+                if (!_viewModel.hasPosition) ...[
+                  _EmptyState(
+                      status: _status, onTryAgain: _begin, loading: _loading),
+                  const SizedBox(height: 12),
+                ],
+                _buildStats(context),
                 const SizedBox(height: 12),
                 _buildLiveBuses(context),
                 const SizedBox(height: 12),
@@ -220,7 +228,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
 
   Widget _buildMap(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final centre = _viewModel.centre!;
+    final centre = _viewModel.centre ?? _defaultCentre;
     final trail = _viewModel.pathPoints;
     return Card(
       margin: EdgeInsets.zero,
@@ -238,7 +246,8 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                   mapController: _mapController,
                   options: MapOptions(
                     initialCenter: centre,
-                    initialZoom: _initialZoom,
+                    initialZoom:
+                        _viewModel.hasPosition ? _initialZoom : _defaultZoom,
                     minZoom: 3,
                     maxZoom: 18,
                     onMapReady: () => _mapReady = true,
@@ -288,30 +297,31 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                             ],
                           ),
                         ),
-                      Marker(
-                        point: centre,
-                        width: 160,
-                        height: 60,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: AppTheme.primaryTeal,
-                                borderRadius: BorderRadius.circular(12),
+                      if (_viewModel.hasPosition)
+                        Marker(
+                          point: centre,
+                          width: 160,
+                          height: 60,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.primaryTeal,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(l10n.youOnTheBus,
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600)),
                               ),
-                              child: Text(l10n.youOnTheBus,
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w600)),
-                            ),
-                            const Icon(Icons.directions_bus,
-                                color: AppTheme.primaryTeal, size: 32),
-                          ],
+                              const Icon(Icons.directions_bus,
+                                  color: AppTheme.primaryTeal, size: 32),
+                            ],
+                          ),
                         ),
-                      ),
                     ]),
                   ],
                 );
@@ -343,7 +353,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
     final fix = _lastFix;
     final stats = <(String, String)>[
       (
-        fix == null ? '0' : fix.speedKmh.toStringAsFixed(0),
+        fix == null ? '—' : fix.speedKmh.toStringAsFixed(0),
         '${l10n.speed} (${l10n.kmh})'
       ),
       (
@@ -414,6 +424,11 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                 value: _viewModel.followMe, onChanged: _viewModel.setFollowMe),
           ]),
         ]),
+        if (_lastFix == null) ...[
+          const SizedBox(height: 8),
+          Text(l10n.shareNeedsLocation,
+              style: Theme.of(context).textTheme.bodySmall),
+        ],
         const SizedBox(height: 8),
         Text(l10n.mapScopeNote, style: Theme.of(context).textTheme.bodySmall),
         Text(
@@ -488,68 +503,81 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.startSharingBus,
+            Text(l10n.shareLiveLocation,
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             if (!_liveBuses.available) Text(l10n.busSharingNote),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _driverName,
-              decoration: InputDecoration(
-                labelText: l10n.driverNameLabel,
-                border: const OutlineInputBorder(),
-                filled: true,
-                fillColor: Colors.white,
+            if (!context.watch<AuthService>().isSignedIn) ...[
+              Text(l10n.sharingNeedsSignIn),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () => context.read<AuthService>().signOut(),
+                icon: const Icon(Icons.login),
+                label: Text(l10n.signInToShare),
               ),
-            ),
-            const SizedBox(height: 12),
-            if (sharing)
-              Text(
-                l10n.sharingBusFor(
-                    _routeById(_sharingRouteId!)?.name ?? _sharingRouteId!),
-                style: const TextStyle(
-                    color: AppTheme.onTimeGreen, fontWeight: FontWeight.w600),
-              )
-            else
-              DropdownButtonFormField<String>(
+            ] else ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: _driverName,
                 decoration: InputDecoration(
-                  labelText: l10n.chooseRouteToShare,
+                  labelText: l10n.driverNameLabel,
                   border: const OutlineInputBorder(),
                   filled: true,
                   fillColor: Colors.white,
                 ),
-                items: [
-                  for (final route in routes)
-                    DropdownMenuItem(value: route.id, child: Text(route.name)),
-                ],
-                onChanged: (value) => setState(() => _selectedRouteId = value),
               ),
-            const SizedBox(height: 12),
-            if (sharing)
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final routeId = _sharingRouteId!;
-                  setState(() => _sharingRouteId = null);
-                  await _liveBuses.stopSharing(routeId);
-                },
-                icon: const Icon(Icons.stop_circle_outlined),
-                label: Text(l10n.stopSharingBus),
-              )
-            else
-              ElevatedButton.icon(
-                onPressed: _selectedRouteId == null
-                    ? null
-                    : () {
-                        setState(() => _sharingRouteId = _selectedRouteId);
-                        final fix = _lastFix;
-                        if (fix != null) {
-                          _lastPublish = null;
-                          _maybePublish(fix);
-                        }
-                      },
-                icon: const Icon(Icons.share_location),
-                label: Text(l10n.startSharingBus),
-              ),
+              const SizedBox(height: 12),
+              if (sharing)
+                Text(
+                  _lastPublish == null
+                      ? l10n.sharingWaitingGps
+                      : '${l10n.sharingBusFor(_routeById(_sharingRouteId!)?.name ?? _sharingRouteId!)} • ${l10n.lastSentAt(l10n.timeLabel(_lastPublish!))}',
+                  style: const TextStyle(
+                      color: AppTheme.onTimeGreen, fontWeight: FontWeight.w600),
+                )
+              else
+                DropdownButtonFormField<String>(
+                  decoration: InputDecoration(
+                    labelText: l10n.chooseRouteToShare,
+                    border: const OutlineInputBorder(),
+                    filled: true,
+                    fillColor: Colors.white,
+                  ),
+                  items: [
+                    for (final route in routes)
+                      DropdownMenuItem(
+                          value: route.id, child: Text(route.name)),
+                  ],
+                  onChanged: (value) =>
+                      setState(() => _selectedRouteId = value),
+                ),
+              const SizedBox(height: 12),
+              if (sharing)
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final routeId = _sharingRouteId!;
+                    setState(() => _sharingRouteId = null);
+                    await _liveBuses.stopSharing(routeId);
+                  },
+                  icon: const Icon(Icons.stop_circle_outlined),
+                  label: Text(l10n.stopSharingBus),
+                )
+              else
+                ElevatedButton.icon(
+                  onPressed: _selectedRouteId == null
+                      ? null
+                      : () {
+                          setState(() => _sharingRouteId = _selectedRouteId);
+                          final fix = _lastFix;
+                          if (fix != null) {
+                            _lastPublish = null;
+                            _maybePublish(fix);
+                          }
+                        },
+                  icon: const Icon(Icons.share_location),
+                  label: Text(l10n.startSharingBus),
+                ),
+            ],
           ],
         ),
       ),
@@ -558,10 +586,12 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.status, required this.onTryAgain});
+  const _EmptyState(
+      {required this.status, required this.onTryAgain, this.loading = false});
 
   final LocationStatus? status;
   final VoidCallback onTryAgain;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -591,8 +621,14 @@ class _EmptyState extends StatelessWidget {
             Text(detail, textAlign: TextAlign.center),
             const SizedBox(height: 24),
             ElevatedButton.icon(
-              onPressed: onTryAgain,
-              icon: const Icon(Icons.refresh),
+              onPressed: loading ? null : onTryAgain,
+              icon: loading
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh),
               label: Text(l10n.tryAgain),
             ),
             const SizedBox(height: 24),
