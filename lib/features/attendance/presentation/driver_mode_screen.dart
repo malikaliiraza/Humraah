@@ -223,7 +223,7 @@ class _DriverModeScreenState extends State<DriverModeScreen> {
           const SizedBox(height: 16),
           Text(
             l10n.attendanceOnDeviceOnly,
-            style: const TextStyle(fontStyle: FontStyle.italic),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       ),
