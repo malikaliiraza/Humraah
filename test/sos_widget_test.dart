@@ -6,6 +6,7 @@ import 'package:saferide_campus/features/routes/data/repositories/route_reposito
 import 'package:saferide_campus/features/sos/data/sos_repository.dart';
 import 'package:saferide_campus/features/sos/models/sos_alert.dart';
 import 'package:saferide_campus/features/sos/presentation/sos_screen.dart';
+import 'package:saferide_campus/features/auth/auth_service.dart';
 import 'package:saferide_campus/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -186,13 +187,16 @@ void main() {
   testWidgets('home screen opens the SOS screen from its red card',
       (tester) async {
     await tester.pumpWidget(
-      SafeRideCampusApp(
+      HumrahApp(
         repository: RouteRepository(),
         adminRepository: AdminRepository(),
+        authService: AuthService.demo(),
       ),
     );
     await tester.pump();
 
+    await tester.scrollUntilVisible(find.text('SOS — Emergency'), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('SOS — Emergency'), findsOneWidget);
     await tester.tap(find.text('SOS — Emergency'));
     await tester.pumpAndSettle();
@@ -212,14 +216,18 @@ void main() {
     await sos.triggerAlert(reason: SosReason.medical);
 
     await tester.pumpWidget(
-      SafeRideCampusApp(
+      HumrahApp(
         repository: RouteRepository(),
         adminRepository: AdminRepository(),
+        authService: AuthService.demo(),
         sosRepository: sos,
       ),
     );
     await tester.pump();
 
+    await tester.scrollUntilVisible(
+        find.text('SOS alert active — tap to view'), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('SOS alert active — tap to view'), findsOneWidget);
     await tester.tap(find.text('SOS alert active — tap to view'));
     await tester.pumpAndSettle();

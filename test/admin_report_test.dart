@@ -96,8 +96,7 @@ void main() {
       expect(ReportPeriod.allTime.label, 'All time');
     });
 
-    test('start dates: today is midnight, last 7 days is six days back',
-        () {
+    test('start dates: today is midnight, last 7 days is six days back', () {
       expect(ReportPeriod.today.startDate(now), DateTime(2026, 12, 9));
       expect(
         ReportPeriod.last7Days.startDate(now),
@@ -333,7 +332,7 @@ void main() {
     test('CSV still has its title and both section headers', () {
       final csv =
           build().toCsv(universityName: 'Riphah International University');
-      expect(csv, contains('SafeRide Campus admin report'));
+      expect(csv, contains('Humrah admin report'));
       expect(csv, contains('University: Riphah International University'));
       expect(csv, contains('Period: All time'));
       expect(csv, contains('Generated: 2026-12-09'));

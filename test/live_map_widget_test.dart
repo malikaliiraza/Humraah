@@ -61,9 +61,8 @@ void main() {
     expect(find.text('Try again'), findsOneWidget);
     expect(
       find.text(
-        'This map shows this phone\u2019s GPS because the phone is on '
-        'the bus. There is no backend tracking other buses — that is '
-        'on the roadmap.',
+        'This map shows this phone GPS. Buses appear when their driver '
+        'shares live location for the route.',
       ),
       findsOneWidget,
     );

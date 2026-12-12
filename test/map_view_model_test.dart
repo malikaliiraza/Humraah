@@ -83,8 +83,7 @@ void main() {
       expect(model.currentPosition, lahore);
     });
 
-    test('pathPoints is a copy — mutating it does not change the trail',
-        () {
+    test('pathPoints is a copy — mutating it does not change the trail', () {
       final model = MapViewModel();
       model.applyFix(sahiwal);
       final points = model.pathPoints;

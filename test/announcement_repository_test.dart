@@ -10,8 +10,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
-  test('first run seeds exactly two labelled sample announcements',
-      () async {
+  test('first run seeds exactly two labelled sample announcements', () async {
     final repository = AnnouncementRepository();
     await repository.load();
 

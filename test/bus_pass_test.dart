@@ -105,9 +105,11 @@ void main() {
     expect(paidBack.paidVia, 'EasyPaisa');
     expect(paidBack.paidAt, DateTime(2026, 12, 3, 10, 30));
     expect(paidBack.validFrom, DateTime(2026, 12, 3));
-    expect(paidBack.validUntil, DateTime(2026, 12, 3).add(
-      const Duration(days: BusPass.semesterLengthDays),
-    ));
+    expect(
+        paidBack.validUntil,
+        DateTime(2026, 12, 3).add(
+          const Duration(days: BusPass.semesterLengthDays),
+        ));
     expect(paidBack.validRangeLabel, '3 Dec 2026 – 1 Jun 2027');
   });
 

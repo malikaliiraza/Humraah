@@ -88,7 +88,8 @@ void main() {
     final admin = AdminRepository();
     await admin.load();
     await admin.addBus(bus);
-    await admin.addBus(bus.copyWith(id: 'BUS-000002', plateNumber: 'LEA-24-5678'));
+    await admin
+        .addBus(bus.copyWith(id: 'BUS-000002', plateNumber: 'LEA-24-5678'));
 
     await admin.removeBus('BUS-483920');
     expect(admin.busCount, 1);
@@ -120,7 +121,11 @@ void main() {
     await admin.addDriver(driver);
     await admin.addStudent(student);
     await admin.addStudent(
-      student.copyWith(id: 'STU-000002', name: 'Sara Ahmed', routeId: 'route-b', routeName: 'Route B'),
+      student.copyWith(
+          id: 'STU-000002',
+          name: 'Sara Ahmed',
+          routeId: 'route-b',
+          routeName: 'Route B'),
     );
     await admin.addDriver(
       const AdminDriver(

@@ -47,8 +47,7 @@ void main() {
     final today = DateTime.now();
     return RecordedTrip(
       routeId: 'route-a',
-      dateIso:
-          dateIso ??
+      dateIso: dateIso ??
           '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}',
       scheduledDepartureMinutes: 450,
       actualDelayMinutes: delay,

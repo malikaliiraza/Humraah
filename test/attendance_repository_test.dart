@@ -68,8 +68,7 @@ void main() {
     expect(attendance.records.length, 1);
   });
 
-  test('unmark removes the record so a mistaken tap can be undone',
-      () async {
+  test('unmark removes the record so a mistaken tap can be undone', () async {
     final attendance = AttendanceRepository();
     await attendance.load();
     await attendance.markBoarded(recordFor());

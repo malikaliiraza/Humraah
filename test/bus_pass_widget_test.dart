@@ -8,6 +8,7 @@ import 'package:saferide_campus/features/branding/data/university_profile_reposi
 import 'package:saferide_campus/features/pass/models/bus_pass.dart';
 import 'package:saferide_campus/features/pass/presentation/digital_pass_screen.dart';
 import 'package:saferide_campus/features/routes/data/repositories/route_repository.dart';
+import 'package:saferide_campus/features/auth/auth_service.dart';
 import 'package:saferide_campus/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -46,7 +47,8 @@ void main() {
   testWidgets('no pass yet shows the setup form', (tester) async {
     await pumpPassScreen(tester);
 
-    expect(find.textContaining('Set up your semester bus pass'), findsOneWidget);
+    expect(
+        find.textContaining('Set up your semester bus pass'), findsOneWidget);
     expect(find.text('Full name'), findsOneWidget);
     expect(find.text('Student ID (e.g. CMS number)'), findsOneWidget);
     expect(find.text('Semester (e.g. Fall 2026)'), findsOneWidget);
@@ -85,13 +87,16 @@ void main() {
 
   testWidgets('home screen shows the bus pass card', (tester) async {
     await tester.pumpWidget(
-      SafeRideCampusApp(
+      HumrahApp(
         repository: RouteRepository(),
         adminRepository: AdminRepository(),
+        authService: AuthService.demo(),
       ),
     );
     await tester.pump();
 
+    await tester.scrollUntilVisible(find.text('My bus pass'), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('My bus pass'), findsOneWidget);
     expect(find.textContaining('No pass yet'), findsOneWidget);
   });

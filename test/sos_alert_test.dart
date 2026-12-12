@@ -101,8 +101,7 @@ void main() {
       throwsA(anything),
     );
     expect(
-      () => SosAlert.fromJson(alertFor().toJson()
-        ..['reason'] = 'not-a-reason'),
+      () => SosAlert.fromJson(alertFor().toJson()..['reason'] = 'not-a-reason'),
       throwsA(anything),
     );
   });
@@ -146,13 +145,11 @@ void main() {
       'Lat 31.5204, Lon 74.3587 (±12 m)',
     );
     expect(
-      alertFor(latitude: 31.5, longitude: 74.3, accuracy: null)
-          .locationLabel,
+      alertFor(latitude: 31.5, longitude: 74.3, accuracy: null).locationLabel,
       'Lat 31.5000, Lon 74.3000',
     );
     expect(
-      alertFor(latitude: null, longitude: null, accuracy: null)
-          .locationLabel,
+      alertFor(latitude: null, longitude: null, accuracy: null).locationLabel,
       'Location unavailable',
     );
   });

@@ -4,7 +4,8 @@ import 'package:saferide_campus/features/branding/models/university_profile.dart
 
 void main() {
   group('defaults', () {
-    test('default profile is Riphah International University, Sahiwal Campus', () {
+    test('default profile is Riphah International University, Sahiwal Campus',
+        () {
       const profile = UniversityProfile.defaultProfile;
       expect(profile.name, 'Riphah International University');
       expect(profile.tagline, 'Sahiwal Campus');
@@ -38,13 +39,13 @@ void main() {
         tagline: '',
         brandColorKey: 'teal',
       );
-      expect(empty.monogram, 'SR');
+      expect(empty.monogram, 'H');
       const blank = UniversityProfile(
         name: '   ',
         tagline: '',
         brandColorKey: 'teal',
       );
-      expect(blank.monogram, 'SR');
+      expect(blank.monogram, 'H');
     });
 
     test('lowercase input is uppercased', () {

@@ -38,9 +38,11 @@ void main() {
     expect(loaded.studentName, 'Ali Raza');
     expect(loaded.feePaid, isTrue);
     expect(loaded.paidVia, 'JazzCash');
-    expect(loaded.validUntil, DateTime(2026, 12, 3).add(
-      const Duration(days: BusPass.semesterLengthDays),
-    ));
+    expect(
+        loaded.validUntil,
+        DateTime(2026, 12, 3).add(
+          const Duration(days: BusPass.semesterLengthDays),
+        ));
   });
 
   test('saving again replaces the pass', () async {

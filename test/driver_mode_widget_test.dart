@@ -7,6 +7,7 @@ import 'package:saferide_campus/features/attendance/data/attendance_repository.d
 import 'package:saferide_campus/features/attendance/presentation/driver_mode_screen.dart';
 import 'package:saferide_campus/features/attendance/presentation/driver_scan_screen.dart';
 import 'package:saferide_campus/features/routes/data/repositories/route_repository.dart';
+import 'package:saferide_campus/features/auth/auth_service.dart';
 import 'package:saferide_campus/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -177,16 +178,18 @@ void main() {
 
   testWidgets('home screen opens driver mode from its card', (tester) async {
     await tester.pumpWidget(
-      SafeRideCampusApp(
+      HumrahApp(
         repository: RouteRepository(),
         adminRepository: AdminRepository(),
+        authService: AuthService.demo(),
       ),
     );
     await tester.pump();
 
     // The language switcher card at the top pushes the Driver mode card
     // below the fold in the default test viewport, so scroll to it first.
-    await tester.scrollUntilVisible(find.text('Driver mode'), 200);
+    await tester.scrollUntilVisible(find.text('Driver mode'), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('Driver mode'), findsOneWidget);
     await tester.tap(find.text('Driver mode'));
     await tester.pumpAndSettle();

@@ -7,6 +7,7 @@ import 'package:saferide_campus/features/branding/models/university_profile.dart
 import 'package:saferide_campus/features/branding/presentation/university_branding_screen.dart';
 import 'package:saferide_campus/features/branding/presentation/university_header.dart';
 import 'package:saferide_campus/features/routes/data/repositories/route_repository.dart';
+import 'package:saferide_campus/features/auth/auth_service.dart';
 import 'package:saferide_campus/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -76,8 +77,7 @@ void main() {
 
     final nameField = tester.widget<TextField>(find.byType(TextField).first);
     expect(nameField.controller?.text, 'Riphah International University');
-    final taglineField =
-        tester.widget<TextField>(find.byType(TextField).at(1));
+    final taglineField = tester.widget<TextField>(find.byType(TextField).at(1));
     expect(taglineField.controller?.text, 'Sahiwal Campus');
     // The preview header shows the same name as the name field.
     expect(find.text('Riphah International University'), findsWidgets);
@@ -127,14 +127,18 @@ void main() {
     final profileRepository = UniversityProfileRepository();
     await profileRepository.load();
     await tester.pumpWidget(
-      SafeRideCampusApp(
+      HumrahApp(
         repository: RouteRepository(),
         adminRepository: AdminRepository(),
+        authService: AuthService.demo(),
         universityProfileRepository: profileRepository,
       ),
     );
     await tester.pump();
 
+    await tester.scrollUntilVisible(
+        find.text('Riphah International University'), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('Riphah International University'), findsOneWidget);
     expect(find.text('Sahiwal Campus'), findsOneWidget);
     expect(find.text('RI'), findsOneWidget);

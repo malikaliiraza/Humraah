@@ -1,45 +1,64 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saferide_campus/features/admin/data/admin_repository.dart';
+import 'package:saferide_campus/features/auth/auth_service.dart';
 import 'package:saferide_campus/features/routes/data/repositories/route_repository.dart';
 import 'package:saferide_campus/main.dart';
 
 void main() {
-  testWidgets('home screen shows the app title and sample routes',
+  testWidgets('home dashboard shows ہمراہ branding and sample routes',
       (tester) async {
     await tester.pumpWidget(
-      SafeRideCampusApp(
+      HumrahApp(
         repository: RouteRepository(),
         adminRepository: AdminRepository(),
+        authService: AuthService.demo(),
       ),
     );
     await tester.pump();
 
-    expect(find.text('SafeRide Campus'), findsWidgets);
-    expect(find.text('Parent safe-arrival alerts'), findsOneWidget);
-    // The university header card pushes "My bus pass" below the fold in
-    // the default test viewport, like Routes B and C already were — so
-    // scroll to it before scrolling further down to "Today's routes".
-    await tester.scrollUntilVisible(find.text('My bus pass'), 200);
-    expect(find.text('My bus pass'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Driver mode'), 200);
-    expect(find.text('Driver mode'), findsOneWidget);
-    // The SOS card pushes "Today's routes" below the fold in the default
-    // test viewport, like Routes B and C already were.
-    await tester.scrollUntilVisible(find.text("Today's routes"), 200);
-    expect(find.text("Today's routes"), findsOneWidget);
-    expect(find.text('Scan ticket (conductor)'), findsOneWidget);
-    // The driver mode card pushes Route A below the fold in the default
-    // test viewport, like Routes B and C already were.
-    await tester.scrollUntilVisible(find.text('Route A'), 200);
+    // Urdu name is primary, English wordmark under it in the logo.
+    expect(find.text('ہمراہ'), findsWidgets);
+    expect(find.text('Humrah'), findsWidgets);
+    expect(find.text('Next departures'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Route A'), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('Route A'), findsOneWidget);
-    // The bus pass card pushes Route B below the fold in the default
-    // test viewport, like Route C was already.
-    await tester.scrollUntilVisible(find.text('Route B'), 200);
-    expect(find.text('Route B'), findsOneWidget);
-    // Route C sits below the fold in the default test viewport.
-    await tester.scrollUntilVisible(find.text('Route C'), 200);
-    expect(find.text('Route C'), findsOneWidget);
-    expect(find.text('Start trip'), findsWidgets);
-    expect(find.text('Show my ticket'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('My bus pass'), 200,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.text('My bus pass'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Driver mode'), 200,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.text('Driver mode'), findsOneWidget);
+    expect(find.text('Scan ticket (conductor)'), findsWidgets);
+  });
+
+  testWidgets('bottom navigation switches pages', (tester) async {
+    await tester.pumpWidget(
+      HumrahApp(
+        repository: RouteRepository(),
+        adminRepository: AdminRepository(),
+        authService: AuthService.demo(),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.descendant(
+        of: find.byType(NavigationBar), matching: find.text('Routes')));
+    await tester.pumpAndSettle();
+    expect(find.text("Today's routes"), findsOneWidget);
+    expect(find.text('Search routes'), findsOneWidget);
+
+    await tester.tap(find.descendant(
+        of: find.byType(NavigationBar), matching: find.text('Alerts')));
+    await tester.pumpAndSettle();
+    expect(find.text('Alerts centre'), findsOneWidget);
+    expect(find.text('Parent safe-arrival alerts'), findsOneWidget);
+
+    await tester.tap(find.descendant(
+        of: find.byType(NavigationBar), matching: find.text('More')));
+    await tester.pumpAndSettle();
+    expect(find.text('About Humrah'), findsWidgets);
+    expect(find.text('Sign out'), findsOneWidget);
   });
 }
