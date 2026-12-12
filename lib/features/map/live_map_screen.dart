@@ -146,12 +146,13 @@ class _EmptyState extends StatelessWidget {
       padding: const EdgeInsets.all(AppTheme.spacing),
       children: [
         const SizedBox(height: 48),
-        const Icon(Icons.location_off, size: 64, color: AppTheme.alertAmber),
+        Icon(Icons.location_off,
+            size: 40, color: Theme.of(context).colorScheme.onSurfaceVariant),
         const SizedBox(height: 16),
         Text(
           l10n.locationUnavailableTitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
         Text(
