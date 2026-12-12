@@ -272,7 +272,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                   universityProfile.monogram,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -280,7 +280,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               subtitle: Text(
                 l10n.brandingTapToEdit(universityProfile.tagline),
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: Icon(AppTheme.forwardChevron(context)),
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -549,10 +549,10 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppTheme.tagRadius),
       ),
       child: Text(
         label,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_localization.dart';
+import '../../../core/app_theme.dart';
 import '../../routes/data/models/bus_route.dart';
 
 /// Bottom-sheet form for adding or editing one custom route.
@@ -195,7 +196,7 @@ class _RouteEntrySheetState extends State<RouteEntrySheet> {
                 leading: const Icon(Icons.schedule),
                 title: Text(l10n.departureTimeField),
                 subtitle: Text(departureLabel),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: Icon(AppTheme.forwardChevron(context)),
                 onTap: _pickDepartureTime,
               ),
               if (!widget.isEditing) ...[
