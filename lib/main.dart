@@ -44,7 +44,7 @@ Future<void> main() async {
   );
 }
 
-/// SafeRide Campus v0.12.0, entry point.
+/// SafeRide Campus v0.12.1, entry point.
 ///
 /// The app runs fully offline on the device: no backend, account, or API
 /// key is needed. [RouteRepository] holds the routes: the bundled sample
@@ -132,14 +132,21 @@ class SafeRideCampusApp extends StatelessWidget {
         ),
       ],
       // Rebuilds the whole app when the language changes, so every
-      // screen re-reads its strings in the new language at once. The
-      // layout stays left-to-right in both languages.
+      // screen re-reads its strings in the new language at once. Urdu
+      // also mirrors the layout (right-to-left), so navigation, rows
+      // and actions start from the right, the way Urdu reads.
       child: Consumer<LanguageService>(
         builder: (context, service, _) {
           return MaterialApp(
             title: service.localizations.appName,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
+            builder: (context, child) => Directionality(
+              textDirection: service.language == AppLanguage.urdu
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              child: child ?? const SizedBox.shrink(),
+            ),
             home: const HomeScreen(),
           );
         },
