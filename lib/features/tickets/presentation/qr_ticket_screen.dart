@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/app_localization.dart';
+import '../../../core/app_theme.dart';
 import '../data/models/campus_ticket.dart';
 
 /// Shows one offline ticket as a QR code.
@@ -53,7 +54,8 @@ class QrTicketScreen extends StatelessWidget {
             _TicketRow(label: l10n.passRowRoute, value: ticket.routeName),
             _TicketRow(
               label: l10n.ticketRowJourney,
-              value: '${ticket.from} → ${ticket.to}',
+              value:
+                  '${ticket.from} ${AppTheme.routeArrow(context)} ${ticket.to}',
             ),
             _TicketRow(label: l10n.ticketRowDate, value: ticket.dateLabel),
             _TicketRow(label: l10n.ticketRowSeat, value: ticket.seat),

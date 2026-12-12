@@ -170,7 +170,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                     if (_matched != null) ...[
                       const SizedBox(height: 8),
                       Text(
-                        '${_matched!.from} → ${_matched!.to} · ${_matched!.dateLabel}',
+                        '${_matched!.from} ${AppTheme.routeArrow(context)} ${_matched!.to} · ${_matched!.dateLabel}',
                       ),
                     ],
                     const SizedBox(height: 12),
