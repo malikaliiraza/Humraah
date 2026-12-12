@@ -1,82 +1,93 @@
-# SafeRide Campus
+# ہمراہ | Humrah
 
-> **v0.12.0** (December 2026). A Flutter app for safe university transport in Pakistan, in English and Urdu. The transport office now defines its own routes in the admin dashboard (name, from, to, departure time), edits and deletes them, and sees them on the home screen next to the clearly marked sample routes, which stay read-only. Custom routes are saved on this device only, with no backend sync. The language switcher flips the whole app between English and اردو immediately, and the choice is remembered across restarts. The transport office can set its own university name, tagline and brand colour in-app, so the same build serves any university — it ships branded for Riphah International University, Sahiwal Campus. It also sees admin reports — attendance from the driver's QR boarding records and delays from the trips recorded on the phone, per route, for today, the last 7 days, or all time — and can share a report as CSV through the device share sheet. It posts delay alerts and notices that students see in an in-app feed with unread counts; it predicts campus-bus delays before students leave home, tracks the trip live on GPS, shows the bus on a live map, alerts parents the moment their child arrives safely, keeps the semester bus fee record and digital bus pass on the phone, and works offline with a QR ticket when there is no signal. The transport office now manages its buses, drivers and students from an admin dashboard on the same phone, and the driver marks who boarded each route — by tapping the list or scanning the student's pass QR — from driver mode. A big red SOS button on the home screen raises an emergency alert with the reason, route and the phone's GPS position — or "Location unavailable" when GPS fails — and the alert stays active on the home screen until it is resolved or cancelled.
+**Smart University Transport** — ہر راستے میں تمہارے ساتھ
 
-## What is built now — v0.12.0
+Humrah is a sellable university transport product for Pakistani
+universities, built first for Riphah International University, Sahiwal
+Campus. It brings live bus tracking, delay alerts, a digital semester
+pass, offline QR tickets, boarding attendance, SOS alerts,
+announcements and transport-office reports together in English and
+Urdu (full RTL mirroring), so students stop waiting blind at stops,
+parents can follow the route, and the transport office runs its fleet
+from one dashboard.
 
-- **Custom routes the transport office defines itself:** the Routes section of the admin dashboard now has an "Add route" action. The office enters a route name, where it runs from and to, and picks the departure time with a time picker; blank or over-long fields show an error and nothing is saved. Custom routes are marked "Your route" and can be edited or deleted (delete asks first); the three bundled sample routes are marked "Sample" and cannot be edited or deleted. Custom routes are listed after the sample routes, in the order they were added, and they appear everywhere routes are used: the home screen's route cards, the student and bus forms, driver mode, announcements, reports and the digital bus pass. They are saved on this device only (SharedPreferences, key `saferide_custom_routes_v1`) and reloaded on the next launch; corrupt stored data loads as no custom routes instead of crashing. A new custom route has no trip history yet, so it honestly shows as on time with no history until trips on it are recorded on this device, and then its delay prediction learns from those recorded trips like any other route. There is no backend sync: a route added on this phone does not appear on another phone, and sharing routes across phones is roadmap, not built yet. Every new string is in English and Urdu. 236 tests pass, including model and repository tests for validation, persistence, reload, corrupt data and sample-route protection, and widget tests that add, edit and delete a route through the dashboard.
+**Live:** https://hum-raah.web.app (same site also at https://humrah-pk.web.app)
+**Version:** 0.13.0
 
-## What is built now — v0.11.0
+## What is inside
 
-- **Urdu + English:** the whole app speaks English and Urdu. A "Language" switcher sits at the top of the home screen — an English | اردو segmented control — and switching flips every screen at once: home, admin dashboard, admin entry forms, admin reports, announcements and the post-announcement form, driver mode and driver scan, university branding, the digital bus pass and fee payment, SOS and its confirm sheet, the QR ticket and ticket scan, trip tracking, and the live map. Every button, label, hint, validation message, snackbar and empty state is translated, including the model labels (bus-pass status, SOS reasons and statuses, announcement kinds, report periods, delay-prediction badges) and the notification text for parent safe-arrival alerts and SOS alerts. Dates, weekdays and months are translated too ("Fri, 11 Dec 2026" becomes "جمعہ، 11 دسمبر 2026"; "8:05 AM" becomes "8:05 صبح"), as are counts and plurals ("1 student boarded today" / "3 students boarded today"). The layout stays left-to-right in both languages, so Urdu text renders inside the existing layout. The choice is saved on the device (SharedPreferences, key `saferide_language_v1`) and reloaded on the next launch; an unknown or corrupt saved value falls back to English. 206 tests pass, including a test that proves every English string has a non-empty Urdu translation and a widget test that taps the switcher and watches the home screen change language.
+- **Google sign-in** (Firebase Auth) plus a guest mode that opens the
+  full university demo offline, then role selection: Student, Parent,
+  Driver, Transport Office.
+- **Home dashboard** — ہمراہ hero, university header, live stats
+  (routes, buses, boarded today, unread alerts), next departures with
+  delay status, quick actions, and how-it-works / for-students /
+  for-parents / for-university information.
+- **Live Track** — your own GPS on OpenStreetMap with speed, accuracy,
+  last-updated time and trail distance; share-my-location link;
+  real live buses shared by drivers through Firestore, with freshness
+  shown and stale buses marked after two minutes. Bus positions are
+  never simulated.
+- **Routes** — search and filter, timetable-style detail, QR ticket
+  and start-trip actions. The transport office defines its own routes;
+  bundled sample routes stay clearly marked.
+- **Alerts centre** — announcements, per-route delay alerts from real
+  predictions, SOS status, parent safe-arrival alerts toggle, severity
+  colours, unread badge and mark-all-read.
+- **More** — profile and role, language switcher, bus pass,
+  announcements, transport office, driver mode, ticket scanner, SOS,
+  and About / Safety and privacy / Help and FAQ / Contact pages.
+- **Delay prediction** learns from trips actually recorded on the
+  device; routes with no recorded trips say so.
+- **Offline first** — passes, QR tickets and conductor scanning work
+  with no network. Every university can brand the app with its own
+  name, tagline and colour.
 
-## What is built now — v0.10.0
+## Google sign-in and live buses (Firebase)
 
-- **Configurable university branding:** the transport office can brand the app for its own university from the admin dashboard — "Transport office" on the home screen shows the university card at the top, and tapping it opens "University branding". The office edits the university name and tagline and picks one of five brand colours (teal, navy, green, maroon, plum), with a live preview showing the monogram avatar — the uppercase initials of the first two words of the name, e.g. "RI" for Riphah International University — in the chosen colour, exactly as students will see it. Saving stores the profile on this device only; Reset restores the default after a confirmation. The name must be non-empty and at most 80 characters. The branding shows on the home screen header, the admin dashboard card, the top of the digital bus pass, and as a "University: <name>" line in the shared report CSVs, so every university's reports carry its own name. It ships branded for Riphah International University, Sahiwal Campus (teal), and any university can rebrand in-app — no code change, no new build.
+Project `humrah-pk` is already configured in
+`lib/core/firebase_config.dart` (public web values, safe in code).
+Google sign-in is enabled with authorized domains `hum-raah.web.app`,
+`humrah-pk.web.app` and `saferidecampus.web.app`. Firestore (asia-south1) holds live bus
+positions in `live_buses/{routeId}` with fields `routeName`,
+`driverName`, `lat`, `lng`, `speedKmh`, `updatedAt`. Drivers and the
+transport office start sharing from the Live Track page; writes are
+throttled to one fix every five seconds, and stopping deletes the
+document.
 
-## What is built now — v0.9.0
+Firestore rules already published:
 
-- **Admin reports:** the bar-chart action on the admin dashboard opens the reports screen. It shows four summary cards for the chosen period — boardings, students boarded, on-time percentage, average delay — then "Attendance by route" (students boarded out of enrolled with a percentage, boardings, and the QR-scan / manual split) and "Delays by route" (trips, on-time count, average and worst delay) for every route. Period chips switch between Today, Last 7 days and All time, and the report recomputes from the records on the phone. Routes with no students, boardings or trips still get a row, with "—" where there is nothing to measure, and the screen says so honestly when there are no boarding records or no trips at all yet instead of inventing figures. The share action sends the report as a CSV — title, period, generation date, an Attendance section and a Delays section — through the device share sheet, so it opens in any spreadsheet app. Everything is on this device only: reports are built from the boarding records and trips saved on this phone, and sharing a report across phones needs a backend and is roadmap, not built yet.
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /live_buses/{routeId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+```
 
-## What is built now — v0.8.0
+To point Humrah at another university's Firebase project, replace the
+six values in `lib/core/firebase_config.dart`, enable the Google
+sign-in provider, add the hosting domain to authorized domains, and
+publish the rules above. With no config, the app still runs fully in
+guest/demo mode.
 
-- **Announcements and delay alerts:** the transport office posts announcements from the admin dashboard — the megaphone action opens a form for the title, message, type (General notice, Delay alert, Route change, Urgent alert) and route (one route, or all routes). Students see them in an "Announcements" feed from the home screen, newest first, with a coloured chip per type, the route when one was picked, and a relative time ("Just now", "5m ago", "Yesterday"). Unread announcements show a bold title with an amber dot, and the home screen's Announcements card shows the unread count with the latest headline ("2 unread — latest: …"). Tapping an announcement marks it read and expands its full text; "Mark all read" clears the rest; each announcement can be deleted after a confirmation. On the first run the feed is seeded with exactly two clearly labelled samples — a sample delay alert for a sample route and a sample general notice — so the feed is not empty before the office posts anything. Everything is on this device only: the office posts on this phone and students read them here. Sending announcements to students' own phones needs a backend and is roadmap, not built yet.
+## Run and test
 
-**What makes it different:** most bus apps show a live map. SafeRide Campus is built for Pakistani universities, where campus buses run on fixed routes, mobile signal drops on the road, and parents worry until their child is home. It predicts the delay, not just the location — from trips actually recorded on the phone — and it keeps working offline: the ticket is a QR code stored on the phone, the conductor can scan and validate it with no network, and the safe-arrival alert fires as a notification on the phone.
-
-## What is built now — v0.7.0
-
-- **Live map tracking:** "Live map" on the home screen opens an OpenStreetMap map (flutter_map) showing the phone's own GPS position, labelled "You — on the bus", with the trail of real GPS fixes collected while the screen is open drawn as a line with dot markers. Zoom in/out buttons, a "Centre on me" button and a follow-me toggle sit on the map. The home screen's Live map card shows the GPS status live (available/unavailable) — it only checks, it never asks for permission, so opening the home screen does not pop a location prompt. Honest scope, stated on the screen: the map shows this phone's GPS because the phone is on the bus — there is no backend tracking other buses, and sharing the bus location with parents is still on the roadmap. Recorded trips store no coordinates, so the path is the live trail of this session's real fixes only; it starts empty and is never seeded. When there is no GPS fix the map does not render at all — the screen shows "Location unavailable — turn on location to see your bus on the map" with a Try again button instead.
-
-## What is built now — v0.6.0
-
-- **SOS emergency button:** a big red "SOS — Emergency" button sits near the top of the home screen. Tapping it opens a confirm sheet — the student picks what is happening (Accident, Bus breakdown, Medical, Harassment, Other), optionally a route and a name, and sends. The phone's GPS position is captured best-effort at that moment: when GPS is unavailable the alert still goes out, with "Location unavailable" shown honestly instead of an invented position, and the SOS is never left waiting on a GPS fix (it gives up after 10 seconds). While an alert is active the SOS screen shows it with its reason, route, time, location and elapsed time, plus Cancel (which asks first, for false alarms) and Resolve (help arrived); a red "SOS alert active — tap to view" banner sits at the top of the home screen until the alert is closed. Below is the full alert history, newest first, with Active / Resolved / Cancelled chips. Only one alert can be active at a time — raising another SOS while one is open returns the existing alert instead of a duplicate. The alert is recorded on this device and shown as a local notification on this phone (new `saferide_sos` channel, high importance). Sending it to the university or a parent's own phone needs a backend — that is roadmap, not built yet, and the screen says so.
-
-## What is built now — v0.5.0
-
-- **Driver mode with QR boarding attendance:** "Driver mode" on the home screen opens the driver's screen — it shows today's date and a live "X of Y boarded" summary, a route picker, and the students the transport office recorded for that route (name, student ID, semester fee paid/unpaid). The driver taps a row to mark a student boarded — the row turns into a green check with the boarding time — and taps a boarded row again to remove the record after a confirmation, so a mistaken tap can be undone. The "Scan pass QR" button reads the student's pass QR with the camera (or the student ID / pass serial typed by hand) and marks them boarded when the code matches a student recorded on this device — by student ID, or by the pass serial when the office recorded one on the student (an optional "Pass serial" field in the Transport office student form). A code that matches nobody marks nobody and says so honestly: "Not recognised — mark the student manually from the list." One student can only be boarded once per route per day — scanning or tapping again shows the existing boarding instead of a duplicate. When the office has recorded no students for a route, the screen says so and points at the Transport office dashboard instead of inventing a list. The home screen's Driver mode card shows a live count of students boarded today. Attendance is recorded on this device only — there is no driver login yet (anyone holding the phone can open driver mode) and no sync to another phone; both are roadmap, not built yet.
-
-## What is built now — v0.4.0
-
-- **Admin dashboard for the transport office:** "Transport office" on the home screen opens the dashboard. It shows live counts of buses, drivers, students and routes, and three tabs — Buses, Drivers, Students — where the office adds, edits and deletes its own records: a bus (plate number, capacity, route, active/inactive), a driver (name, phone, licence number, assigned bus), a student (name, student ID, phone, route, semester fee paid or unpaid). Below the tabs, the Routes section shows each route with its student count and departure time; since v0.12.0 the office can add, edit and delete its own routes there (see above). The lists start empty — the app never bundles real buses, drivers or students — and every record stays on this device, with no account or backend. Multi-device sync and role-based login for office staff are roadmap, not built yet.
-- **Routes at v0.4.0 were the app's sample routes only:** the dashboard said so honestly at the time. Custom routes the office defines itself arrived in v0.12.0 (see above); the sample routes remain, clearly marked.
-
-## What is built now — v0.3.0
-
-- **Semester bus fee + digital bus pass:** "My bus pass" on the home screen opens the student's pass. Set it up once — name, student ID, route, semester (Fall/Spring/Summer is suggested from the date), and the semester fee, which starts at a sample Rs. 12,000 because the university sets the real fee — then record the fee as paid (cash at the transport office, bank transfer, JazzCash or EasyPaisa) and the pass becomes active for one semester (180 days) from the payment date, with the validity dates and days left shown on the pass. The pass is a QR code of its serial, so a conductor can check it with no network, and the fee record lives only on the phone — no account or backend. Recording a payment here does not move money; the student pays the university first and records it here.
-- **Custom launcher icon, matching the theme:** the default Flutter icon is gone. The new icon is a pearl bus front with a teal windshield on the app's deep teal (#0C4444), with an amber check badge for safe arrival. It is wired in as the Android launcher icon (all five mipmap densities), the web app icons (192/512, plus maskable versions with a full-bleed background and the artwork inside the safe zone) and the favicon. The web manifest now also carries the real app name ("SafeRide Campus"), the teal theme colour and a proper description instead of the Flutter template defaults. The display name was already "SafeRide Campus" in the Android manifest, verified in the built APK.
-- **Android platform support:** the `android/` folder is now part of the repo, so the app can be built for Android from a fresh clone (`flutter build apk`). It uses the app's package name `com.malikaliiraza.saferide_campus`, the permissions the features need (fine/coarse location, camera, notifications), and the custom launcher icon above. The Gradle wrapper is pinned to the standard `services.gradle.org` distribution; the release build is signed with the debug keys for now, as in the template.
-- **Delay predictor (heuristic, v0.2):** predicts each route's delay in minutes from its recent observed delays, weighted toward the most recent ones, with a confidence label. Since v0.2 the history comes from trips actually recorded on this device — when a trip ends, its delay is saved and the next prediction learns from it. Routes with no recorded trips yet still use the bundled sample history, clearly marked. A machine-learning model trained on traffic and weather is on the roadmap — the current predictor is a transparent heuristic, not AI.
-- **Live GPS trip tracking:** the "Start trip" button opens a live screen that streams the phone's GPS (distance travelled, GPS fixes, elapsed time) and, on "I've arrived", records the trip — delay vs the scheduled departure, arrival time — and fires the parent alert. No destination coordinates are bundled, so arrival is marked by the student rather than a geofence around an invented place. If GPS is unavailable the trip is still recorded in manual mode.
-- **Parent safe-arrival alerts:** when a trip ends with alerts on, the alert is composed, recorded locally, and shown as a real local notification on the phone (Android/iOS; on web it is composed and recorded in-app). Delivery to a parent's own phone over SMS/push needs a backend and parent consent, so it is roadmap, not built yet.
-- **Offline QR ticket, end to end:** "Show my ticket" issues a ticket with a unique code and stores it on the phone; the conductor's "Scan ticket" screen reads the QR with the camera (or the code typed by hand) and validates it — valid, already used, or unknown — marking a valid ticket used so it cannot be scanned twice. No network needed. Cross-device validation needs a shared backend and is roadmap.
-- **Home screen:** sample routes with predicted-delay chips (marked when the prediction comes from recorded trips), ticket view, live-trip start, ticket scan, alerts toggle, bus pass card with the pass status, driver mode card with the day's boarding count, and a count of trips recorded on this device. At v0.3.0 this was sample data only, and no real university timetable is bundled; since v0.12.0 the transport office's own custom routes are shown here too, marked "Your route" next to the marked sample routes.
-
-## Roadmap
-
-- Announcements delivered to students' own phones (needs a backend).
-- Live bus location shared with parents (needs a backend feed).
-- SOS alerts delivered to the transport office and parents' own phones (needs a backend).
-- Delay predictor v2 — learned model using time of day, weekday, and weather.
-- Real parent alerts via SMS/push, with opt-in consent per student.
-- Cross-device ticket validation through a shared backend.
-- Custom routes and real timetables synced across phones through a backend, so a route the office adds appears on students' own phones (today custom routes live on one device only).
-
-## Architecture
-
-Clean Architecture, feature-first, following the Flutter playbook: `lib/core` holds the theme and constants; each feature under `lib/features/<feature>/` separates data (models, repositories), domain (predictor, alert service), and presentation (screens). State is `ChangeNotifier` + `provider`, the same approach as the author's Hisaab Kitaab app. Pure logic (delay math, geography, ticket validation, trip history) is unit-tested; plugin calls (GPS, notifications, camera) degrade gracefully when unavailable.
-
-## Run it
-
-```bash
+```
 flutter pub get
 flutter analyze
 flutter test
-flutter run
+flutter build web
 ```
 
-Requires Flutter 3.x and Dart 3.x. No account, backend, or API key is needed — everything runs on the device with sample data. On a phone, location permission is requested when a trip starts and notification permission when the app starts.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+The Urdu name ہمراہ is set in the bundled Noto Nastaliq Urdu font, and
+the circular logo (Urdu word above, Humrah wordmark below, tagline
+under that) is used for the web favicon, web icons and Android
+launcher icons.
