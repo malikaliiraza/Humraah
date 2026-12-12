@@ -64,6 +64,7 @@ class RouteCard extends StatelessWidget {
     required this.prediction,
     required this.usesRecordedHistory,
     this.onTap,
+    this.now,
     super.key,
   });
 
@@ -72,10 +73,15 @@ class RouteCard extends StatelessWidget {
   final bool usesRecordedHistory;
   final VoidCallback? onTap;
 
+  /// Clock override for tests; defaults to the real time. The delay
+  /// badge only shows near the departure (see [delayBadgeRelevant]).
+  final DateTime? now;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final color = delayColor(prediction);
+    final relevant = delayBadgeRelevant(route, now ?? DateTime.now());
+    final color = relevant ? delayColor(prediction) : AppTheme.inkMuted;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
@@ -114,7 +120,9 @@ class RouteCard extends StatelessWidget {
                       border: Border.all(color: color.withValues(alpha: 0.45)),
                     ),
                     child: Text(
-                      prediction.label,
+                      relevant
+                          ? prediction.label
+                          : l10n.scheduledAt(route.departureLabel),
                       style: TextStyle(
                         color: color,
                         fontWeight: FontWeight.w600,

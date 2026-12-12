@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/app_localization.dart';
+import '../../../core/app_theme.dart';
 import '../../../core/page_container.dart';
+import '../../admin/data/admin_repository.dart';
+import '../domain/delay_predictor.dart';
 import '../data/models/bus_route.dart';
 import '../data/repositories/route_repository.dart';
 import 'route_card.dart';
@@ -26,6 +29,13 @@ class _RoutesScreenState extends State<RoutesScreen> {
     final l10n = AppLocalizations.of(context);
     final repository = context.read<RouteRepository>();
     final prediction = repository.predictionFor(route);
+    final relevant = delayBadgeRelevant(route, DateTime.now());
+    final admin = context.read<AdminRepository>();
+    final buses = admin.buses.where((bus) => bus.routeId == route.id).toList();
+    final busIds = buses.map((bus) => bus.id).toSet();
+    final drivers = admin.drivers
+        .where((driver) => busIds.contains(driver.assignedBusId))
+        .toList();
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -36,19 +46,48 @@ class _RoutesScreenState extends State<RoutesScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(route.name,
-                  style: Theme.of(sheetContext).textTheme.titleLarge),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(route.name,
+                        style: Theme.of(sheetContext).textTheme.titleLarge),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: l10n.close,
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                  ),
+                ],
+              ),
               const SizedBox(height: 4),
               Text(
                 route.isCustom ? l10n.customRouteLabel : l10n.sampleRouteLabel,
                 style: Theme.of(sheetContext).textTheme.bodySmall,
               ),
               const SizedBox(height: 16),
-              _DetailRow(label: l10n.fromLabel, value: route.from),
-              _DetailRow(label: l10n.toLabel, value: route.to),
+              Text(l10n.stopsLabel,
+                  style: Theme.of(sheetContext).textTheme.titleSmall),
+              const SizedBox(height: 8),
+              _StopRow(label: route.from, isFirst: true),
+              _StopRow(label: route.to, isFirst: false),
+              const SizedBox(height: 8),
               _DetailRow(
                   label: l10n.departureTime, value: route.departureLabel),
-              _DetailRow(label: l10n.expectedDelay, value: prediction.label),
+              _DetailRow(
+                label: l10n.expectedDelay,
+                value: relevant
+                    ? prediction.label
+                    : l10n.scheduledAt(route.departureLabel),
+              ),
+              _DetailRow(
+                label: l10n.driverAndBus,
+                value: drivers.isEmpty && buses.isEmpty
+                    ? l10n.driverAssignedByOffice
+                    : [
+                        for (final driver in drivers) driver.name,
+                        for (final bus in buses) bus.plateNumber,
+                      ].join(' • '),
+              ),
               if (repository.usesRecordedHistory(route.id))
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
@@ -198,6 +237,34 @@ class _DetailRow extends StatelessWidget {
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StopRow extends StatelessWidget {
+  const _StopRow({required this.label, required this.isFirst});
+
+  final String label;
+  final bool isFirst;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: isFirst ? AppTheme.primaryTeal : AppTheme.amberBright,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(label)),
         ],
       ),
     );
