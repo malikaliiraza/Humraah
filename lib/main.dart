@@ -53,7 +53,7 @@ Future<void> main() async {
   );
 }
 
-/// Humrah (ہمراہ) v0.13.0, entry point.
+/// Humrah (ہمراہ) v0.13.1, entry point.
 ///
 /// Sign-in first: Continue with Google (real Firebase Auth when
 /// configured) or guest mode for the university demo, then role
@@ -125,10 +125,15 @@ class HumrahApp extends StatelessWidget {
                   : TextDirection.ltr,
               child: child ?? const SizedBox.shrink(),
             ),
+            // Not const, so a language change rebuilds the whole tree
+            // (nav labels, Guest label) immediately.
             home: switch (auth.stage) {
-              AuthStage.signedOut => const SignInScreen(),
-              AuthStage.chooseRole => const RoleSelectionScreen(),
-              AuthStage.ready => const AppShell(),
+              // ignore: prefer_const_constructors
+              AuthStage.signedOut => SignInScreen(),
+              // ignore: prefer_const_constructors
+              AuthStage.chooseRole => RoleSelectionScreen(),
+              // ignore: prefer_const_constructors
+              AuthStage.ready => AppShell(),
             },
           );
         },
