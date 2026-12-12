@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/app_localization.dart';
+import '../../../core/page_container.dart';
 import '../data/university_profile_repository.dart';
 import '../models/university_profile.dart';
 import 'university_header.dart';
@@ -121,84 +122,89 @@ class _UniversityBrandingScreenState extends State<UniversityBrandingScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.universityBranding)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: UniversityHeader(profile: _previewProfile),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(l10n.brandingIntro),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _nameController,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: l10n.universityName,
-              border: const OutlineInputBorder(),
-              errorText: _nameError,
-            ),
-            onChanged: (_) {
-              if (_nameError != null) setState(() => _nameError = null);
-              setState(() {});
-            },
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _taglineController,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: l10n.taglineHint,
-              border: const OutlineInputBorder(),
-            ),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.brandColour,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+      body: PageContainer(
+          padding: EdgeInsets.zero,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
             children: [
-              for (final entry in UniversityProfile.brandColors.entries)
-                ChoiceChip(
-                  label: Text(l10n.brandColorName(entry.key)),
-                  selected: _selectedColorKey == entry.key,
-                  selectedColor: entry.value,
-                  labelStyle: TextStyle(
-                    color: _selectedColorKey == entry.key ? Colors.white : null,
-                    fontWeight: _selectedColorKey == entry.key
-                        ? FontWeight.w600
-                        : FontWeight.normal,
-                  ),
-                  avatar: _selectedColorKey == entry.key
-                      ? const Icon(Icons.check, size: 20, color: Colors.white)
-                      : null,
-                  onSelected: (selected) {
-                    if (!selected) return;
-                    setState(() => _selectedColorKey = entry.key);
-                  },
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: UniversityHeader(profile: _previewProfile),
                 ),
+              ),
+              const SizedBox(height: 16),
+              Text(l10n.brandingIntro),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _nameController,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  labelText: l10n.universityName,
+                  border: const OutlineInputBorder(),
+                  errorText: _nameError,
+                ),
+                onChanged: (_) {
+                  if (_nameError != null) setState(() => _nameError = null);
+                  setState(() {});
+                },
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _taglineController,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  labelText: l10n.taglineHint,
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.brandColour,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final entry in UniversityProfile.brandColors.entries)
+                    ChoiceChip(
+                      label: Text(l10n.brandColorName(entry.key)),
+                      selected: _selectedColorKey == entry.key,
+                      selectedColor: entry.value,
+                      labelStyle: TextStyle(
+                        color: _selectedColorKey == entry.key
+                            ? Colors.white
+                            : null,
+                        fontWeight: _selectedColorKey == entry.key
+                            ? FontWeight.w600
+                            : FontWeight.normal,
+                      ),
+                      avatar: _selectedColorKey == entry.key
+                          ? const Icon(Icons.check,
+                              size: 20, color: Colors.white)
+                          : null,
+                      onSelected: (selected) {
+                        if (!selected) return;
+                        setState(() => _selectedColorKey = entry.key);
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: _save,
+                child: Text(l10n.saveBranding),
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: _reset,
+                child: Text(l10n.resetToDefault),
+              ),
             ],
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: _save,
-            child: Text(l10n.saveBranding),
-          ),
-          const SizedBox(height: 12),
-          TextButton(
-            onPressed: _reset,
-            child: Text(l10n.resetToDefault),
-          ),
-        ],
-      ),
+          )),
     );
   }
 }
