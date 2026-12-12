@@ -178,7 +178,7 @@ class _UniversityBrandingScreenState extends State<UniversityBrandingScreen> {
                         : FontWeight.normal,
                   ),
                   avatar: _selectedColorKey == entry.key
-                      ? const Icon(Icons.check, size: 18, color: Colors.white)
+                      ? const Icon(Icons.check, size: 20, color: Colors.white)
                       : null,
                   onSelected: (selected) {
                     if (!selected) return;

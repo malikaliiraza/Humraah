@@ -23,7 +23,7 @@ class UniversityHeader extends StatelessWidget {
             profile.monogram,
             style: const TextStyle(
               color: Colors.white,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
