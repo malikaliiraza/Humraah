@@ -44,14 +44,17 @@ class InfoScreen extends StatelessWidget {
         ),
       InfoKind.contact => (
           l10n.contactOffice,
-          <(String?, String)>[(null, l10n.contactBody)],
+          <(String?, String)>[
+            (null, l10n.contactBody),
+            (l10n.contactHoursTitle, l10n.contactHoursBody),
+            (null, l10n.contactDetailsNote),
+          ],
         ),
     };
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: SingleChildScrollView(
         child: PageContainer(
-          maxWidth: 760,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
