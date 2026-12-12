@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/app_localization.dart';
 import '../../../core/app_theme.dart';
+import '../../../core/page_container.dart';
 import '../data/announcement_repository.dart';
 import '../models/announcement.dart';
 
@@ -23,6 +24,15 @@ class AnnouncementsScreen extends StatefulWidget {
 class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
   /// Ids of announcements whose full body is expanded right now.
   final Set<String> _expandedIds = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    // Opening Announcements clears the unread badge and dots.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<AnnouncementRepository>().markAllRead();
+    });
+  }
 
   Future<void> _toggleExpanded(Announcement announcement) async {
     await context.read<AnnouncementRepository>().markRead(announcement.id);
@@ -81,8 +91,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
         ],
       ),
       body: announcements.isEmpty
-          ? Padding(
-              padding: const EdgeInsets.all(AppTheme.spacing),
+          ? PageContainer(
               child: Center(
                 child: Text(
                   l10n.noAnnouncementsFeed,
@@ -90,79 +99,81 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                 ),
               ),
             )
-          : ListView.builder(
-              padding: const EdgeInsets.all(AppTheme.spacing),
-              itemCount: announcements.length,
-              itemBuilder: (context, index) {
-                final announcement = announcements[index];
-                final unread = !repository.isRead(announcement.id);
-                final expanded = _expandedIds.contains(announcement.id);
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: InkWell(
-                    onTap: () => _toggleExpanded(announcement),
-                    borderRadius: BorderRadius.circular(AppTheme.radius),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              _KindChip(kind: announcement.kind),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  announcement.title,
-                                  style: TextStyle(
-                                    fontWeight: unread
-                                        ? FontWeight.w600
-                                        : FontWeight.normal,
+          : PageContainer(
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                itemCount: announcements.length,
+                itemBuilder: (context, index) {
+                  final announcement = announcements[index];
+                  final unread = !repository.isRead(announcement.id);
+                  final expanded = _expandedIds.contains(announcement.id);
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: InkWell(
+                      onTap: () => _toggleExpanded(announcement),
+                      borderRadius: BorderRadius.circular(AppTheme.radius),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                _KindChip(kind: announcement.kind),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    announcement.title,
+                                    style: TextStyle(
+                                      fontWeight: unread
+                                          ? FontWeight.w600
+                                          : FontWeight.normal,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              if (unread)
-                                const Icon(
-                                  Icons.circle,
-                                  size: 8,
-                                  color: AppTheme.alertAmber,
+                                if (unread)
+                                  const Icon(
+                                    Icons.circle,
+                                    size: 8,
+                                    color: AppTheme.alertAmber,
+                                  ),
+                                IconButton(
+                                  icon: const Icon(Icons.delete_outline),
+                                  tooltip: 'Delete ${announcement.title}',
+                                  onPressed: () => _confirmDelete(announcement),
                                 ),
-                              IconButton(
-                                icon: const Icon(Icons.delete_outline),
-                                tooltip: 'Delete ${announcement.title}',
-                                onPressed: () => _confirmDelete(announcement),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            announcement.body,
-                            maxLines: expanded ? null : 2,
-                            overflow: expanded
-                                ? TextOverflow.visible
-                                : TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              if (announcement.routeName != null) ...[
-                                const Icon(Icons.route),
-                                const SizedBox(width: 8),
-                                Text(announcement.routeName!),
-                                const SizedBox(width: 12),
                               ],
-                              Text(
-                                l10n.relativeLabel(announcement.postedAt),
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              announcement.body,
+                              maxLines: expanded ? null : 2,
+                              overflow: expanded
+                                  ? TextOverflow.visible
+                                  : TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                if (announcement.routeName != null) ...[
+                                  const Icon(Icons.route),
+                                  const SizedBox(width: 8),
+                                  Text(announcement.routeName!),
+                                  const SizedBox(width: 12),
+                                ],
+                                Text(
+                                  l10n.relativeLabel(announcement.postedAt),
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
     );
   }
