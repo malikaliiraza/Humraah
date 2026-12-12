@@ -140,10 +140,9 @@ class AttendanceRepository extends ChangeNotifier {
     final before = _records.length;
     _records = _records
         .where(
-          (record) =>
-              !(record.studentId == studentId &&
-                  record.routeId == routeId &&
-                  record.dayKey == key),
+          (record) => !(record.studentId == studentId &&
+              record.routeId == routeId &&
+              record.dayKey == key),
         )
         .toList();
     if (_records.length == before) return;
