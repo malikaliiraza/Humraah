@@ -20,6 +20,8 @@ class LiveLocation {
     required this.longitude,
     required this.timestamp,
     this.speedMps,
+    this.accuracyMetres,
+    this.headingDegrees,
   });
 
   factory LiveLocation.fromPosition(Position position) {
@@ -28,6 +30,8 @@ class LiveLocation {
       longitude: position.longitude,
       timestamp: position.timestamp,
       speedMps: position.speed,
+      accuracyMetres: position.accuracy,
+      headingDegrees: position.heading,
     );
   }
 
@@ -37,6 +41,17 @@ class LiveLocation {
 
   /// Speed in metres per second, as reported by the device (may be 0).
   final double? speedMps;
+
+  /// Horizontal accuracy in metres, when the device reports it.
+  final double? accuracyMetres;
+
+  /// Heading in degrees from north, when the device reports it.
+  final double? headingDegrees;
+
+  double get speedKmh => (speedMps ?? 0) * 3.6;
+
+  /// A Google Maps link for this exact position, for sharing.
+  String get mapsLink => 'https://www.google.com/maps?q=$latitude,$longitude';
 }
 
 class LocationService {
@@ -103,7 +118,7 @@ class LocationService {
   Stream<LiveLocation> positionStream() {
     const settings = LocationSettings(
       accuracy: LocationAccuracy.high,
-      distanceFilter: 10,
+      distanceFilter: 5,
     );
     return Geolocator.getPositionStream(
       locationSettings: settings,
