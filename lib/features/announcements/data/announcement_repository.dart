@@ -40,9 +40,7 @@ class AnnouncementRepository extends ChangeNotifier {
 
   /// Announcements the student has not opened yet, newest first.
   List<Announcement> get unreadAnnouncements {
-    return announcements
-        .where((item) => !_readIds.contains(item.id))
-        .toList();
+    return announcements.where((item) => !_readIds.contains(item.id)).toList();
   }
 
   /// True when the student has opened the announcement with this id.
@@ -80,8 +78,7 @@ class AnnouncementRepository extends ChangeNotifier {
       Announcement(
         id: delayId,
         title: 'Route A delayed 15 minutes (Sample)',
-        body:
-            'The Route A bus is running about 15 minutes late this morning. '
+        body: 'The Route A bus is running about 15 minutes late this morning. '
             'Please reach the stop a little later than usual.',
         kind: AnnouncementKind.delay,
         routeId: 'route-a',
@@ -91,8 +88,7 @@ class AnnouncementRepository extends ChangeNotifier {
       Announcement(
         id: noticeId,
         title: 'Semester bus passes are ready (Sample)',
-        body:
-            'Students who paid the semester bus fee can collect their '
+        body: 'Students who paid the semester bus fee can collect their '
             'digital bus pass from the transport office counter.',
         kind: AnnouncementKind.general,
         postedAt: now.subtract(const Duration(hours: 3)),
@@ -196,8 +192,7 @@ class AnnouncementRepository extends ChangeNotifier {
   /// when the id is unknown.
   Future<void> removeAnnouncement(String id) async {
     if (_announcements.every((item) => item.id != id)) return;
-    _announcements =
-        _announcements.where((item) => item.id != id).toList();
+    _announcements = _announcements.where((item) => item.id != id).toList();
     _readIds = _readIds.where((readId) => readId != id).toSet();
     await _persist();
     notifyListeners();
