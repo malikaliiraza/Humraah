@@ -3,76 +3,46 @@ import 'package:provider/provider.dart';
 
 import '../../../core/app_localization.dart';
 import '../../../core/app_theme.dart';
+import '../../../core/humrah_logo.dart';
+import '../../../core/page_container.dart';
 import '../../admin/data/admin_repository.dart';
 import '../../admin/presentation/admin_dashboard_screen.dart';
-import '../../alerts/domain/parent_alert_service.dart';
 import '../../announcements/data/announcement_repository.dart';
-import '../../announcements/presentation/announcements_screen.dart';
 import '../../attendance/data/attendance_repository.dart';
 import '../../attendance/presentation/driver_mode_screen.dart';
+import '../../auth/auth_service.dart';
 import '../../branding/data/university_profile_repository.dart';
 import '../../branding/presentation/university_header.dart';
 import '../../pass/data/bus_pass_repository.dart';
 import '../../pass/models/bus_pass.dart';
 import '../../pass/presentation/digital_pass_screen.dart';
-import '../../routes/data/models/bus_route.dart';
 import '../../routes/data/repositories/route_repository.dart';
-import '../../routes/domain/delay_predictor.dart';
+import '../../routes/presentation/route_card.dart';
 import '../../sos/data/sos_repository.dart';
 import '../../sos/presentation/sos_screen.dart';
-import '../../map/live_map_screen.dart';
-import '../../tickets/data/models/campus_ticket.dart';
-import '../../tickets/data/ticket_repository.dart';
 import '../../tickets/presentation/qr_scan_screen.dart';
-import '../../tickets/presentation/qr_ticket_screen.dart';
-import '../../tracking/location_service.dart';
-import '../../tracking/presentation/trip_tracking_screen.dart';
-import '../../trips/data/trip_history_service.dart';
 
-/// Home screen: the day's routes with predicted delays, the offline ticket,
-/// live trip tracking, ticket scanning, the semester bus pass, driver mode
-/// with the day's boarding count, and the parent-alerts toggle.
-///
-/// The bundled sample routes are marked Sample; since v0.12.0 the
-/// transport office's own custom routes are shown with them, marked
-/// Your route. Predictions learn from trips actually recorded on this
-/// device; the alerts toggle enables local notifications on arrival
-/// (SMS delivery is still roadmap).
-///
-/// The language switcher at the top flips the whole app between English
-/// and Urdu immediately; the choice is remembered across restarts.
+/// Home dashboard: the ہمراہ hero (the one bright moment), university
+/// header, live stats from real app data, next departures, quick
+/// actions, and plain info sections. The shell provides navigation.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({this.onOpenTab, super.key});
+
+  /// Switches the shell tab (1 = Live Track, 2 = Routes, 3 = Alerts).
+  final ValueChanged<int>? onOpenTab;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final ParentAlertService _alerts = ParentAlertService();
-  final TicketRepository _tickets = const TicketRepository();
-  final TripHistoryService _history = const TripHistoryService();
   final BusPassRepository _passes = const BusPassRepository();
-  final LocationService _location = const LocationService();
-  bool _alertsEnabled = false;
-  int _recordedTrips = 0;
   BusPass? _pass;
-  bool? _gpsAvailable;
 
   @override
   void initState() {
     super.initState();
-    _alerts.alertsEnabled().then((value) {
-      if (mounted) setState(() => _alertsEnabled = value);
-    });
-    _refreshTripCount();
     _refreshPass();
-    _refreshGpsStatus();
-  }
-
-  Future<void> _refreshTripCount() async {
-    final count = await _history.tripCount();
-    if (mounted) setState(() => _recordedTrips = count);
   }
 
   Future<void> _refreshPass() async {
@@ -80,465 +50,371 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) setState(() => _pass = pass);
   }
 
-  /// Live GPS status for the "Live map" card. This only checks — it
-  /// never requests permission, so opening the home screen does not
-  /// pop a location prompt.
-  Future<void> _refreshGpsStatus() async {
-    final status = await _location.checkStatus();
-    if (mounted) {
-      setState(() => _gpsAvailable = status == LocationStatus.granted);
-    }
-  }
-
-  Future<void> _toggleAlerts(bool value) async {
-    await _alerts.setAlertsEnabled(value);
-    setState(() => _alertsEnabled = value);
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          value ? l10n.parentAlertsOn : l10n.parentAlertsOff,
-        ),
-      ),
-    );
-  }
-
-  String _todayLabel(AppLocalizations l10n) {
-    return l10n.dateWithWeekday(DateTime.now());
-  }
-
-  Future<void> _openTicket(BusRoute route) async {
-    final l10n = AppLocalizations.of(context);
-    final serial = await _tickets.nextSerial();
-    final ticket = CampusTicket.sample(
-      routeName: route.name,
-      from: route.from,
-      to: route.to,
-      dateLabel: _todayLabel(l10n),
-      seat: '12A',
-      serial: serial,
-    );
-    await _tickets.issueTicket(
-      IssuedTicket(
-        code: ticket.code,
-        routeName: ticket.routeName,
-        from: ticket.from,
-        to: ticket.to,
-        dateLabel: ticket.dateLabel,
-        seat: ticket.seat,
-      ),
-    );
-    if (!mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => QrTicketScreen(ticket: ticket),
-      ),
-    );
-  }
-
-  Future<void> _startTrip(BusRoute route) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => TripTrackingScreen(route: route),
-      ),
-    );
-    await _refreshTripCount();
-  }
-
-  void _openScanner() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const QrScanScreen()),
-    );
-  }
-
-  Future<void> _openPass() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const DigitalPassScreen(),
-      ),
-    );
-    await _refreshPass();
-  }
-
-  Future<void> _openAdminDashboard() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const AdminDashboardScreen(),
-      ),
-    );
-    // Counts on the card come from the watched AdminRepository, so they
-    // refresh when the dashboard pops — nothing to reload here.
-  }
-
-  void _openDriverMode() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const DriverModeScreen()),
-    );
-  }
-
-  Future<void> _openLiveMap() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const LiveMapScreen()),
-    );
-    await _refreshGpsStatus();
-  }
-
-  void _openSos() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const SosScreen()),
-    );
-  }
-
-  void _openAnnouncements() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const AnnouncementsScreen(),
-      ),
-    );
+  void _push(Widget screen) {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => screen))
+        .then((_) => _refreshPass());
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final repository = context.watch<RouteRepository>();
     final admin = context.watch<AdminRepository>();
     final attendance = context.watch<AttendanceRepository>();
     final sos = context.watch<SosRepository>();
     final announcements = context.watch<AnnouncementRepository>();
-    final universityProfile =
-        context.watch<UniversityProfileRepository>().profile;
-    final languageService = context.watch<LanguageService>();
-    final l10n = languageService.localizations;
-    final boardedToday = attendance.boardedTodayCount();
+    final profile = context.watch<UniversityProfileRepository>().profile;
+    final auth = context.watch<AuthService>();
+    final routes = [...repository.routes]
+      ..sort((a, b) => a.departureMinutes.compareTo(b.departureMinutes));
     final activeSos = sos.activeAlert;
+    final boarded = attendance.boardedTodayCount();
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.appName)),
-      body: ListView(
-        padding: const EdgeInsets.all(AppTheme.spacing),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 8,
-              ),
-              child: Row(
-                children: [
-                  Text(
-                    l10n.languageLabel,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const Spacer(),
-                  SegmentedButton<AppLanguage>(
-                    showSelectedIcon: false,
-                    segments: <ButtonSegment<AppLanguage>>[
-                      ButtonSegment<AppLanguage>(
-                        value: AppLanguage.english,
-                        label: Text(AppLanguage.english.nativeName),
-                      ),
-                      ButtonSegment<AppLanguage>(
-                        value: AppLanguage.urdu,
-                        label: Text(AppLanguage.urdu.nativeName),
-                      ),
-                    ],
-                    selected: <AppLanguage>{languageService.language},
-                    onSelectionChanged: (selection) {
-                      languageService.setLanguage(selection.first);
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: UniversityHeader(profile: universityProfile),
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (activeSos != null)
+    return SingleChildScrollView(
+      child: PageContainer(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Card(
-              color: AppTheme.dangerRed,
-              child: ListTile(
-                leading: const Icon(
-                  Icons.warning_amber,
-                  color: Colors.white,
-                ),
-                title: Text(
-                  l10n.sosActiveBanner,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                trailing: Icon(
-                  AppTheme.forwardChevron(context),
-                  color: Colors.white,
-                ),
-                onTap: _openSos,
-              ),
-            ),
-          if (activeSos != null) const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: _openSos,
-              icon: const Icon(Icons.sos),
-              label: Text(
-                l10n.sosEmergency,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.dangerRed,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(56),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: SwitchListTile(
-              title: Text(l10n.parentAlertsTitle),
-              subtitle: Text(l10n.parentAlertsSubtitle),
-              value: _alertsEnabled,
-              onChanged: _toggleAlerts,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.badge),
-              title: Text(l10n.myBusPass),
-              subtitle: Text(
-                _pass == null
-                    ? l10n.noPassYet
-                    : _pass!.isActive
-                        ? l10n.passActiveDaysLeft(
-                            _pass!.semesterLabel,
-                            _pass!.daysLeft,
-                          )
-                        : l10n.passStatusLine(
-                            _pass!.semesterLabel,
-                            _pass!.statusLabel,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final wide = constraints.maxWidth > 640;
+                    final logo = HumrahLogo(size: wide ? 168 : 144);
+                    final text = Column(
+                      crossAxisAlignment: wide
+                          ? CrossAxisAlignment.start
+                          : CrossAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l10n.signInTitle,
+                            textAlign:
+                                wide ? TextAlign.start : TextAlign.center,
+                            style: Theme.of(context).textTheme.headlineSmall),
+                        const SizedBox(height: 8),
+                        Text(l10n.signInBody,
+                            textAlign:
+                                wide ? TextAlign.start : TextAlign.center,
+                            style: Theme.of(context).textTheme.bodyMedium),
+                        const SizedBox(height: 16),
+                        Wrap(spacing: 12, runSpacing: 8, children: [
+                          ElevatedButton.icon(
+                            onPressed: () => widget.onOpenTab?.call(1),
+                            icon: const Icon(Icons.my_location),
+                            label: Text(l10n.navLiveTrack),
                           ),
+                          OutlinedButton.icon(
+                            onPressed: () => widget.onOpenTab?.call(2),
+                            icon: const Icon(Icons.route),
+                            label: Text(l10n.navRoutes),
+                          ),
+                        ]),
+                      ],
+                    );
+                    return wide
+                        ? Row(children: [
+                            logo,
+                            const SizedBox(width: 24),
+                            Expanded(child: text),
+                          ])
+                        : Column(
+                            children: [logo, const SizedBox(height: 16), text]);
+                  },
+                ),
               ),
-              trailing: Icon(AppTheme.forwardChevron(context)),
-              onTap: _openPass,
             ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.admin_panel_settings),
-              title: Text(l10n.transportOffice),
-              subtitle: Text(
-                admin.busCount == 0 &&
-                        admin.driverCount == 0 &&
-                        admin.studentCount == 0
-                    ? l10n.transportOfficeEmpty
-                    : l10n.officeCounts(
-                        admin.busCount,
-                        admin.driverCount,
-                        admin.studentCount,
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: UniversityHeader(profile: profile),
+              ),
+            ),
+            if (activeSos != null) ...[
+              const SizedBox(height: 12),
+              Card(
+                color: AppTheme.dangerRed,
+                child: ListTile(
+                  leading: const Icon(Icons.warning_amber, color: Colors.white),
+                  title: Text(l10n.sosActiveBanner,
+                      style: const TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.w600)),
+                  trailing: Icon(AppTheme.forwardChevron(context),
+                      color: Colors.white),
+                  onTap: () => _push(const SosScreen()),
+                ),
+              ),
+            ],
+            SectionTitle(l10n.dashboardTitle),
+            LayoutBuilder(builder: (context, constraints) {
+              final columns = constraints.maxWidth > 760 ? 4 : 2;
+              final stats = <(String, String)>[
+                ('${repository.routes.length}', l10n.routes),
+                ('${admin.busCount}', l10n.buses),
+                ('$boarded', l10n.boardedToday),
+                ('${announcements.unreadCount}', l10n.unreadAlerts),
+              ];
+              return GridView.count(
+                crossAxisCount: columns,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.65,
+                children: [
+                  for (final (value, label) in stats)
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(value,
+                                style: const TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTheme.primaryTeal,
+                                    fontFeatures: [
+                                      FontFeature.tabularFigures()
+                                    ])),
+                            Text(label,
+                                style: Theme.of(context).textTheme.bodySmall),
+                          ],
+                        ),
                       ),
+                    ),
+                ],
+              );
+            }),
+            SectionTitle(l10n.nextDepartures,
+                trailing: TextButton(
+                    onPressed: () => widget.onOpenTab?.call(2),
+                    child: Text(l10n.allRoutes))),
+            Text(
+                repository.hasCustomRoutes
+                    ? l10n.routesWithCustomNote
+                    : l10n.sampleRoutesNote,
+                style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 12),
+            for (final route in routes.take(3))
+              RouteCard(
+                route: route,
+                prediction: repository.predictionFor(route),
+                usesRecordedHistory: repository.usesRecordedHistory(route.id),
               ),
-              trailing: Icon(AppTheme.forwardChevron(context)),
-              onTap: _openAdminDashboard,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.directions_bus),
-              title: Text(l10n.driverMode),
-              subtitle: Text(
-                boardedToday == 0
-                    ? l10n.driverModeEmpty
-                    : l10n.studentsBoardedToday(boardedToday),
-              ),
-              trailing: Icon(AppTheme.forwardChevron(context)),
-              onTap: _openDriverMode,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.map),
-              title: Text(l10n.liveMap),
-              subtitle: Text(
-                _gpsAvailable == null
-                    ? l10n.gpsChecking
-                    : _gpsAvailable!
-                        ? l10n.gpsAvailable
-                        : l10n.gpsUnavailable,
-              ),
-              trailing: Icon(AppTheme.forwardChevron(context)),
-              onTap: _openLiveMap,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.campaign),
-              title: Text(l10n.announcements),
-              subtitle: Text(
-                announcements.announcements.isEmpty
-                    ? l10n.noAnnouncements
-                    : announcements.unreadCount > 0
-                        ? l10n.unreadAnnouncements(
-                            announcements.unreadCount,
-                            announcements.announcements.first.title,
-                          )
-                        : l10n.allCaughtUp(
-                            announcements.announcements.first.title,
+            SectionTitle(l10n.quickActions),
+            LayoutBuilder(builder: (context, constraints) {
+              final columns = constraints.maxWidth > 760 ? 3 : 2;
+              final actions = <(IconData, String, String, VoidCallback)>[
+                (
+                  Icons.badge,
+                  l10n.myBusPass,
+                  _pass == null
+                      ? l10n.noPassYet
+                      : _pass!.isActive
+                          ? l10n.passActiveDaysLeft(
+                              _pass!.semesterLabel, _pass!.daysLeft)
+                          : l10n.passStatusLine(
+                              _pass!.semesterLabel, _pass!.statusLabel),
+                  () => _push(const DigitalPassScreen()),
+                ),
+                (
+                  Icons.qr_code_scanner,
+                  l10n.scanTicketConductor,
+                  l10n.howStep3Body,
+                  () => _push(const QrScanScreen()),
+                ),
+                (
+                  Icons.directions_bus,
+                  l10n.driverMode,
+                  boarded == 0
+                      ? l10n.driverModeEmpty
+                      : l10n.studentsBoardedToday(boarded),
+                  () => _push(const DriverModeScreen()),
+                ),
+                (
+                  Icons.admin_panel_settings,
+                  l10n.transportOffice,
+                  admin.busCount == 0 &&
+                          admin.driverCount == 0 &&
+                          admin.studentCount == 0
+                      ? l10n.transportOfficeEmpty
+                      : l10n.officeCounts(admin.busCount, admin.driverCount,
+                          admin.studentCount),
+                  () => _push(const AdminDashboardScreen()),
+                ),
+                (
+                  Icons.campaign,
+                  l10n.announcements,
+                  announcements.announcements.isEmpty
+                      ? l10n.noAnnouncements
+                      : announcements.unreadCount > 0
+                          ? l10n.unreadAnnouncements(announcements.unreadCount,
+                              announcements.announcements.first.title)
+                          : l10n.allCaughtUp(
+                              announcements.announcements.first.title),
+                  () => widget.onOpenTab?.call(3),
+                ),
+                (
+                  Icons.sos,
+                  l10n.sosEmergency,
+                  l10n.emergencySeverity,
+                  () => _push(const SosScreen()),
+                ),
+              ];
+              return GridView.count(
+                crossAxisCount: columns,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: columns == 3 ? 1.3 : 0.95,
+                children: [
+                  for (final (icon, title, body, onTap) in actions)
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: InkWell(
+                        onTap: onTap,
+                        borderRadius: BorderRadius.circular(AppTheme.radius),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(icon,
+                                  color: title == l10n.sosEmergency
+                                      ? AppTheme.dangerRed
+                                      : AppTheme.primaryTeal),
+                              const SizedBox(height: 8),
+                              Text(title,
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis),
+                              const SizedBox(height: 4),
+                              Expanded(
+                                child: Text(body,
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis),
+                              ),
+                            ],
                           ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            }),
+            SectionTitle(l10n.howItWorks),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(children: [
+                  _StepRow(
+                      number: '1',
+                      title: l10n.howStep1,
+                      body: l10n.howStep1Body),
+                  const Divider(height: 24),
+                  _StepRow(
+                      number: '2',
+                      title: l10n.howStep2,
+                      body: l10n.howStep2Body),
+                  const Divider(height: 24),
+                  _StepRow(
+                      number: '3',
+                      title: l10n.howStep3,
+                      body: l10n.howStep3Body),
+                ]),
               ),
-              trailing: Icon(AppTheme.forwardChevron(context)),
-              onTap: _openAnnouncements,
             ),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _openScanner,
-            icon: const Icon(Icons.qr_code_scanner),
-            label: Text(l10n.scanTicketConductor),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.todaysRoutes,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            repository.hasCustomRoutes
-                ? l10n.routesWithCustomNote
-                : l10n.sampleRoutesNote,
-          ),
-          Text(
-            _recordedTrips == 0
-                ? l10n.noTripsRecorded
-                : l10n.tripsRecorded(_recordedTrips),
-          ),
-          const SizedBox(height: 12),
-          for (final route in repository.routes)
-            _RouteCard(
-              route: route,
-              prediction: repository.predictionFor(route),
-              usesRecordedHistory: repository.usesRecordedHistory(route.id),
-              onTicket: () => _openTicket(route),
-              onStartTrip: () => _startTrip(route),
+            const SizedBox(height: 12),
+            LayoutBuilder(builder: (context, constraints) {
+              final cards = <(String, String)>[
+                (l10n.forStudents, l10n.forStudentsBody),
+                (l10n.forParents, l10n.forParentsBody),
+                (l10n.forUniversity, l10n.forUniversityBody),
+              ];
+              if (constraints.maxWidth <= 760) {
+                return Column(children: [
+                  for (final (title, body) in cards) ...[
+                    _InfoCard(title: title, body: body),
+                    const SizedBox(height: 12),
+                  ],
+                ]);
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < cards.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 12),
+                    Expanded(
+                        child:
+                            _InfoCard(title: cards[i].$1, body: cards[i].$2)),
+                  ],
+                ],
+              );
+            }),
+            const SizedBox(height: 8),
+            Center(
+              child: Text(
+                '${auth.isGuest ? l10n.guestUser : (auth.displayName ?? auth.email ?? '')} • ${l10n.versionLabel}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _RouteCard extends StatelessWidget {
-  const _RouteCard({
-    required this.route,
-    required this.prediction,
-    required this.usesRecordedHistory,
-    required this.onTicket,
-    required this.onStartTrip,
-  });
-
-  final BusRoute route;
-  final DelayPrediction prediction;
-  final bool usesRecordedHistory;
-  final VoidCallback onTicket;
-  final VoidCallback onStartTrip;
-
-  Color _statusColor(BuildContext context) {
-    if (prediction.isDelayed) return AppTheme.dangerRed;
-    if (!prediction.isOnTime) return AppTheme.alertAmber;
-    return AppTheme.onTimeGreen;
-  }
-
+class _StepRow extends StatelessWidget {
+  const _StepRow(
+      {required this.number, required this.title, required this.body});
+  final String number;
+  final String title;
+  final String body;
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      CircleAvatar(
+        radius: 16,
+        backgroundColor: AppTheme.primaryTeal,
+        child: Text(number,
+            style: const TextStyle(color: Colors.white, fontSize: 14)),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 4),
+          Text(body, style: Theme.of(context).textTheme.bodyMedium),
+        ]),
+      ),
+    ]);
+  }
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.title, required this.body});
+  final String title;
+  final String body;
+  @override
+  Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        route.name,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      Text(
-                        route.isCustom
-                            ? l10n.customRouteLabel
-                            : l10n.sampleRouteLabel,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _statusColor(context).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(AppTheme.tagRadius),
-                  ),
-                  child: Text(
-                    prediction.label,
-                    style: TextStyle(
-                      color: _statusColor(context),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text('${route.from} ${AppTheme.routeArrow(context)} ${route.to}'),
-            Text(l10n.departs(route.departureLabel)),
-            if (usesRecordedHistory)
-              Text(
-                l10n.predictionFromRecorded,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: onTicket,
-                    icon: const Icon(Icons.qr_code_2),
-                    label: Text(l10n.showMyTicket),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: onStartTrip,
-                    icon: const Icon(Icons.navigation),
-                    label: Text(l10n.startTrip),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Text(body, style: Theme.of(context).textTheme.bodyMedium),
+        ]),
       ),
     );
   }
