@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens for SafeRide Campus.
+/// Design tokens for Humrah (ہمراہ).
 ///
 /// Direction (unslop pass, v0.12.1): punctual, plain-spoken, reassuring.
 /// The world is the transport office notice board and the printed bus
@@ -22,20 +22,23 @@ class AppTheme {
   static const Color primaryTealDark = Color(0xFF072E2E);
 
   /// Warm paper background, tinted toward the notice-board world.
-  static const Color backgroundPearl = Color(0xFFF5F2EB);
+  static const Color backgroundPearl = Color(0xFFE9E1CF);
 
   /// Semantic colours only: amber means pay attention, green means on
   /// time or valid, red means delayed, expired or emergency. They are
   /// never decoration.
   static const Color alertAmber = Color(0xFFB45309);
+
+  /// Brighter amber, used only inside the ہمراہ logo wordmark and arc.
+  static const Color amberBright = Color(0xFFD97706);
   static const Color onTimeGreen = Color(0xFF15803D);
   static const Color dangerRed = Color(0xFFB91C1C);
 
   // One warm neutral ramp. Surfaces, hairlines and the three text roles
   // all come from here; nothing else invents a tint.
-  static const Color _card = Color(0xFFFDFBF7);
+  static const Color _card = Color(0xFFFFFFFF);
   static const Color _raised = Color(0xFFEFE9DF);
-  static const Color _hairline = Color(0xFFE1DAD0);
+  static const Color _hairline = Color(0xFFC4B498);
   static const Color _ink = Color(0xFF211D17);
   static const Color _inkSecondary = Color(0xFF5E554A);
   static const Color inkMuted = Color(0xFF7B7266);
@@ -201,7 +204,7 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
-          side: const BorderSide(color: _hairline),
+          side: const BorderSide(color: _hairline, width: 1.2),
         ),
       ),
       dividerTheme: const DividerThemeData(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The languages SafeRide Campus speaks: English and Urdu.
+/// The languages Humrah (ہمراہ) speaks: English and Urdu.
 ///
 /// Urdu mirrors the whole layout to right-to-left (see main.dart), so
 /// rows, navigation and actions start from the right. Directional
@@ -93,7 +93,7 @@ class AppLocalizations {
   String valueFor(String key) => _t(key);
 
   static const Map<String, String> _en = <String, String>{
-    'appName': 'SafeRide Campus',
+    'appName': 'ہمراہ',
     'cancel': 'Cancel',
     'delete': 'Delete',
     'deleteTitle': 'Delete {label}?',
@@ -459,7 +459,7 @@ class AppLocalizations {
     'locationServicesOff': 'Location services are off.',
     'noGpsFixYet': 'No GPS fix yet.',
     'mapScopeNote':
-        'This map shows this phone\u2019s GPS because the phone is on the bus. There is no backend tracking other buses — that is on the roadmap.',
+        'This map shows this phone GPS. Buses appear when their driver shares live location for the route.',
     'youOnTheBus': 'You — on the bus',
     'zoomIn': 'Zoom in',
     'zoomOut': 'Zoom out',
@@ -485,7 +485,7 @@ class AppLocalizations {
     'alreadyUsed': 'Already used — this ticket was scanned before.',
     'unknownCode':
         'Unknown code — no ticket with this code was issued on this phone.',
-    'badFormat': 'Not a SafeRide ticket code — check the code and try again.',
+    'badFormat': 'Not a Humrah ticket code — check the code and try again.',
     // Trip tracking.
     'scheduledDeparture': 'Scheduled departure {label}',
     'gpsLive': 'GPS live — tracking your trip.',
@@ -514,10 +514,147 @@ class AppLocalizations {
     'parentAlertSent': 'Parent alert sent as a notification on this phone.',
     'parentAlertRecorded':
         'Parent alert recorded (notifications need alerts on, and Android/iOS — on web it is recorded in-app).',
+    'tagline': 'Smart University Transport',
+    'taglineUrdu': 'ہر راستے میں تمہارے ساتھ',
+    'navHome': 'Home',
+    'navLiveTrack': 'Live Track',
+    'navRoutes': 'Routes',
+    'navAlerts': 'Alerts',
+    'navMore': 'More',
+    'continueWithGoogle': 'Continue with Google',
+    'continueAsGuest': 'Continue as guest',
+    'guestDemoNote': 'Guest mode opens the full university demo on this device',
+    'signInTitle': 'University transport, with you on every route',
+    'signInBody':
+        'Track your bus live, carry a digital pass, and get delay and safety alerts in English and Urdu',
+    'googleSetupNotice':
+        'Google sign-in activates when the university account is connected. Guest mode works now',
+    'signInFailed':
+        'Google sign-in could not be completed. Try again, or continue as guest',
+    'signedInAs': 'Signed in as {name}',
+    'guestUser': 'Guest',
+    'signOut': 'Sign out',
+    'chooseRole': 'Who is using Humrah?',
+    'chooseRoleBody':
+        'Your role decides which tools open first. You can change it later in More',
+    'roleStudent': 'Student',
+    'roleStudentBody': 'Routes, live tracking, pass and tickets',
+    'roleParent': 'Parent',
+    'roleParentBody': 'Live bus position and safe-arrival alerts',
+    'roleDriver': 'Driver',
+    'roleDriverBody': 'Share live bus location and mark boarding',
+    'roleOffice': 'Transport Office',
+    'roleOfficeBody': 'Buses, drivers, students, reports and announcements',
+    'changeRole': 'Change role',
+    'yourRole': 'Your role',
+    'dashboardTitle': 'Today on campus',
+    'liveNow': 'Live now',
+    'nextDepartures': 'Next departures',
+    'quickActions': 'Quick actions',
+    'boardedToday': 'Boarded today',
+    'unreadAlerts': 'Unread alerts',
+    'howItWorks': 'How Humrah works',
+    'howStep1': 'Choose your route and departure',
+    'howStep1Body': 'See the timetable and the expected delay before you leave',
+    'howStep2': 'Track the bus live',
+    'howStep2Body':
+        'Follow the bus on the map and share your own location when you need to',
+    'howStep3': 'Board with your pass',
+    'howStep3Body':
+        'Show the QR pass or ticket. The conductor scans it, even offline',
+    'forStudents': 'For students',
+    'forStudentsBody':
+        'No more guessing at the stop. Live position, delay alerts, digital pass and SOS in one place',
+    'forParents': 'For parents',
+    'forParentsBody':
+        'See the bus on its route and get a safe-arrival alert, in Urdu or English',
+    'forUniversity': 'For the university',
+    'forUniversityBody':
+        'Routes, buses, drivers, students, boarding attendance, delay reports and announcements from one dashboard',
+    'searchRoutes': 'Search routes',
+    'sampleOnly': 'Sample',
+    'yourRoutesOnly': 'Your routes',
+    'noRoutesFound': 'No routes match your search',
+    'routeDetail': 'Route detail',
+    'departureTime': 'Departure',
+    'expectedDelay': 'Expected delay',
+    'fromLabel': 'From',
+    'toLabel': 'To',
+    'alertsCentre': 'Alerts centre',
+    'noAlerts': 'No alerts right now',
+    'noAlertsBody':
+        'Delay alerts, announcements and safety notices will appear here',
+    'delayAlertTitle': '{route} may be delayed',
+    'delayAlertBody': 'Expected delay about {n} minutes based on recent trips',
+    'infoSeverity': 'Info',
+    'delaySeverity': 'Delay',
+    'emergencySeverity': 'Emergency',
+    'alertsIntro': 'Announcements, route delays and safety notices in one feed',
+    'speed': 'Speed',
+    'accuracy': 'GPS accuracy',
+    'lastUpdated': 'Last updated',
+    'trailDistance': 'Trail distance',
+    'shareMyLocation': 'Share my location',
+    'shareLocationText': 'My live location on Humrah: {link}',
+    'locationCopied': 'Location link copied',
+    'liveBuses': 'Live buses',
+    'noLiveBuses': 'No buses are sharing live location right now',
+    'busSharingNote':
+        'Bus sharing activates with the university account. Your own GPS tracking works now',
+    'startSharingBus': 'Start sharing this bus',
+    'stopSharingBus': 'Stop sharing',
+    'sharingBusFor': 'Sharing live location for {route}',
+    'chooseRouteToShare': 'Choose a route to share',
+    'driverNameLabel': 'Driver name',
+    'staleBus': 'Last seen {n} min ago',
+    'liveBusFresh': 'Live, updated {n} sec ago',
+    'updatedJustNow': 'Updated just now',
+    'metres': 'm',
+    'km': 'km',
+    'kmh': 'km/h',
+    'aboutHumrah': 'About Humrah',
+    'safetyPrivacy': 'Safety and privacy',
+    'helpFaq': 'Help and FAQ',
+    'contactOffice': 'Contact Transport Office',
+    'moreTitle': 'More',
+    'aboutBody':
+        'Humrah (ہمراہ) is smart transport for Pakistani universities. It brings live bus tracking, delay prediction from real recorded trips, digital semester passes, offline QR tickets, boarding attendance, SOS alerts, announcements and admin reports together in English and Urdu',
+    'aboutBenefitsTitle': 'What a university gets',
+    'aboutBenefit1':
+        'Students stop waiting blind at stops, because the bus position and expected delay are visible',
+    'aboutBenefit2': 'Parents get safe-arrival alerts and can follow the route',
+    'aboutBenefit3':
+        'The transport office manages routes, buses, drivers and students, and exports attendance and delay reports as CSV',
+    'aboutBenefit4':
+        'Every university can brand the app with its own name, tagline and colour',
+    'pilotTitle': 'Pilot programme',
+    'pilotBody':
+        'Humrah is ready for a one-semester pilot with a university transport office. To start a pilot, contact the developer through the Transport Office page with your routes and bus count',
+    'safetyBody':
+        'Location is used only while you track a trip or share a bus. SOS records the position at the moment you raise it, when GPS is available. Guest data stays on this device. When the university account is connected, live bus positions are shared so students on that route can see the bus',
+    'privacyBody':
+        'Humrah does not sell personal data. Sign-in uses Google only to identify your account. You can sign out at any time from the More page',
+    'faqQ1': 'Does Humrah work without internet?',
+    'faqA1':
+        'Passes, QR tickets, routes and recorded trips work offline on the device. Live bus sharing and Google sign-in need internet',
+    'faqQ2': 'Why can I not see my bus live?',
+    'faqA2':
+        'A bus appears when its driver or the transport office starts sharing its location for that route. Your own GPS position always shows on the Live Track page',
+    'faqQ3': 'How does the delay prediction work?',
+    'faqA3':
+        'It learns from trips recorded on the device. Routes with no recorded trips use the sample history and say so',
+    'faqQ4': 'Can parents use Humrah in Urdu?',
+    'faqA4':
+        'Yes. Switch between English and Urdu from the More page. The whole layout mirrors for Urdu',
+    'contactBody':
+        'For route changes, bus timings or a lost item, contact your university transport office. Students at Riphah International University, Sahiwal Campus can visit the transport office on campus during office hours',
+    'versionLabel': 'Version 0.13.0',
+    'openAnnouncements': 'Announcements',
+    'myProfile': 'My profile',
   };
 
   static const Map<String, String> _ur = <String, String>{
-    'appName': 'SafeRide Campus',
+    'appName': 'ہمراہ',
     'cancel': 'منسوخ کریں',
     'delete': 'حذف کریں',
     'deleteTitle': '{label} حذف کریں؟',
@@ -886,7 +1023,7 @@ class AppLocalizations {
     'locationServicesOff': 'لوکیشن سروسز بند ہیں۔',
     'noGpsFixYet': 'ابھی تک جی پی ایس سگنل نہیں ملا۔',
     'mapScopeNote':
-        'یہ نقشہ اس فون کی جی پی ایس لوکیشن دکھاتا ہے کیونکہ فون بس میں ہے۔ دیگر بسوں کی ٹریکنگ کے لیے کوئی بیک اینڈ نہیں ہے — یہ مستقبل کا کام ہے۔',
+        'یہ نقشہ اس فون کی جی پی ایس جگہ دکھاتا ہے۔ بسیں تب نظر آتی ہیں جب ڈرائیور روٹ کی لائیو جگہ شیئر کرے۔',
     'youOnTheBus': 'آپ — بس میں',
     'zoomIn': 'قریب کریں',
     'zoomOut': 'دور کریں',
@@ -943,6 +1080,142 @@ class AppLocalizations {
         'والدین کی اطلاع اس فون پر نوٹیفکیشن کے طور پر بھیج دی گئی۔',
     'parentAlertRecorded':
         'والدین کی اطلاع ریکارڈ ہو گئی (نوٹیفکیشن کے لیے الرٹ آن اور اینڈرائیڈ/آئی او ایس درکار ہے — ویب پر یہ ایپ میں ریکارڈ ہوتی ہے)۔',
+    'tagline': 'Smart University Transport',
+    'taglineUrdu': 'ہر راستے میں تمہارے ساتھ',
+    'navHome': 'ہوم',
+    'navLiveTrack': 'لائیو ٹریک',
+    'navRoutes': 'روٹس',
+    'navAlerts': 'الرٹس',
+    'navMore': 'مزید',
+    'continueWithGoogle': 'گوگل سے جاری رکھیں',
+    'continueAsGuest': 'مہمان کے طور پر جاری رکھیں',
+    'guestDemoNote': 'مہمان موڈ اس ڈیوائس پر یونیورسٹی کا مکمل ڈیمو کھولتا ہے',
+    'signInTitle': 'یونیورسٹی ٹرانسپورٹ، ہر راستے میں تمہارے ساتھ',
+    'signInBody':
+        'اپنی بس لائیو دیکھیں، ڈیجیٹل پاس رکھیں، اور تاخیر و حفاظت کے الرٹس اردو اور انگریزی میں پائیں',
+    'googleSetupNotice':
+        'گوگل سائن ان یونیورسٹی اکاؤنٹ جڑنے پر فعال ہوگا۔ مہمان موڈ ابھی کام کرتا ہے',
+    'signInFailed':
+        'گوگل سائن ان مکمل نہیں ہو سکا۔ دوبارہ کوشش کریں یا مہمان کے طور پر جاری رکھیں',
+    'signedInAs': '{name} کے طور پر سائن ان ہیں',
+    'guestUser': 'مہمان',
+    'signOut': 'سائن آؤٹ',
+    'chooseRole': 'ہمراہ کون استعمال کر رہا ہے؟',
+    'chooseRoleBody':
+        'آپ کا کردار طے کرتا ہے کہ کون سے اوزار پہلے کھلیں۔ بعد میں مزید صفحے سے بدل سکتے ہیں',
+    'roleStudent': 'طالب علم',
+    'roleStudentBody': 'روٹس، لائیو ٹریکنگ، پاس اور ٹکٹ',
+    'roleParent': 'والدین',
+    'roleParentBody': 'بس کی لائیو جگہ اور بحفاظت پہنچنے کے الرٹس',
+    'roleDriver': 'ڈرائیور',
+    'roleDriverBody': 'بس کی لائیو جگہ شیئر کریں اور سواری درج کریں',
+    'roleOffice': 'ٹرانسپورٹ آفس',
+    'roleOfficeBody': 'بسیں، ڈرائیور، طلبہ، رپورٹس اور اعلانات',
+    'changeRole': 'کردار بدلیں',
+    'yourRole': 'آپ کا کردار',
+    'dashboardTitle': 'آج کیمپس میں',
+    'liveNow': 'ابھی لائیو',
+    'nextDepartures': 'اگلی روانگیاں',
+    'quickActions': 'فوری اوزار',
+    'boardedToday': 'آج سوار ہوئے',
+    'unreadAlerts': 'نہ پڑھے الرٹس',
+    'howItWorks': 'ہمراہ کیسے کام کرتا ہے',
+    'howStep1': 'اپنا روٹ اور روانگی چنیں',
+    'howStep1Body': 'نکلنے سے پہلے وقت اور متوقع تاخیر دیکھیں',
+    'howStep2': 'بس کو لائیو دیکھیں',
+    'howStep2Body': 'نقشے پر بس دیکھیں اور ضرورت ہو تو اپنی جگہ شیئر کریں',
+    'howStep3': 'پاس سے سوار ہوں',
+    'howStep3Body':
+        'کیو آر پاس یا ٹکٹ دکھائیں۔ کنڈکٹر آف لائن بھی اسکین کر سکتا ہے',
+    'forStudents': 'طلبہ کے لیے',
+    'forStudentsBody':
+        'اسٹاپ پر اندازے ختم۔ لائیو جگہ، تاخیر کے الرٹس، ڈیجیٹل پاس اور ایمرجنسی ایک ہی جگہ',
+    'forParents': 'والدین کے لیے',
+    'forParentsBody':
+        'بس کو اس کے روٹ پر دیکھیں اور بحفاظت پہنچنے کا الرٹ اردو یا انگریزی میں پائیں',
+    'forUniversity': 'یونیورسٹی کے لیے',
+    'forUniversityBody':
+        'روٹس، بسیں، ڈرائیور، طلبہ، سواری کی حاضری، تاخیر کی رپورٹس اور اعلانات ایک ہی ڈیش بورڈ سے',
+    'searchRoutes': 'روٹ تلاش کریں',
+    'sampleOnly': 'نمونہ',
+    'yourRoutesOnly': 'آپ کے روٹس',
+    'noRoutesFound': 'آپ کی تلاش سے کوئی روٹ نہیں ملا',
+    'routeDetail': 'روٹ کی تفصیل',
+    'departureTime': 'روانگی',
+    'expectedDelay': 'متوقع تاخیر',
+    'fromLabel': 'کہاں سے',
+    'toLabel': 'کہاں تک',
+    'alertsCentre': 'الرٹس سینٹر',
+    'noAlerts': 'ابھی کوئی الرٹ نہیں',
+    'noAlertsBody': 'تاخیر کے الرٹس، اعلانات اور حفاظتی نوٹس یہاں آئیں گے',
+    'delayAlertTitle': '{route} میں تاخیر ہو سکتی ہے',
+    'delayAlertBody': 'حالیہ سفروں کی بنیاد پر متوقع تاخیر تقریباً {n} منٹ ہے',
+    'infoSeverity': 'معلومات',
+    'delaySeverity': 'تاخیر',
+    'emergencySeverity': 'ایمرجنسی',
+    'alertsIntro': 'اعلانات، روٹ کی تاخیر اور حفاظتی نوٹس ایک ہی جگہ',
+    'speed': 'رفتار',
+    'accuracy': 'جی پی ایس درستگی',
+    'lastUpdated': 'آخری اپڈیٹ',
+    'trailDistance': 'طے شدہ فاصلہ',
+    'shareMyLocation': 'میری جگہ شیئر کریں',
+    'shareLocationText': 'ہمراہ پر میری لائیو جگہ: {link}',
+    'locationCopied': 'جگہ کا لنک نقل ہو گیا',
+    'liveBuses': 'لائیو بسیں',
+    'noLiveBuses': 'ابھی کوئی بس لائیو جگہ شیئر نہیں کر رہی',
+    'busSharingNote':
+        'بس شیئرنگ یونیورسٹی اکاؤنٹ سے فعال ہوگی۔ آپ کی اپنی جی پی ایس ٹریکنگ ابھی کام کرتی ہے',
+    'startSharingBus': 'اس بس کی جگہ شیئر کرنا شروع کریں',
+    'stopSharingBus': 'شیئرنگ روکیں',
+    'sharingBusFor': '{route} کی لائیو جگہ شیئر ہو رہی ہے',
+    'chooseRouteToShare': 'شیئر کرنے کے لیے روٹ چنیں',
+    'driverNameLabel': 'ڈرائیور کا نام',
+    'staleBus': 'آخری بار {n} منٹ پہلے دیکھی گئی',
+    'liveBusFresh': 'لائیو، {n} سیکنڈ پہلے اپڈیٹ',
+    'updatedJustNow': 'ابھی اپڈیٹ ہوئی',
+    'metres': 'میٹر',
+    'km': 'کلومیٹر',
+    'kmh': 'کلومیٹر فی گھنٹہ',
+    'aboutHumrah': 'ہمراہ کے بارے میں',
+    'safetyPrivacy': 'حفاظت اور پرائیویسی',
+    'helpFaq': 'مدد اور عام سوالات',
+    'contactOffice': 'ٹرانسپورٹ آفس سے رابطہ',
+    'moreTitle': 'مزید',
+    'aboutBody':
+        'ہمراہ پاکستانی یونیورسٹیوں کے لیے اسمارٹ ٹرانسپورٹ ہے۔ لائیو بس ٹریکنگ، اصل ریکارڈ شدہ سفروں سے تاخیر کی پیش گوئی، ڈیجیٹل سمسٹر پاس، آف لائن کیو آر ٹکٹ، سواری کی حاضری، ایمرجنسی الرٹس، اعلانات اور انتظامی رپورٹس اردو اور انگریزی میں ایک ساتھ',
+    'aboutBenefitsTitle': 'یونیورسٹی کو کیا ملتا ہے',
+    'aboutBenefit1':
+        'طلبہ اسٹاپ پر اندھیرے میں نہیں کھڑے رہتے، کیونکہ بس کی جگہ اور متوقع تاخیر نظر آتی ہے',
+    'aboutBenefit2':
+        'والدین کو بحفاظت پہنچنے کے الرٹس ملتے ہیں اور وہ روٹ دیکھ سکتے ہیں',
+    'aboutBenefit3':
+        'ٹرانسپورٹ آفس روٹس، بسیں، ڈرائیور اور طلبہ سنبھالتا ہے اور حاضری و تاخیر کی رپورٹس سی ایس وی میں نکالتا ہے',
+    'aboutBenefit4':
+        'ہر یونیورسٹی ایپ کو اپنے نام، نعرے اور رنگ سے سجا سکتی ہے',
+    'pilotTitle': 'پائلٹ پروگرام',
+    'pilotBody':
+        'ہمراہ یونیورسٹی ٹرانسپورٹ آفس کے ساتھ ایک سمسٹر کے پائلٹ کے لیے تیار ہے۔ پائلٹ شروع کرنے کے لیے اپنے روٹس اور بسوں کی تعداد کے ساتھ ٹرانسپورٹ آفس صفحے سے رابطہ کریں',
+    'safetyBody':
+        'جگہ صرف اس وقت استعمال ہوتی ہے جب آپ سفر ٹریک کریں یا بس شیئر کریں۔ ایمرجنسی اس لمحے کی جگہ ریکارڈ کرتی ہے جب جی پی ایس دستیاب ہو۔ مہمان کا ڈیٹا اسی ڈیوائس پر رہتا ہے۔ یونیورسٹی اکاؤنٹ جڑنے پر لائیو بس کی جگہ شیئر ہوتی ہے تاکہ اس روٹ کے طلبہ بس دیکھ سکیں',
+    'privacyBody':
+        'ہمراہ ذاتی ڈیٹا نہیں بیچتا۔ سائن ان میں گوگل صرف آپ کے اکاؤنٹ کی شناخت کے لیے استعمال ہوتا ہے۔ آپ کسی بھی وقت مزید صفحے سے سائن آؤٹ کر سکتے ہیں',
+    'faqQ1': 'کیا ہمراہ انٹرنیٹ کے بغیر کام کرتا ہے؟',
+    'faqA1':
+        'پاس، کیو آر ٹکٹ، روٹس اور ریکارڈ شدہ سفر ڈیوائس پر آف لائن کام کرتے ہیں۔ لائیو بس شیئرنگ اور گوگل سائن ان کے لیے انٹرنیٹ چاہیے',
+    'faqQ2': 'میری بس لائیو کیوں نظر نہیں آتی؟',
+    'faqA2':
+        'بس تب نظر آتی ہے جب اس کا ڈرائیور یا ٹرانسپورٹ آفس اس روٹ کی جگہ شیئر کرنا شروع کرے۔ آپ کی اپنی جی پی ایس جگہ ہمیشہ لائیو ٹریک صفحے پر نظر آتی ہے',
+    'faqQ3': 'تاخیر کی پیش گوئی کیسے کام کرتی ہے؟',
+    'faqA3':
+        'یہ ڈیوائس پر ریکارڈ شدہ سفروں سے سیکھتی ہے۔ جن روٹس کا کوئی ریکارڈ شدہ سفر نہ ہو وہ نمونہ تاریخ استعمال کرتے ہیں اور یہ بات لکھی بھی ہوتی ہے',
+    'faqQ4': 'کیا والدین ہمراہ اردو میں استعمال کر سکتے ہیں؟',
+    'faqA4':
+        'جی ہاں۔ مزید صفحے سے انگریزی اور اردو میں بدلیں۔ اردو کے لیے پورا لے آؤٹ الٹ جاتا ہے',
+    'contactBody':
+        'روٹ کی تبدیلی، بس کے اوقات یا گم شدہ چیز کے لیے اپنی یونیورسٹی کے ٹرانسپورٹ آفس سے رابطہ کریں۔ رفاہ انٹرنیشنل یونیورسٹی، ساہیوال کیمپس کے طلبہ دفتر کے اوقات میں کیمپس کے ٹرانسپورٹ آفس آ سکتے ہیں',
+    'versionLabel': 'ورژن 0.13.0',
+    'openAnnouncements': 'اعلانات',
+    'myProfile': 'میرا پروفائل',
   };
 
   Map<String, String> get _values {
@@ -1666,6 +1939,123 @@ class AppLocalizations {
         'delayRecorded',
         {'minutes': '$minutes', 'schedule': schedule},
       );
+
+  String get tagline => _t('tagline');
+  String get taglineUrdu => _t('taglineUrdu');
+  String get navHome => _t('navHome');
+  String get navLiveTrack => _t('navLiveTrack');
+  String get navRoutes => _t('navRoutes');
+  String get navAlerts => _t('navAlerts');
+  String get navMore => _t('navMore');
+  String get continueWithGoogle => _t('continueWithGoogle');
+  String get continueAsGuest => _t('continueAsGuest');
+  String get guestDemoNote => _t('guestDemoNote');
+  String get signInTitle => _t('signInTitle');
+  String get signInBody => _t('signInBody');
+  String get googleSetupNotice => _t('googleSetupNotice');
+  String get signInFailed => _t('signInFailed');
+  String signedInAs(String name) => _f('signedInAs', {'name': name});
+  String get guestUser => _t('guestUser');
+  String get signOut => _t('signOut');
+  String get chooseRole => _t('chooseRole');
+  String get chooseRoleBody => _t('chooseRoleBody');
+  String get roleStudent => _t('roleStudent');
+  String get roleStudentBody => _t('roleStudentBody');
+  String get roleParent => _t('roleParent');
+  String get roleParentBody => _t('roleParentBody');
+  String get roleDriver => _t('roleDriver');
+  String get roleDriverBody => _t('roleDriverBody');
+  String get roleOffice => _t('roleOffice');
+  String get roleOfficeBody => _t('roleOfficeBody');
+  String get changeRole => _t('changeRole');
+  String get yourRole => _t('yourRole');
+  String get dashboardTitle => _t('dashboardTitle');
+  String get liveNow => _t('liveNow');
+  String get nextDepartures => _t('nextDepartures');
+  String get quickActions => _t('quickActions');
+  String get boardedToday => _t('boardedToday');
+  String get unreadAlerts => _t('unreadAlerts');
+  String get howItWorks => _t('howItWorks');
+  String get howStep1 => _t('howStep1');
+  String get howStep1Body => _t('howStep1Body');
+  String get howStep2 => _t('howStep2');
+  String get howStep2Body => _t('howStep2Body');
+  String get howStep3 => _t('howStep3');
+  String get howStep3Body => _t('howStep3Body');
+  String get forStudents => _t('forStudents');
+  String get forStudentsBody => _t('forStudentsBody');
+  String get forParents => _t('forParents');
+  String get forParentsBody => _t('forParentsBody');
+  String get forUniversity => _t('forUniversity');
+  String get forUniversityBody => _t('forUniversityBody');
+  String get searchRoutes => _t('searchRoutes');
+  String get sampleOnly => _t('sampleOnly');
+  String get yourRoutesOnly => _t('yourRoutesOnly');
+  String get noRoutesFound => _t('noRoutesFound');
+  String get routeDetail => _t('routeDetail');
+  String get departureTime => _t('departureTime');
+  String get expectedDelay => _t('expectedDelay');
+  String get fromLabel => _t('fromLabel');
+  String get toLabel => _t('toLabel');
+  String get alertsCentre => _t('alertsCentre');
+  String get noAlerts => _t('noAlerts');
+  String get noAlertsBody => _t('noAlertsBody');
+  String delayAlertTitle(String route) =>
+      _f('delayAlertTitle', {'route': route});
+  String delayAlertBody(int n) => _f('delayAlertBody', {'n': '$n'});
+  String get infoSeverity => _t('infoSeverity');
+  String get delaySeverity => _t('delaySeverity');
+  String get emergencySeverity => _t('emergencySeverity');
+  String get alertsIntro => _t('alertsIntro');
+  String get speed => _t('speed');
+  String get accuracy => _t('accuracy');
+  String get lastUpdated => _t('lastUpdated');
+  String get trailDistance => _t('trailDistance');
+  String get shareMyLocation => _t('shareMyLocation');
+  String shareLocationText(String link) =>
+      _f('shareLocationText', {'link': link});
+  String get locationCopied => _t('locationCopied');
+  String get liveBuses => _t('liveBuses');
+  String get noLiveBuses => _t('noLiveBuses');
+  String get busSharingNote => _t('busSharingNote');
+  String get startSharingBus => _t('startSharingBus');
+  String get stopSharingBus => _t('stopSharingBus');
+  String sharingBusFor(String route) => _f('sharingBusFor', {'route': route});
+  String get chooseRouteToShare => _t('chooseRouteToShare');
+  String get driverNameLabel => _t('driverNameLabel');
+  String staleBus(int n) => _f('staleBus', {'n': '$n'});
+  String liveBusFresh(int n) => _f('liveBusFresh', {'n': '$n'});
+  String get updatedJustNow => _t('updatedJustNow');
+  String get metres => _t('metres');
+  String get km => _t('km');
+  String get kmh => _t('kmh');
+  String get aboutHumrah => _t('aboutHumrah');
+  String get safetyPrivacy => _t('safetyPrivacy');
+  String get helpFaq => _t('helpFaq');
+  String get contactOffice => _t('contactOffice');
+  String get moreTitle => _t('moreTitle');
+  String get aboutBody => _t('aboutBody');
+  String get aboutBenefitsTitle => _t('aboutBenefitsTitle');
+  String get aboutBenefit1 => _t('aboutBenefit1');
+  String get aboutBenefit2 => _t('aboutBenefit2');
+  String get aboutBenefit3 => _t('aboutBenefit3');
+  String get aboutBenefit4 => _t('aboutBenefit4');
+  String get pilotTitle => _t('pilotTitle');
+  String get pilotBody => _t('pilotBody');
+  String get safetyBody => _t('safetyBody');
+  String get privacyBody => _t('privacyBody');
+  String get faqQ1 => _t('faqQ1');
+  String get faqA1 => _t('faqA1');
+  String get faqQ2 => _t('faqQ2');
+  String get faqA2 => _t('faqA2');
+  String get faqQ3 => _t('faqQ3');
+  String get faqA3 => _t('faqA3');
+  String get faqQ4 => _t('faqQ4');
+  String get faqA4 => _t('faqA4');
+  String get contactBody => _t('contactBody');
+  String get versionLabel => _t('versionLabel');
+  String get openAnnouncements => _t('openAnnouncements');
+  String get myProfile => _t('myProfile');
 
   String distanceTravelledSummary(String distance, int fixes) => _f(
         'distanceTravelledSummary',

@@ -1,4 +1,4 @@
-/// App-wide constants for SafeRide Campus (v0.1.0 scaffold).
+/// App-wide constants for Humrah (ہمراہ).
 class AppConstants {
   AppConstants._();
 
