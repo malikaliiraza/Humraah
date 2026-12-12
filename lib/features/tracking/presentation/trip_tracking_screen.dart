@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/app_localization.dart';
 import '../../../core/app_theme.dart';
+import '../../../core/page_container.dart';
 import '../../alerts/domain/parent_alert_service.dart';
 import '../../routes/data/models/bus_route.dart';
 import '../../routes/data/repositories/route_repository.dart';
@@ -171,108 +172,127 @@ class _TripTrackingScreenState extends State<TripTrackingScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.liveTrip(widget.route.name))),
-      body: ListView(
-        padding: const EdgeInsets.all(AppTheme.spacing),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${widget.route.from} ${AppTheme.routeArrow(context)} ${widget.route.to}',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.scheduledDeparture(widget.route.departureLabel),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
+      body: PageContainer(
+          padding: EdgeInsets.zero,
+          child: ListView(
+            padding: const EdgeInsets.all(AppTheme.spacing),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        _status == LocationStatus.granted
-                            ? Icons.location_on
-                            : Icons.location_off,
-                        color: _status == LocationStatus.granted
-                            ? AppTheme.onTimeGreen
-                            : AppTheme.alertAmber,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(widget.route.from,
+                                style: Theme.of(context).textTheme.titleMedium),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(
+                            Directionality.of(context) == TextDirection.rtl
+                                ? Icons.arrow_back
+                                : Icons.arrow_forward,
+                            size: 18,
+                            color: AppTheme.primaryTeal,
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(widget.route.to,
+                                style: Theme.of(context).textTheme.titleMedium),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(_statusText(l10n))),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.scheduledDeparture(widget.route.departureLabel),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Icon(
+                            _status == LocationStatus.granted
+                                ? Icons.location_on
+                                : Icons.location_off,
+                            color: _status == LocationStatus.granted
+                                ? AppTheme.onTimeGreen
+                                : AppTheme.alertAmber,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(_statusText(l10n))),
+                        ],
+                      ),
                     ],
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (!_finished) ...[
-            _StatRow(
-              label: l10n.distanceTravelled,
-              value: GeoMath.formatDistance(_distanceTravelledMeters),
-            ),
-            _StatRow(label: l10n.gpsFixes, value: '$_fixes'),
-            _StatRow(label: l10n.elapsed, value: _formatElapsed(_elapsed)),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: _saving ? null : _arrive,
-              icon: const Icon(Icons.flag),
-              label: Text(_saving ? l10n.recording : l10n.iveArrived),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.arrivalNote,
-              textAlign: TextAlign.center,
-            ),
-          ],
-          if (_finished) ...[
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.arrivedSafely,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(l10n.arrivedAt(_arrivalLabel ?? '')),
-                    Text(
-                      l10n.delayRecorded(
-                        _recordedDelayMinutes ?? 0,
-                        widget.route.departureLabel,
-                      ),
-                    ),
-                    Text(
-                      l10n.distanceTravelledSummary(
-                        GeoMath.formatDistance(_distanceTravelledMeters),
-                        _fixes,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _parentNotified
-                          ? l10n.parentAlertSent
-                          : l10n.parentAlertRecorded,
-                    ),
-                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.done),
-            ),
-          ],
-        ],
-      ),
+              const SizedBox(height: 16),
+              if (!_finished) ...[
+                _StatRow(
+                  label: l10n.distanceTravelled,
+                  value: GeoMath.formatDistance(_distanceTravelledMeters),
+                ),
+                _StatRow(label: l10n.gpsFixes, value: '$_fixes'),
+                _StatRow(label: l10n.elapsed, value: _formatElapsed(_elapsed)),
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  onPressed: _saving ? null : _arrive,
+                  icon: const Icon(Icons.flag),
+                  label: Text(_saving ? l10n.recording : l10n.iveArrived),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.arrivalNote,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              if (_finished) ...[
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.arrivedSafely,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(l10n.arrivedAt(_arrivalLabel ?? '')),
+                        Text(
+                          l10n.delayRecorded(
+                            _recordedDelayMinutes ?? 0,
+                            widget.route.departureLabel,
+                          ),
+                        ),
+                        Text(
+                          l10n.distanceTravelledSummary(
+                            GeoMath.formatDistance(_distanceTravelledMeters),
+                            _fixes,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _parentNotified
+                              ? l10n.parentAlertSent
+                              : l10n.parentAlertRecorded,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l10n.done),
+                ),
+              ],
+            ],
+          )),
     );
   }
 }
