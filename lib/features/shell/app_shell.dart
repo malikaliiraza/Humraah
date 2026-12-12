@@ -36,16 +36,24 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Watch the language so the rail labels and the Guest label
+    // rebuild immediately when it changes.
+    context.watch<LanguageService>();
     final l10n = AppLocalizations.of(context);
     final announcements = context.watch<AnnouncementRepository>();
     final auth = context.watch<AuthService>();
     final unread = announcements.unreadCount;
     final pages = <Widget>[
       HomeScreen(onOpenTab: _openTab),
-      const LiveMapScreen(embedded: true),
-      const RoutesScreen(),
-      const AlertsCentreScreen(),
-      const MoreScreen(),
+      // Not const: const pages would skip rebuilding on language change.
+      // ignore: prefer_const_constructors
+      LiveMapScreen(embedded: true),
+      // ignore: prefer_const_constructors
+      RoutesScreen(),
+      // ignore: prefer_const_constructors
+      AlertsCentreScreen(),
+      // ignore: prefer_const_constructors
+      MoreScreen(),
     ];
     final destinations = <(IconData, IconData, String)>[
       (Icons.home_outlined, Icons.home, l10n.navHome),
