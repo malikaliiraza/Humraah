@@ -116,7 +116,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                                   announcement.title,
                                   style: TextStyle(
                                     fontWeight: unread
-                                        ? FontWeight.bold
+                                        ? FontWeight.w600
                                         : FontWeight.normal,
                                   ),
                                 ),
@@ -146,19 +146,14 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                           Row(
                             children: [
                               if (announcement.routeName != null) ...[
-                                const Icon(
-                                  Icons.route,
-                                  size: 16,
-                                ),
-                                const SizedBox(width: 4),
+                                const Icon(Icons.route),
+                                const SizedBox(width: 8),
                                 Text(announcement.routeName!),
                                 const SizedBox(width: 12),
                               ],
                               Text(
                                 l10n.relativeLabel(announcement.postedAt),
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                ),
+                                style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ],
                           ),
@@ -181,10 +176,10 @@ class _KindChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: kind.color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppTheme.tagRadius),
       ),
       child: Text(
         kind.label,
