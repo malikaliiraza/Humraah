@@ -26,16 +26,21 @@ class AnnouncementRepository extends ChangeNotifier {
   /// so a re-install of the list never loses the read state.
   Set<String> _readIds = <String>{};
 
-  /// All announcements, newest first.
+  /// All announcements, newest first, deduped by id: if the same
+  /// announcement was ever stored twice, it shows once.
   List<Announcement> get announcements {
-    final sorted = <Announcement>[..._announcements];
+    final seen = <String>{};
+    final sorted = <Announcement>[
+      for (final item in _announcements)
+        if (seen.add(item.id)) item,
+    ];
     sorted.sort((a, b) => b.postedAt.compareTo(a.postedAt));
     return List.unmodifiable(sorted);
   }
 
   /// How many announcements the student has not opened yet.
   int get unreadCount {
-    return _announcements.where((item) => !_readIds.contains(item.id)).length;
+    return announcements.where((item) => !_readIds.contains(item.id)).length;
   }
 
   /// Announcements the student has not opened yet, newest first.
@@ -77,9 +82,10 @@ class AnnouncementRepository extends ChangeNotifier {
     return <Announcement>[
       Announcement(
         id: delayId,
-        title: 'Route A delayed 15 minutes (Sample)',
-        body: 'The Route A bus is running about 15 minutes late this morning. '
-            'Please reach the stop a little later than usual.',
+        title: 'Route A delay updates (Sample)',
+        body: 'Delay estimates for Route A are shown on the Home and '
+            'Routes pages, from the schedule and recent trips. This is a '
+            'sample notice from the transport office.',
         kind: AnnouncementKind.delay,
         routeId: 'route-a',
         routeName: 'Route A',
@@ -155,8 +161,13 @@ class AnnouncementRepository extends ChangeNotifier {
     if (cleanBody.isEmpty) {
       throw ArgumentError('An announcement needs a body.');
     }
+    var id = nextId();
+    while (_announcements.any((item) => item.id == id)) {
+      final digits = (int.parse(id.substring(4)) + 1) % 1000000;
+      id = 'ANN-${digits.toString().padLeft(6, '0')}';
+    }
     final announcement = Announcement(
-      id: nextId(),
+      id: id,
       title: cleanTitle,
       body: cleanBody,
       kind: kind,
