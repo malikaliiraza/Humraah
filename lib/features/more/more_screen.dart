@@ -11,7 +11,6 @@ import '../admin/presentation/admin_reports_screen.dart';
 import '../announcements/presentation/announcements_screen.dart';
 import '../attendance/presentation/driver_mode_screen.dart';
 import '../auth/auth_service.dart';
-import '../auth/invites_screen.dart';
 import '../info/info_screens.dart';
 import '../pass/presentation/digital_pass_screen.dart';
 import '../sos/presentation/sos_screen.dart';
@@ -71,11 +70,6 @@ class MoreScreen extends StatelessWidget {
           () => push(const AdminDashboardScreen())
         ),
         (Icons.bar_chart, l10n.reports, () => push(const AdminReportsScreen())),
-        (
-          Icons.key_outlined,
-          l10n.invitesTitle,
-          () => push(const InvitesScreen())
-        ),
       ],
       if (role.canUseDriverTools)
         (
