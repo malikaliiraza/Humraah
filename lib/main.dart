@@ -124,6 +124,13 @@ class HumrahApp extends StatelessWidget {
       child: Consumer2<LanguageService, AuthService>(
         builder: (context, language, auth, _) {
           return MaterialApp(
+            // Key by auth stage/role: changing `home` alone does NOT
+            // replace the Navigator's current route, so redeem/buttons
+            // changed state invisibly and the verify screen stayed.
+            // A new key forces the Navigator to the new stage screen
+            // (shell Home / roles / landing) immediately.
+            key: ValueKey(
+                '${auth.stage}-${auth.role}-${auth.isGuest}-${auth.isVerified}'),
             title: 'ہمراہ | Humrah',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
