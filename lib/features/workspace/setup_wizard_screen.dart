@@ -23,15 +23,28 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
   final _nameController = TextEditingController();
   final _cityController = TextEditingController();
   final _campusController = TextEditingController();
+  final _adminNameController = TextEditingController();
+  final _adminEmailController = TextEditingController();
   String _colorKey = 'teal';
   String? _error;
+  int _step = 0;
   UniversityWorkspace? _created;
+
+  @override
+  void initState() {
+    super.initState();
+    final auth = context.read<AuthService>();
+    _adminNameController.text = auth.displayName ?? '';
+    _adminEmailController.text = auth.email ?? '';
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
     _cityController.dispose();
     _campusController.dispose();
+    _adminNameController.dispose();
+    _adminEmailController.dispose();
     super.dispose();
   }
 
@@ -40,7 +53,9 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
     final auth = context.read<AuthService>();
     if (_nameController.text.trim().isEmpty ||
         _cityController.text.trim().isEmpty ||
-        _campusController.text.trim().isEmpty) {
+        _campusController.text.trim().isEmpty ||
+        _adminNameController.text.trim().isEmpty ||
+        !_adminEmailController.text.trim().contains('@')) {
       setState(() => _error = l10n.setupFillAll);
       return;
     }
@@ -48,7 +63,9 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
       name: _nameController.text,
       city: _cityController.text,
       campus: _campusController.text,
-      ownerEmail: auth.email ?? '',
+      ownerEmail: _adminEmailController.text.trim().isNotEmpty
+          ? _adminEmailController.text.trim()
+          : (auth.email ?? ''),
       brandColorKey: _colorKey,
     );
     if (!mounted) return;
@@ -71,6 +88,11 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(l10n.setupBody),
+              const SizedBox(height: 8),
+              Text(
+                _step == 0 ? l10n.setupStepUniversity : l10n.setupStepAdmin,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 16),
               if (created != null)
                 Card(
@@ -81,7 +103,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
                     ),
                   ),
                 )
-              else ...[
+              else if (_step == 0) ...[
                 TextField(
                   controller: _nameController,
                   decoration: InputDecoration(
@@ -102,6 +124,41 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
                   controller: _campusController,
                   decoration: InputDecoration(
                     labelText: l10n.setupCampus,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton(
+                  onPressed: () {
+                    if (_nameController.text.trim().isEmpty ||
+                        _cityController.text.trim().isEmpty ||
+                        _campusController.text.trim().isEmpty) {
+                      setState(() => _error = l10n.setupFillAll);
+                    } else {
+                      setState(() {
+                        _error = null;
+                        _step = 1;
+                      });
+                    }
+                  },
+                  child: Text(l10n.setupNext),
+                ),
+              ] else ...[
+                Text(l10n.setupAdminNote),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _adminNameController,
+                  decoration: InputDecoration(
+                    labelText: l10n.setupAdminName,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _adminEmailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    labelText: l10n.setupAdminEmail,
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -129,6 +186,10 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
                 ElevatedButton(
                   onPressed: _create,
                   child: Text(l10n.setupCreateButton),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => _step = 0),
+                  child: Text(l10n.setupBack),
                 ),
               ],
             ],

@@ -228,12 +228,10 @@ class ParentLinkService {
   Future<ParentLink> codeForStudent(
       String studentId, String universityId) async {
     final all = await links();
-    final existing = all
-        .where((l) =>
-            l.studentId == studentId &&
-            l.universityId == universityId &&
-            !l.revoked)
-        .firstOrNull;
+    // Stable per student across views/workspaces until regenerated:
+    // match on student only, never mint a second code for a view.
+    final existing =
+        all.where((l) => l.studentId == studentId && !l.revoked).firstOrNull;
     if (existing != null) return existing;
     final link = ParentLink(
       code: _newCode(),
@@ -245,14 +243,23 @@ class ParentLinkService {
     return link;
   }
 
+  /// Registers a ticket's fixed parent code so redeem can find it.
+  Future<ParentLink> ensureCode(
+      String code, String studentId, String universityId) async {
+    final all = await links();
+    final existing = all.where((l) => l.code == code).firstOrNull;
+    if (existing != null) return existing;
+    final link = ParentLink(
+        code: code, studentId: studentId, universityId: universityId);
+    await _save([link, ...all]);
+    return link;
+  }
+
   Future<ParentLink> regenerate(String studentId, String universityId) async {
     final all = await links();
     await _save([
       for (final l in all)
-        if (l.studentId == studentId && l.universityId == universityId)
-          l.copyWith(revoked: true)
-        else
-          l,
+        if (l.studentId == studentId) l.copyWith(revoked: true) else l,
     ]);
     return codeForStudent(studentId, universityId);
   }
