@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/app_localization.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/humrah_logo.dart';
+import '../../../core/data_scope.dart';
 import '../../../core/page_container.dart';
 import '../../../core/role_gate.dart';
 import '../../admin/data/admin_repository.dart';
@@ -12,6 +13,10 @@ import '../../announcements/data/announcement_repository.dart';
 import '../../attendance/data/attendance_repository.dart';
 import '../../attendance/presentation/driver_mode_screen.dart';
 import '../../auth/auth_service.dart';
+import '../../auth/invites_screen.dart';
+import '../../tickets/data/trip_ticket_repository.dart';
+import '../../tickets/presentation/trip_ticket_screen.dart';
+import '../../workspace/setup_wizard_screen.dart';
 import '../../branding/data/university_profile_repository.dart';
 import '../../branding/presentation/university_header.dart';
 import '../../pass/data/bus_pass_repository.dart';
@@ -39,6 +44,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final BusPassRepository _passes = const BusPassRepository();
   BusPass? _pass;
+  Set<String> _ownRouteIds = <String>{};
 
   @override
   void initState() {
@@ -47,8 +53,21 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _refreshPass() async {
+    final auth = context.read<AuthService>();
     final pass = await _passes.loadPass();
-    if (mounted) setState(() => _pass = pass);
+    if (auth.isDemo) {
+      await const TripTicketRepository().ensureDemoTicket();
+    }
+    final tickets = await const TripTicketRepository().visibleTickets(auth);
+    if (mounted) {
+      setState(() {
+        _pass = pass;
+        _ownRouteIds = {
+          for (final ticket in tickets) ticket.routeId,
+          if (pass != null && pass.isOfficeIssued) pass.routeId,
+        };
+      });
+    }
   }
 
   void _push(Widget screen) {
@@ -67,8 +86,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final announcements = context.watch<AnnouncementRepository>();
     final profile = context.watch<UniversityProfileRepository>().profile;
     final auth = context.watch<AuthService>();
-    final routes = [...repository.routes]
-      ..sort((a, b) => a.departureMinutes.compareTo(b.departureMinutes));
+    // Student/parent Home shows ONLY their own route departures.
+    final routes =
+        DataScope.visibleRoutes(auth, [...repository.routes], _ownRouteIds)
+          ..sort((a, b) => a.departureMinutes.compareTo(b.departureMinutes));
     final activeSos = sos.activeAlert;
     final boarded = attendance.boardedTodayCount();
 
@@ -148,11 +169,79 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ],
+            if (auth.isDemo) ...[
+              SectionTitle(l10n.demoGuideTitle),
+              Card(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(l10n.demoGuideBody),
+                      ),
+                    ),
+                    for (final (label, role, screen)
+                        in <(String, UserRole?, Widget?)>[
+                      (
+                        l10n.demoGuideInvite,
+                        UserRole.office,
+                        const InvitesScreen()
+                      ),
+                      (
+                        l10n.demoGuidePass,
+                        UserRole.office,
+                        const DigitalPassScreen()
+                      ),
+                      (
+                        l10n.demoGuideTicket,
+                        UserRole.office,
+                        const TripTicketScreen()
+                      ),
+                      (
+                        l10n.demoGuideStudent,
+                        UserRole.student,
+                        const TripTicketScreen()
+                      ),
+                      (
+                        l10n.demoGuideTeacher,
+                        UserRole.teacher,
+                        const QrScanScreen()
+                      ),
+                      (
+                        l10n.demoGuideParent,
+                        UserRole.parent,
+                        const TripTicketScreen()
+                      ),
+                      (l10n.demoGuideSetup, null, const SetupWizardScreen()),
+                      (l10n.demoGuideRoute, UserRole.student, null),
+                    ])
+                      ListTile(
+                        leading: const Icon(Icons.play_circle_outline,
+                            color: AppTheme.primaryTeal),
+                        title: Text(label),
+                        trailing: Icon(AppTheme.forwardChevron(context)),
+                        onTap: () async {
+                          if (role != null) {
+                            await context.read<AuthService>().chooseRole(role);
+                          }
+                          if (!context.mounted) return;
+                          if (screen == null) {
+                            widget.onOpenTab?.call(2);
+                          } else {
+                            _push(screen);
+                          }
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ],
             SectionTitle(l10n.dashboardTitle),
             LayoutBuilder(builder: (context, constraints) {
               final columns = constraints.maxWidth > 760 ? 4 : 2;
               final stats = <(String, String)>[
-                ('${repository.routes.length}', l10n.routes),
+                ('${routes.length}', l10n.routes),
                 ('${admin.busCount}', l10n.buses),
                 ('$boarded', l10n.boardedToday),
                 ('${announcements.unreadCount}', l10n.unreadAlerts),
@@ -193,9 +282,11 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             }),
             SectionTitle(l10n.nextDepartures,
-                trailing: TextButton(
-                    onPressed: () => widget.onOpenTab?.call(2),
-                    child: Text(l10n.allRoutes))),
+                trailing: DataScope.isScoped(auth)
+                    ? null
+                    : TextButton(
+                        onPressed: () => widget.onOpenTab?.call(2),
+                        child: Text(l10n.allRoutes))),
             Text(
                 repository.hasCustomRoutes
                     ? l10n.routesWithCustomNote
