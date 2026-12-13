@@ -63,14 +63,32 @@ class _AppShellState extends State<AppShell> {
       (Icons.more_horiz, Icons.more_horiz, l10n.navMore),
     ];
 
-    Widget badgeIcon(IconData icon, int i) {
-      if (i != 3 || unread == 0) return Icon(icon);
+    // Selected state must be unmistakable: deep teal filled pill with a
+    // white icon; unselected icons are dark teal on white/cream. The
+    // amber alerts badge stays visible on both.
+    Widget badgeIcon(IconData icon, int i, {required bool selected}) {
+      final widget = Icon(
+        icon,
+        color: selected ? Colors.white : AppTheme.primaryTealDark,
+      );
+      if (i != 3 || unread == 0) return widget;
       return Badge(
-        label: Text('$unread'),
+        label: Text('$unread',
+            style: const TextStyle(
+                color: Colors.white, fontWeight: FontWeight.w700)),
         backgroundColor: AppTheme.amberBright,
-        child: Icon(icon),
+        child: widget,
       );
     }
+
+    const selectedLabel = TextStyle(
+      color: AppTheme.primaryTeal,
+      fontWeight: FontWeight.w700,
+    );
+    const unselectedLabel = TextStyle(
+      color: AppTheme.primaryTealDark,
+      fontWeight: FontWeight.w500,
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -108,42 +126,67 @@ class _AppShellState extends State<AppShell> {
                 ),
             ],
           ),
-          body: wide
-              ? Row(
-                  children: [
-                    NavigationRail(
-                      selectedIndex: _index,
-                      onDestinationSelected: _openTab,
-                      labelType: NavigationRailLabelType.all,
-                      backgroundColor: Colors.white,
-                      indicatorColor:
-                          AppTheme.primaryTeal.withValues(alpha: 0.12),
-                      destinations: [
-                        for (var i = 0; i < destinations.length; i++)
-                          NavigationRailDestination(
-                            icon: badgeIcon(destinations[i].$1, i),
-                            selectedIcon: badgeIcon(destinations[i].$2, i),
-                            label: Text(destinations[i].$3),
+          body: Column(
+            children: [
+              if (auth.isDemo)
+                MaterialBanner(
+                  content: Text(l10n.demoBanner),
+                  leading: const Icon(Icons.science_outlined),
+                  actions: const [SizedBox.shrink()],
+                ),
+              Expanded(
+                child: wide
+                    ? Row(
+                        children: [
+                          NavigationRail(
+                            selectedIndex: _index,
+                            onDestinationSelected: _openTab,
+                            labelType: NavigationRailLabelType.all,
+                            backgroundColor: Colors.white,
+                            indicatorColor: AppTheme.primaryTeal,
+                            selectedLabelTextStyle: selectedLabel,
+                            unselectedLabelTextStyle: unselectedLabel,
+                            selectedIconTheme:
+                                const IconThemeData(color: Colors.white),
+                            unselectedIconTheme: const IconThemeData(
+                                color: AppTheme.primaryTealDark),
+                            destinations: [
+                              for (var i = 0; i < destinations.length; i++)
+                                NavigationRailDestination(
+                                  icon: badgeIcon(destinations[i].$1, i,
+                                      selected: false),
+                                  selectedIcon: badgeIcon(destinations[i].$2, i,
+                                      selected: true),
+                                  label: Text(destinations[i].$3),
+                                ),
+                            ],
                           ),
-                      ],
-                    ),
-                    const VerticalDivider(width: 1),
-                    Expanded(child: body),
-                  ],
-                )
-              : body,
+                          const VerticalDivider(width: 1),
+                          Expanded(child: body),
+                        ],
+                      )
+                    : body,
+              ),
+            ],
+          ),
           bottomNavigationBar: wide
               ? null
               : NavigationBar(
                   selectedIndex: _index,
                   onDestinationSelected: _openTab,
                   backgroundColor: Colors.white,
-                  indicatorColor: AppTheme.primaryTeal.withValues(alpha: 0.12),
+                  indicatorColor: AppTheme.primaryTeal,
+                  labelTextStyle: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.selected)
+                        ? selectedLabel
+                        : unselectedLabel,
+                  ),
                   destinations: [
                     for (var i = 0; i < destinations.length; i++)
                       NavigationDestination(
-                        icon: badgeIcon(destinations[i].$1, i),
-                        selectedIcon: badgeIcon(destinations[i].$2, i),
+                        icon: badgeIcon(destinations[i].$1, i, selected: false),
+                        selectedIcon:
+                            badgeIcon(destinations[i].$2, i, selected: true),
                         label: destinations[i].$3,
                       ),
                   ],
