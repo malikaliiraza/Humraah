@@ -489,6 +489,43 @@ class AppLocalizations {
     'scanPassExpired': 'NOT VALID — pass expired on {date}',
     'scanPassNotIssued': 'NOT VALID — not issued by the transport office',
     'demoLabel': 'Demo',
+    'haveVerificationCode': 'I have a verification code',
+    'haveVerificationCodeBody': 'Enter the code the transport office sent you.',
+    'verifyDemoOk':
+        'Demo code accepted. In real use, sign in with Google first, then this code opens your role.',
+    'demoUseTicketCode': 'Demo: fill sample ticket code',
+    'demoResetTicket': 'Demo: reset sample ticket (try again)',
+    'demoTicketResetDone': 'Sample ticket reset. Scan it again to verify.',
+    'verifiedBanner': 'VERIFIED — Allow boarding',
+    'verifiedSampleBanner': 'VERIFIED (Demo sample) — Allow boarding',
+    'setupAdminName': 'First admin full name',
+    'setupAdminEmail': 'First admin email (Google account)',
+    'setupAdminNote':
+        'This person becomes the workspace owner/admin and sends verification invites to everyone else.',
+    'demoParentCodeHint':
+        'Demo only: copy this code into the box below to try parent linking.',
+    'setupStepUniversity': 'Step 1 of 2 — University',
+    'setupStepAdmin': 'Step 2 of 2 — First admin and branding',
+    'setupNext': 'Next',
+    'setupBack': 'Back',
+    'roleTitle': 'Who are you?',
+    'roleBody':
+        'Choose your role. Real access then needs the verification code from the transport office.',
+    'roleAdminSetup': 'Admin / Set up a university',
+    'roleAdminSetupBody':
+        'First admin creates the university workspace, then invites everyone with codes.',
+    'verifyBackToRoles': 'Back to roles',
+    'demoGuideTitle': 'Demo guide — try the whole system',
+    'demoGuideBody':
+        'Tap each step. Demo uses sample data only; real access needs Google sign-in and a verification code.',
+    'demoGuideInvite': '1. Office: make a verification code',
+    'demoGuidePass': '2. Office: issue a bus pass',
+    'demoGuideTicket': '3. Office: allot a unique trip ticket',
+    'demoGuideStudent': '4. Student: see my ticket + parent code',
+    'demoGuideTeacher': '5. Teacher: scan and verify ticket',
+    'demoGuideParent': '6. Parent: enter parent code',
+    'demoGuideSetup': '7. Admin: set up a university',
+    'demoGuideRoute': '8. Student: my route, bus and next stops',
     'demoBanner':
         'Demo — sample data only. Real access needs Google sign-in and a verification code from the transport office.',
     'demoRoleTitle': 'Preview as (Demo)',
@@ -548,7 +585,6 @@ class AppLocalizations {
     'ticketSeat': 'Seat {seat}',
     'ticketNoneYet':
         'No ticket allotted yet. The transport office allots your trip ticket, or book a seat on your route.',
-    'ticketBookSeat': 'Book seat on my route',
     'ticketAllotTitle': 'Allot trip ticket',
     'ticketAllotButton': 'Allot ticket',
     'ticketAllotted': 'Ticket allotted: {id}',
@@ -563,8 +599,9 @@ class AppLocalizations {
     'scanTicketDuplicateAlert': 'Ticket scanned again: {name} ({id}) at {time}',
     'scanTicketUnpaidWarning':
         'Payment pending warning: Rs. {amount} not paid.',
-    'scanTicketSample': 'SAMPLE ticket — demo only, not valid for boarding',
-    'scanTicketValid': 'Ticket valid — check details, then verify boarding.',
+    'scanTicketSample':
+        'SAMPLE ticket — demo only. Verify once here to try the flow; not valid for real boarding.',
+    'scanTicketValid': 'Boarding verified. Ticket is now used.',
     'duplicateAlertsTitle': 'Duplicate scan alerts',
     'myRouteOnly': 'Your route',
     'etaUnavailable': 'ETA unavailable — bus is not sharing live location',
@@ -794,7 +831,7 @@ class AppLocalizations {
         'Monday to Friday during university office hours. Visit the transport office on campus for route changes, bus timings and lost items',
     'contactDetailsNote':
         'Phone and email are added by your university when it adopts Humrah, so no number is shown here until then',
-    'versionLabel': 'Version 0.13.2',
+    'versionLabel': 'Version 0.13.5',
     'back': 'Back',
     'close': 'Close',
     'roleGateOfficeTitle': 'This area is for the transport office',
@@ -1228,6 +1265,44 @@ class AppLocalizations {
     'scanPassExpired': 'درست نہیں — پاس کی میعاد {date} کو ختم ہو گئی',
     'scanPassNotIssued': 'درست نہیں — ٹرانسپورٹ آفس سے جاری نہیں ہوا',
     'demoLabel': 'ڈیمو',
+    'haveVerificationCode': 'میرے پاس تصدیقی کوڈ ہے',
+    'haveVerificationCodeBody': 'ٹرانسپورٹ آفس کا بھیجا ہوا کوڈ درج کریں۔',
+    'verifyDemoOk':
+        'ڈیمو کوڈ قبول ہو گیا۔ اصل استعمال میں پہلے Google سے سائن ان کریں، پھر یہ کوڈ آپ کا کردار کھولے گا۔',
+    'demoUseTicketCode': 'ڈیمو: نمونہ ٹکٹ کوڈ بھریں',
+    'demoResetTicket': 'ڈیمو: نمونہ ٹکٹ ری سیٹ کریں (دوبارہ آزمائیں)',
+    'demoTicketResetDone':
+        'نمونہ ٹکٹ ری سیٹ ہو گیا۔ تصدیق کے لیے دوبارہ اسکین کریں۔',
+    'verifiedBanner': 'تصدیق ہو گئی — سواری کی اجازت دیں',
+    'verifiedSampleBanner': 'تصدیق ہو گئی (ڈیمو نمونہ) — سواری کی اجازت دیں',
+    'setupAdminName': 'پہلے ایڈمن کا پورا نام',
+    'setupAdminEmail': 'پہلے ایڈمن کا ای میل (Google اکاؤنٹ)',
+    'setupAdminNote':
+        'یہ شخص ورک اسپیس کا مالک/ایڈمن بنے گا اور باقی سب کو تصدیقی دعوت بھیجے گا۔',
+    'demoParentCodeHint':
+        'صرف ڈیمو: یہ کوڈ نیچے والے خانے میں ڈال کر والدین لنک آزمائیں۔',
+    'setupStepUniversity': 'قدم 1 از 2 — یونیورسٹی',
+    'setupStepAdmin': 'قدم 2 از 2 — پہلا ایڈمن اور برانڈنگ',
+    'setupNext': 'اگلا',
+    'setupBack': 'واپس',
+    'roleTitle': 'آپ کون ہیں؟',
+    'roleBody':
+        'اپنا کردار منتخب کریں۔ اصل رسائی کے لیے پھر ٹرانسپورٹ آفس کا تصدیقی کوڈ چاہیے۔',
+    'roleAdminSetup': 'ایڈمن / یونیورسٹی سیٹ اپ',
+    'roleAdminSetupBody':
+        'پہلا ایڈمن یونیورسٹی کی جگہ بناتا ہے، پھر سب کو کوڈ سے بلاتا ہے۔',
+    'verifyBackToRoles': 'کرداروں پر واپس',
+    'demoGuideTitle': 'ڈیمو گائیڈ — پورا سسٹم آزمائیں',
+    'demoGuideBody':
+        'ہر قدم دبائیں۔ ڈیمو میں صرف نمونہ ڈیٹا ہے؛ اصل رسائی کے لیے Google سائن ان اور تصدیقی کوڈ چاہیے۔',
+    'demoGuideInvite': '1۔ آفس: تصدیقی کوڈ بنائیں',
+    'demoGuidePass': '2۔ آفس: بس پاس جاری کریں',
+    'demoGuideTicket': '3۔ آفس: منفرد ٹرپ ٹکٹ دیں',
+    'demoGuideStudent': '4۔ طالب علم: میرا ٹکٹ + والدین کوڈ',
+    'demoGuideTeacher': '5۔ استاد: ٹکٹ اسکین اور تصدیق',
+    'demoGuideParent': '6۔ والدین: والدین کوڈ درج کریں',
+    'demoGuideSetup': '7۔ ایڈمن: یونیورسٹی سیٹ اپ کریں',
+    'demoGuideRoute': '8۔ طالب علم: میرا روٹ، بس اور اگلے اسٹاپ',
     'demoBanner':
         'ڈیمو — صرف نمونہ ڈیٹا۔ اصل رسائی کے لیے Google سائن ان اور ٹرانسپورٹ آفس کا تصدیقی کوڈ چاہیے۔',
     'demoRoleTitle': 'بطور جھلک دیکھیں (ڈیمو)',
@@ -1290,7 +1365,6 @@ class AppLocalizations {
     'ticketSeat': 'نشست {seat}',
     'ticketNoneYet':
         'ابھی کوئی ٹکٹ نہیں ملا۔ ٹرانسپورٹ آفس آپ کا سفر ٹکٹ دیتا ہے، یا اپنے روٹ پر نشست بک کریں۔',
-    'ticketBookSeat': 'اپنے روٹ پر نشست بک کریں',
     'ticketAllotTitle': 'سفر ٹکٹ دیں',
     'ticketAllotButton': 'ٹکٹ دیں',
     'ticketAllotted': 'ٹکٹ مل گیا: {id}',
@@ -1306,7 +1380,7 @@ class AppLocalizations {
     'scanTicketUnpaidWarning':
         'ادائیگی باقی کی وارننگ: {amount} روپے ادا نہیں ہوئے۔',
     'scanTicketSample': 'نمونہ ٹکٹ — صرف ڈیمو، سواری کے لیے درست نہیں',
-    'scanTicketValid': 'ٹکٹ درست ہے — تفصیل دیکھ کر سواری کی تصدیق کریں۔',
+    'scanTicketValid': 'سواری کی تصدیق ہو گئی۔ ٹکٹ اب استعمال شدہ ہے۔',
     'duplicateAlertsTitle': 'دوبارہ اسکین الرٹس',
     'myRouteOnly': 'آپ کا روٹ',
     'etaUnavailable': 'آمد کا وقت دستیاب نہیں — بس لائیو جگہ شیئر نہیں کر رہی',
@@ -1536,7 +1610,7 @@ class AppLocalizations {
         'پیر سے جمعہ، یونیورسٹی کے دفتر کے اوقات میں۔ روٹ کی تبدیلی، بس کے اوقات اور گم شدہ چیز کے لیے کیمپس کے ٹرانسپورٹ آفس آئیں',
     'contactDetailsNote':
         'فون اور ای میل آپ کی یونیورسٹی ہمراہ اپنانے پر شامل کرے گی، اس لیے تب تک یہاں کوئی نمبر نہیں دکھایا جاتا',
-    'versionLabel': 'ورژن 0.13.2',
+    'versionLabel': 'ورژن 0.13.5',
     'back': 'واپس',
     'close': 'بند کریں',
     'roleGateOfficeTitle': 'یہ حصہ ٹرانسپورٹ آفس کے لیے ہے',
@@ -2263,6 +2337,37 @@ class AppLocalizations {
   String scanPassExpired(String date) => _f('scanPassExpired', {'date': date});
 
   String get demoLabel => _t('demoLabel');
+  String get haveVerificationCode => _t('haveVerificationCode');
+  String get haveVerificationCodeBody => _t('haveVerificationCodeBody');
+  String get verifyDemoOk => _t('verifyDemoOk');
+  String get demoUseTicketCode => _t('demoUseTicketCode');
+  String get demoResetTicket => _t('demoResetTicket');
+  String get demoTicketResetDone => _t('demoTicketResetDone');
+  String get verifiedBanner => _t('verifiedBanner');
+  String get verifiedSampleBanner => _t('verifiedSampleBanner');
+  String get setupAdminName => _t('setupAdminName');
+  String get setupAdminEmail => _t('setupAdminEmail');
+  String get setupAdminNote => _t('setupAdminNote');
+  String get demoParentCodeHint => _t('demoParentCodeHint');
+  String get setupStepUniversity => _t('setupStepUniversity');
+  String get setupStepAdmin => _t('setupStepAdmin');
+  String get setupNext => _t('setupNext');
+  String get setupBack => _t('setupBack');
+  String get roleTitle => _t('roleTitle');
+  String get roleBody => _t('roleBody');
+  String get roleAdminSetup => _t('roleAdminSetup');
+  String get roleAdminSetupBody => _t('roleAdminSetupBody');
+  String get verifyBackToRoles => _t('verifyBackToRoles');
+  String get demoGuideTitle => _t('demoGuideTitle');
+  String get demoGuideBody => _t('demoGuideBody');
+  String get demoGuideInvite => _t('demoGuideInvite');
+  String get demoGuidePass => _t('demoGuidePass');
+  String get demoGuideTicket => _t('demoGuideTicket');
+  String get demoGuideStudent => _t('demoGuideStudent');
+  String get demoGuideTeacher => _t('demoGuideTeacher');
+  String get demoGuideParent => _t('demoGuideParent');
+  String get demoGuideSetup => _t('demoGuideSetup');
+  String get demoGuideRoute => _t('demoGuideRoute');
   String get demoBanner => _t('demoBanner');
   String get demoRoleTitle => _t('demoRoleTitle');
   String get demoRoleBody => _t('demoRoleBody');
@@ -2309,7 +2414,6 @@ class AppLocalizations {
   String get ticketUsed => _t('ticketUsed');
   String get ticketActive => _t('ticketActive');
   String get ticketNoneYet => _t('ticketNoneYet');
-  String get ticketBookSeat => _t('ticketBookSeat');
   String get ticketAllotTitle => _t('ticketAllotTitle');
   String get ticketAllotButton => _t('ticketAllotButton');
   String get ticketVerifyBoarding => _t('ticketVerifyBoarding');

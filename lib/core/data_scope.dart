@@ -9,8 +9,9 @@ class DataScope {
   static bool get _scopedRoles => true;
 
   static bool isScoped(AuthService auth) {
+    // Demo student/parent are scoped too, so owner checking shows the
+    // real behaviour: only own route/bus/next stops.
     return _scopedRoles &&
-        auth.isVerified &&
         (auth.role == UserRole.student || auth.role == UserRole.parent);
   }
 
