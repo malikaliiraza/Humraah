@@ -622,14 +622,22 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: loading ? null : onTryAgain,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primaryTeal,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(180, 52),
+              ),
               icon: loading
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white),
                     )
-                  : const Icon(Icons.refresh),
-              label: Text(l10n.tryAgain),
+                  : const Icon(Icons.refresh, color: Colors.white),
+              label: Text(l10n.tryAgain,
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.w700)),
             ),
             const SizedBox(height: 24),
             Text(l10n.mapScopeNote, textAlign: TextAlign.center),
