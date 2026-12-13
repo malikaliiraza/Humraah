@@ -3,7 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../../../core/app_localization.dart';
 import '../../../core/app_theme.dart';
+import '../../../core/data_scope.dart';
 import '../../../core/page_container.dart';
+import '../../auth/auth_service.dart';
+import '../../live/live_bus_service.dart';
+import '../../pass/data/bus_pass_repository.dart';
+import '../../tickets/data/trip_ticket_repository.dart';
 import '../../admin/data/admin_repository.dart';
 import '../domain/delay_predictor.dart';
 import '../data/models/bus_route.dart';
@@ -24,6 +29,26 @@ class RoutesScreen extends StatefulWidget {
 class _RoutesScreenState extends State<RoutesScreen> {
   String _query = '';
   _RouteFilter _filter = _RouteFilter.all;
+  Set<String> _ownRouteIds = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOwnRoutes();
+  }
+
+  Future<void> _loadOwnRoutes() async {
+    final auth = context.read<AuthService>();
+    final tickets = await const TripTicketRepository().visibleTickets(auth);
+    final pass = await const BusPassRepository().loadPass();
+    if (!mounted) return;
+    setState(() {
+      _ownRouteIds = {
+        for (final ticket in tickets) ticket.routeId,
+        if (pass != null && pass.isOfficeIssued) pass.routeId,
+      };
+    });
+  }
 
   void _showDetail(BuildContext context, BusRoute route) {
     final l10n = AppLocalizations.of(context);
@@ -71,6 +96,34 @@ class _RoutesScreenState extends State<RoutesScreen> {
               _StopRow(label: route.from, isFirst: true),
               _StopRow(label: route.to, isFirst: false),
               const SizedBox(height: 8),
+              StreamBuilder<List<LiveBus>>(
+                stream: const LiveBusService().watchLiveBuses(),
+                builder: (context, snapshot) {
+                  final bus = (snapshot.data ?? const <LiveBus>[])
+                      .where((b) => b.routeId == route.id)
+                      .firstOrNull;
+                  if (bus == null || bus.isStale(DateTime.now())) {
+                    return _DetailRow(
+                      label: l10n.nextStop,
+                      value: l10n.etaUnavailable,
+                    );
+                  }
+                  // Honest ETA estimate from reported speed; without a
+                  // usable speed we say unavailable instead of inventing.
+                  final eta = bus.speedKmh > 5
+                      ? l10n.etaMinutes((30 / bus.speedKmh * 60).ceil())
+                      : l10n.etaUnavailable;
+                  return Column(
+                    children: [
+                      _DetailRow(
+                        label: l10n.nextStop,
+                        value: route.to,
+                      ),
+                      _DetailRow(label: 'ETA', value: eta),
+                    ],
+                  );
+                },
+              ),
               _DetailRow(
                   label: l10n.departureTime, value: route.departureLabel),
               _DetailRow(
@@ -132,7 +185,11 @@ class _RoutesScreenState extends State<RoutesScreen> {
     final l10n = AppLocalizations.of(context);
     final repository = context.watch<RouteRepository>();
     final query = _query.trim().toLowerCase();
-    final routes = repository.routes.where((route) {
+    final auth = context.watch<AuthService>();
+    final scoped = DataScope.isScoped(auth);
+    final visible =
+        DataScope.visibleRoutes(auth, repository.routes, _ownRouteIds);
+    final routes = visible.where((route) {
       final matchesFilter = switch (_filter) {
         _RouteFilter.all => true,
         _RouteFilter.sample => !route.isCustom,
@@ -155,9 +212,11 @@ class _RoutesScreenState extends State<RoutesScreen> {
                 style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 4),
             Text(
-              repository.hasCustomRoutes
-                  ? l10n.routesWithCustomNote
-                  : l10n.sampleRoutesNote,
+              scoped
+                  ? l10n.myRouteOnly
+                  : repository.hasCustomRoutes
+                      ? l10n.routesWithCustomNote
+                      : l10n.sampleRoutesNote,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
@@ -195,7 +254,10 @@ class _RoutesScreenState extends State<RoutesScreen> {
                     children: [
                       const Icon(Icons.route, size: 36),
                       const SizedBox(height: 12),
-                      Text(l10n.noRoutesFound, textAlign: TextAlign.center),
+                      Text(
+                        scoped ? l10n.noAllottedRoute : l10n.noRoutesFound,
+                        textAlign: TextAlign.center,
+                      ),
                     ],
                   ),
                 ),
