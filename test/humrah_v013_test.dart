@@ -38,7 +38,7 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.text('Continue as guest'));
     await tester.pumpAndSettle();
-    expect(find.text('Who is using Humrah?'), findsOneWidget);
+    expect(find.text('Preview as (Demo)'), findsOneWidget);
 
     await tester.tap(find.text('Student'));
     await tester.pumpAndSettle();

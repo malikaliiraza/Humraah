@@ -68,8 +68,8 @@ void main() {
     expect(await repository.loadPass(), isNull);
   });
 
-  test('serials look like SRP- plus six digits', () {
+  test('pass ids look like HUM- plus a unique suffix', () {
     final serial = repository.nextSerial();
-    expect(serial, matches(RegExp(r'^SRP-\d{6}$')));
+    expect(serial, matches(RegExp(r'^HUM-[A-Z0-9]+$')));
   });
 }

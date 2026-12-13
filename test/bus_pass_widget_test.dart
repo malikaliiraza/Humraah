@@ -44,15 +44,14 @@ void main() {
     feeAmountPkr: 12000,
   );
 
-  testWidgets('no pass yet shows the setup form', (tester) async {
+  testWidgets('no pass yet: student sees issued-by-office + sample',
+      (tester) async {
     await pumpPassScreen(tester);
 
     expect(
-        find.textContaining('Set up your semester bus pass'), findsOneWidget);
-    expect(find.text('Full name'), findsOneWidget);
-    expect(find.text('Student ID (e.g. CMS number)'), findsOneWidget);
-    expect(find.text('Semester (e.g. Fall 2026)'), findsOneWidget);
-    expect(find.text('Create my bus pass'), findsOneWidget);
+        find.textContaining('issued by the transport office'), findsOneWidget);
+    expect(find.text('SAMPLE'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('a paid pass shows the QR card and Active status',
@@ -68,21 +67,22 @@ void main() {
     await pumpPassScreen(tester);
 
     expect(find.text('SRP-483920'), findsOneWidget);
-    expect(find.text('Active'), findsOneWidget);
+    expect(find.textContaining('Not office-issued'), findsWidgets);
     expect(find.text('Ali Raza'), findsOneWidget);
     expect(find.text('Fall 2026'), findsOneWidget);
     expect(find.textContaining('Paid via JazzCash'), findsOneWidget);
     expect(find.text('Pay semester fee'), findsNothing);
   });
 
-  testWidgets('an unpaid pass offers the fee button', (tester) async {
+  testWidgets('an unpaid legacy pass offers no student fee button',
+      (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'saferide_bus_pass_v1': jsonEncode(pass.toJson()),
     });
     await pumpPassScreen(tester);
 
-    expect(find.text('Fee unpaid'), findsOneWidget);
-    expect(find.text('Pay semester fee'), findsOneWidget);
+    expect(find.textContaining('Not office-issued'), findsWidgets);
+    expect(find.text('Pay semester fee'), findsNothing);
   });
 
   testWidgets('home screen shows the bus pass card', (tester) async {

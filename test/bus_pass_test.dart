@@ -11,6 +11,7 @@ void main() {
       routeName: 'Route A',
       semesterLabel: 'Fall 2026',
       feeAmountPkr: 12000,
+      issuedBy: BusPass.officeIssuer,
     );
   }
 

@@ -107,7 +107,7 @@ void main() {
       await tester.tap(find.text('More'));
       await tester.pumpAndSettle();
       expect(find.text('Driver mode'), findsNothing);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Driver'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Driver · Demo'));
       await tester.pumpAndSettle();
       expect(find.text('Driver mode'), findsOneWidget);
       expect(find.text('Scan ticket (conductor)'), findsOneWidget);
