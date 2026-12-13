@@ -12,9 +12,20 @@ parents can follow the route, and the transport office runs its fleet
 from one dashboard.
 
 **Live:** https://hum-raah.web.app (same site also at https://humrah-pk.web.app)
-**Version:** 0.13.2
+**Version:** 0.13.5
 
 ## What is inside
+
+- **One-tap teacher verify (v0.13.5)** — one tap on Verify / Allow boarding completes boarding immediately (big green VERIFIED banner, ticket used, boarded count increments, result auto-scrolls into view); scanning the same code again reads EXPIRED / ALREADY USED with a duplicate-scan alert on the teacher screen and in Alerts. Demo reset restores the sample ticket. `firebase.json` now sends no-cache headers for index.html, version.json and the service worker so visitors always get the latest version.
+- **Teacher verify fix (v0.13.4)** — demo sample ticket verifies ONCE with a big VERIFIED / Allow boarding banner, boarded count increments, re-scan reads EXPIRED / ALREADY USED with a duplicate-scan alert in Alerts and on the teacher screen; Demo reset restores the sample. Home next departures scoped to own route for student/parent, stable parent link code per ticket, first-admin name/email in setup, Live Track Try again contrast.
+- **Flow + Demo guide (v0.13.3)** — sign-in first (Google or guest
+  Demo), then roles (Student, Parent, Teacher, Driver, Transport
+  office, Admin/Setup). Real access then needs the verification
+  code; guest opens a labelled Demo preview. Home Demo shows a
+  "Demo guide — try the whole system" checklist linking every
+  feature. Students can NEVER create/book their own ticket: trip
+  tickets are allotted only by Admin/Transport Office; students
+  only view their allotted ticket.
 
 - **Verification invites** — selecting Student/Parent/Driver/
   Transport office never opens that portion. Real access needs Google
