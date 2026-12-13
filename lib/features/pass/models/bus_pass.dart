@@ -1,18 +1,18 @@
 import '../../../core/app_localization.dart';
 
-/// A semester bus pass: the student's fee record and digital pass in one.
+/// A semester bus pass, issued by the transport office only.
 ///
-/// The pass lives entirely on the phone, like the offline ticket: the
-/// student sets it up once (name, student id, route, semester, fee), pays
-/// the semester fee — the amount is entered by the student and defaults to
-/// the sample fee below, because the university sets the real fee — and the
-/// pass becomes active for one semester ([semesterLengthDays]) from the
-/// payment date. The QR code on the pass screen encodes only the pass
-/// serial, no personal data, so a conductor can check it with no network.
+/// Students cannot create or edit a pass or set their own fee: anyone
+/// could otherwise make a fake pass. The office issues the pass after
+/// fee verification (name, student id, route, semester, fee, receipt),
+/// it is valid for one semester ([semesterLengthDays]) from issue, and
+/// its QR carries a tamper-evident checksum (see PassQr). Students and
+/// parents only view the issued pass; with no pass they see a clearly
+/// labelled sample preview whose QR the scanner rejects.
 ///
-/// No backend is involved: paying the fee here records the payment on this
-/// device. A transport office confirming real payments against its own
-/// records is roadmap.
+/// When the office is signed in, the issued pass also syncs to
+/// Firestore `passes/{passId}`; offline issuing still works locally and
+/// the sync status is shown honestly.
 class BusPass {
   const BusPass({
     required this.serial,
@@ -27,7 +27,16 @@ class BusPass {
     this.paidVia,
     this.validFrom,
     this.validUntil,
+    this.issuedBy,
+    this.issuedAt,
+    this.receiptNo,
+    this.isSample = false,
+    this.syncStatus = 'local',
   });
+
+  /// Issuer tag for a real pass. Anything else (including legacy
+  /// self-created passes with no issuer) is not valid for boarding.
+  static const String officeIssuer = 'office';
 
   /// Unique pass serial, encoded in the pass QR code (e.g. "SRP-483920").
   final String serial;
@@ -58,12 +67,47 @@ class BusPass {
   /// Last day the pass is valid — one semester after the payment date.
   final DateTime? validUntil;
 
+  /// Who issued the pass: [officeIssuer] for a real pass, null for a
+  /// legacy self-created pass (not valid for boarding).
+  final String? issuedBy;
+  final DateTime? issuedAt;
+
+  /// Fee receipt number recorded by the office, if any.
+  final String? receiptNo;
+
+  /// True for the labelled sample preview. Its QR is rejected.
+  final bool isSample;
+
+  /// 'local' (device only), 'synced' (Firestore), or 'syncFailed'.
+  final String syncStatus;
+
+  bool get isOfficeIssued => issuedBy == officeIssuer && !isSample;
+
   /// One semester of validity after the fee is paid.
   static const int semesterLengthDays = 180;
 
-  /// Sample semester fee shown in the setup form. It is only a starting
-  /// value — the student edits it to the fee their university charges.
+  /// Sample fee shown on the sample preview only. Students never type
+  /// a fee; the office enters the real fee when issuing.
   static const int sampleFeePkr = 12000;
+
+  /// The labelled sample preview shown when no pass has been issued.
+  factory BusPass.sample() {
+    final now = DateTime.now();
+    return BusPass(
+      serial: 'SAMPLE-0001',
+      studentName: 'Sample Student',
+      studentId: 'SAMPLE-ID',
+      routeId: 'sample-route',
+      routeName: 'Sample Route',
+      semesterLabel: defaultSemesterLabel(now),
+      feeAmountPkr: sampleFeePkr,
+      feePaid: true,
+      paidAt: now,
+      validFrom: now,
+      validUntil: now.add(const Duration(days: semesterLengthDays)),
+      isSample: true,
+    );
+  }
 
   /// Payment methods a student can pick from when recording a payment —
   /// in the app's current language. JazzCash and EasyPaisa are proper
@@ -101,6 +145,8 @@ class BusPass {
   /// — in the app's current language.
   String get statusLabel {
     final l10n = AppLocalizations.current;
+    if (isSample) return l10n.passStatusSample;
+    if (!isOfficeIssued) return l10n.passStatusNotIssued;
     if (isActive) return l10n.passStatusActive;
     if (isExpired) return l10n.passStatusExpired;
     if (feePaid) return l10n.passStatusPaid;
@@ -161,6 +207,11 @@ class BusPass {
     String? paidVia,
     DateTime? validFrom,
     DateTime? validUntil,
+    String? issuedBy,
+    DateTime? issuedAt,
+    String? receiptNo,
+    bool? isSample,
+    String? syncStatus,
   }) {
     return BusPass(
       serial: serial ?? this.serial,
@@ -175,6 +226,11 @@ class BusPass {
       paidVia: paidVia ?? this.paidVia,
       validFrom: validFrom ?? this.validFrom,
       validUntil: validUntil ?? this.validUntil,
+      issuedBy: issuedBy ?? this.issuedBy,
+      issuedAt: issuedAt ?? this.issuedAt,
+      receiptNo: receiptNo ?? this.receiptNo,
+      isSample: isSample ?? this.isSample,
+      syncStatus: syncStatus ?? this.syncStatus,
     );
   }
 
@@ -192,6 +248,11 @@ class BusPass {
       'paidVia': paidVia,
       'validFrom': validFrom?.toIso8601String(),
       'validUntil': validUntil?.toIso8601String(),
+      'issuedBy': issuedBy,
+      'issuedAt': issuedAt?.toIso8601String(),
+      'receiptNo': receiptNo,
+      'isSample': isSample,
+      'syncStatus': syncStatus,
     };
   }
 
@@ -214,6 +275,11 @@ class BusPass {
       paidVia: json['paidVia'] as String?,
       validFrom: parseDate(json['validFrom']),
       validUntil: parseDate(json['validUntil']),
+      issuedBy: json['issuedBy'] as String?,
+      issuedAt: parseDate(json['issuedAt']),
+      receiptNo: json['receiptNo'] as String?,
+      isSample: json['isSample'] as bool? ?? false,
+      syncStatus: json['syncStatus'] as String? ?? 'local',
     );
   }
 }
