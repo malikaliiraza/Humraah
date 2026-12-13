@@ -128,7 +128,9 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Routes'), findsWidgets);
+    // Admin page is longer now (Verification codes at the bottom), so
+    // the Routes heading may have scrolled offstage.
+    expect(find.text('Routes', skipOffstage: false), findsWidgets);
     expect(
       find.text(
         'Sample routes are marked Sample and cannot be changed. '
