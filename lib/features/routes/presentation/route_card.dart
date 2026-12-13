@@ -2,40 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_localization.dart';
 import '../../../core/app_theme.dart';
-import '../../tickets/data/models/campus_ticket.dart';
-import '../../tickets/data/ticket_repository.dart';
-import '../../tickets/presentation/qr_ticket_screen.dart';
+import '../../tickets/presentation/trip_ticket_screen.dart';
 import '../../tracking/presentation/trip_tracking_screen.dart';
 import '../data/models/bus_route.dart';
 import '../domain/delay_predictor.dart';
 
-/// Opens the QR ticket for [route], issuing and storing it first so a
-/// conductor scan on this phone can validate it.
-Future<void> openRouteTicket(BuildContext context, BusRoute route) async {
-  final l10n = AppLocalizations.of(context);
-  const tickets = TicketRepository();
-  final serial = await tickets.nextSerial();
-  final ticket = CampusTicket.sample(
-    routeName: route.name,
-    from: route.from,
-    to: route.to,
-    dateLabel: l10n.dateWithWeekday(DateTime.now()),
-    seat: '12A',
-    serial: serial,
-  );
-  await tickets.issueTicket(
-    IssuedTicket(
-      code: ticket.code,
-      routeName: ticket.routeName,
-      from: ticket.from,
-      to: ticket.to,
-      dateLabel: ticket.dateLabel,
-      seat: ticket.seat,
-    ),
-  );
-  if (!context.mounted) return;
-  await Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => QrTicketScreen(ticket: ticket)),
+/// Opens the ONE dynamic trip ticket (same everywhere): office-allotted,
+/// rotating 30-second QR. No static ticket exists anymore.
+Future<void> openRouteTicket(BuildContext context, BusRoute route) {
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => const TripTicketScreen()),
   );
 }
 

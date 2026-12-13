@@ -39,6 +39,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
   Future<void> _loadOwnRoutes() async {
     final auth = context.read<AuthService>();
+    if (auth.isDemo) await const TripTicketRepository().ensureDemoTicket();
     final tickets = await const TripTicketRepository().visibleTickets(auth);
     final pass = await const BusPassRepository().loadPass();
     if (!mounted) return;
@@ -231,20 +232,21 @@ class _RoutesScreenState extends State<RoutesScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            SegmentedButton<_RouteFilter>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                    value: _RouteFilter.all, label: Text(l10n.allRoutes)),
-                ButtonSegment(
-                    value: _RouteFilter.sample, label: Text(l10n.sampleOnly)),
-                ButtonSegment(
-                    value: _RouteFilter.custom,
-                    label: Text(l10n.yourRoutesOnly)),
-              ],
-              selected: {_filter},
-              onSelectionChanged: (s) => setState(() => _filter = s.first),
-            ),
+            if (!scoped)
+              SegmentedButton<_RouteFilter>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                      value: _RouteFilter.all, label: Text(l10n.allRoutes)),
+                  ButtonSegment(
+                      value: _RouteFilter.sample, label: Text(l10n.sampleOnly)),
+                  ButtonSegment(
+                      value: _RouteFilter.custom,
+                      label: Text(l10n.yourRoutesOnly)),
+                ],
+                selected: {_filter},
+                onSelectionChanged: (s) => setState(() => _filter = s.first),
+              ),
             const SizedBox(height: 16),
             if (routes.isEmpty)
               Card(
