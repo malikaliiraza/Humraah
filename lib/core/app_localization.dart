@@ -518,7 +518,7 @@ class AppLocalizations {
     'demoGuideTitle': 'Demo guide — try the whole system',
     'demoGuideBody':
         'Tap each step. Demo uses sample data only; real access needs Google sign-in and a verification code.',
-    'demoGuideInvite': '1. Office: make a verification code',
+    'demoGuideInvite': '1. Admin: verification codes (create a code)',
     'demoGuidePass': '2. Office: issue a bus pass',
     'demoGuideTicket': '3. Office: allot a unique trip ticket',
     'demoGuideStudent': '4. Student: see my ticket + parent code',
@@ -540,7 +540,10 @@ class AppLocalizations {
     'verifyIdField': 'Student ID or email it was issued to',
     'verifyButton': 'Verify and open',
     'verifyFillBoth': 'Enter both the code and your student ID or email.',
-    'verifyErrorNotFound': 'Code not found. Check the code and try again.',
+    'verifyErrorBadFormat':
+        'This does not look like a verification code. Admin codes look like HUM-XXXX-XXXX. The university code from setup also works for the first admin.',
+    'verifyErrorNotFound':
+        'Code not found. It must be a code Admin created for you, on this device or sent to you. Check every letter and try again.',
     'verifyErrorExpired':
         'This code has expired. Ask the transport office for a new one.',
     'verifyErrorUsed': 'This code was already used. Codes work only once.',
@@ -556,7 +559,7 @@ class AppLocalizations {
     'invitesIntro':
         'Send a single-use code to a student, parent, driver or office member. It expires in 7 days and opens only that role.',
     'invitesDemoNote':
-        'Demo office: these are sample invites stored on this device only. They do not open real data.',
+        'Admin (Demo): codes are stored on this device. The person can enter the code here after Google sign-in on this device; a demo code opens a labelled demo preview, not real data.',
     'inviteRoleField': 'Role',
     'inviteIdentifierField': 'Student ID or email',
     'inviteCreateButton': 'Create invite code',
@@ -564,6 +567,20 @@ class AppLocalizations {
     'inviteCreated': 'Invite created: {code}',
     'invitesListTitle': 'Invites',
     'invitesEmpty': 'No invites yet.',
+    'adminVerificationCodes': 'Verification codes',
+    'adminVerificationCodesBody':
+        'Admin only: create, share, revoke and regenerate the codes that open each role. Students, parents, teachers and drivers only enter a code.',
+    'inviteExpiryField': 'Code expires in',
+    'inviteExpiryDays': '{days} days',
+    'inviteFilterAll': 'All',
+    'inviteFilterActive': 'Active',
+    'inviteFilterUsed': 'Used',
+    'inviteFilterExpired': 'Expired',
+    'inviteCopyCode': 'Copy code',
+    'inviteCodeCopied': 'Code copied.',
+    'inviteRegenerate': 'Regenerate',
+    'inviteRedeemedBy': 'Redeemed by {who} · {date}',
+    'inviteCreatedOn': 'Created {date}',
     'inviteStatusActive': 'Active',
     'inviteStatusRedeemed': 'Redeemed',
     'inviteStatusExpired': 'Expired',
@@ -831,7 +848,7 @@ class AppLocalizations {
         'Monday to Friday during university office hours. Visit the transport office on campus for route changes, bus timings and lost items',
     'contactDetailsNote':
         'Phone and email are added by your university when it adopts Humrah, so no number is shown here until then',
-    'versionLabel': 'Version 0.13.5',
+    'versionLabel': 'Version 0.13.7',
     'back': 'Back',
     'close': 'Close',
     'roleGateOfficeTitle': 'This area is for the transport office',
@@ -1295,7 +1312,7 @@ class AppLocalizations {
     'demoGuideTitle': 'ڈیمو گائیڈ — پورا سسٹم آزمائیں',
     'demoGuideBody':
         'ہر قدم دبائیں۔ ڈیمو میں صرف نمونہ ڈیٹا ہے؛ اصل رسائی کے لیے Google سائن ان اور تصدیقی کوڈ چاہیے۔',
-    'demoGuideInvite': '1۔ آفس: تصدیقی کوڈ بنائیں',
+    'demoGuideInvite': '1۔ ایڈمن: تصدیقی کوڈ بنائیں',
     'demoGuidePass': '2۔ آفس: بس پاس جاری کریں',
     'demoGuideTicket': '3۔ آفس: منفرد ٹرپ ٹکٹ دیں',
     'demoGuideStudent': '4۔ طالب علم: میرا ٹکٹ + والدین کوڈ',
@@ -1317,7 +1334,10 @@ class AppLocalizations {
     'verifyIdField': 'طالب علم نمبر یا ای میل جس کے لیے جاری ہوا',
     'verifyButton': 'تصدیق کریں اور کھولیں',
     'verifyFillBoth': 'کوڈ اور اپنا طالب علم نمبر یا ای میل دونوں درج کریں۔',
-    'verifyErrorNotFound': 'کوڈ نہیں ملا۔ کوڈ چیک کر کے دوبارہ کوشش کریں۔',
+    'verifyErrorBadFormat':
+        'یہ تصدیقی کوڈ جیسا نہیں لگتا۔ ایڈمن کوڈ HUM-XXXX-XXXX جیسا ہوتا ہے۔ سیٹ اپ والا یونیورسٹی کوڈ پہلے ایڈمن کے لیے بھی کام کرتا ہے۔',
+    'verifyErrorNotFound':
+        'کوڈ نہیں ملا۔ یہ وہی کوڈ ہونا چاہیے جو ایڈمن نے آپ کے لیے بنایا ہو۔ ہر حرف چیک کر کے دوبارہ کوشش کریں۔',
     'verifyErrorExpired':
         'اس کوڈ کی میعاد ختم ہو گئی ہے۔ ٹرانسپورٹ آفس سے نیا کوڈ لیں۔',
     'verifyErrorUsed':
@@ -1334,7 +1354,7 @@ class AppLocalizations {
     'invitesIntro':
         'طالب علم، والدین، ڈرائیور یا آفس رکن کو ایک بار استعمال ہونے والا کوڈ بھیجیں۔ یہ 7 دن میں ختم ہوتا ہے اور صرف وہی کردار کھولتا ہے۔',
     'invitesDemoNote':
-        'ڈیمو آفس: یہ نمونہ دعوتیں صرف اس فون پر ہیں۔ یہ اصل ڈیٹا نہیں کھولتیں۔',
+        'ایڈمن (ڈیمو): کوڈ اسی ڈیوائس پر محفوظ ہوتے ہیں۔ Google سائن ان کے بعد یہیں کوڈ درج کریں؛ ڈیمو کوڈ صرف ڈیمو جھلک کھولتا ہے، اصل ڈیٹا نہیں۔',
     'inviteRoleField': 'کردار',
     'inviteIdentifierField': 'طالب علم نمبر یا ای میل',
     'inviteCreateButton': 'دعوتی کوڈ بنائیں',
@@ -1343,6 +1363,20 @@ class AppLocalizations {
     'inviteCreated': 'دعوت بن گئی: {code}',
     'invitesListTitle': 'دعوتیں',
     'invitesEmpty': 'ابھی کوئی دعوت نہیں۔',
+    'adminVerificationCodes': 'تصدیقی کوڈ',
+    'adminVerificationCodesBody':
+        'صرف ایڈمن: ہر کردار کھولنے والے کوڈ بنائیں، بھیجیں، منسوخ کریں اور دوبارہ بنائیں۔ طالب علم، والدین، استاد اور ڈرائیور صرف کوڈ درج کرتے ہیں۔',
+    'inviteExpiryField': 'کوڈ کی میعاد',
+    'inviteExpiryDays': '{days} دن',
+    'inviteFilterAll': 'تمام',
+    'inviteFilterActive': 'فعال',
+    'inviteFilterUsed': 'استعمال شدہ',
+    'inviteFilterExpired': 'میعاد ختم',
+    'inviteCopyCode': 'کوڈ نقل کریں',
+    'inviteCodeCopied': 'کوڈ نقل ہو گیا۔',
+    'inviteRegenerate': 'دوبارہ بنائیں',
+    'inviteRedeemedBy': '{who} نے استعمال کیا · {date}',
+    'inviteCreatedOn': 'بنایا گیا {date}',
     'inviteStatusActive': 'فعال',
     'inviteStatusExpired': 'میعاد ختم',
     'inviteStatusRevoked': 'منسوخ',
@@ -1610,7 +1644,7 @@ class AppLocalizations {
         'پیر سے جمعہ، یونیورسٹی کے دفتر کے اوقات میں۔ روٹ کی تبدیلی، بس کے اوقات اور گم شدہ چیز کے لیے کیمپس کے ٹرانسپورٹ آفس آئیں',
     'contactDetailsNote':
         'فون اور ای میل آپ کی یونیورسٹی ہمراہ اپنانے پر شامل کرے گی، اس لیے تب تک یہاں کوئی نمبر نہیں دکھایا جاتا',
-    'versionLabel': 'ورژن 0.13.5',
+    'versionLabel': 'ورژن 0.13.7',
     'back': 'واپس',
     'close': 'بند کریں',
     'roleGateOfficeTitle': 'یہ حصہ ٹرانسپورٹ آفس کے لیے ہے',
@@ -2378,6 +2412,7 @@ class AppLocalizations {
   String get verifyIdField => _t('verifyIdField');
   String get verifyButton => _t('verifyButton');
   String get verifyFillBoth => _t('verifyFillBoth');
+  String get verifyErrorBadFormat => _t('verifyErrorBadFormat');
   String get verifyErrorNotFound => _t('verifyErrorNotFound');
   String get verifyErrorExpired => _t('verifyErrorExpired');
   String get verifyErrorUsed => _t('verifyErrorUsed');
@@ -2395,6 +2430,23 @@ class AppLocalizations {
   String get inviteFillIdentifier => _t('inviteFillIdentifier');
   String get invitesListTitle => _t('invitesListTitle');
   String get invitesEmpty => _t('invitesEmpty');
+  String get adminVerificationCodes => _t('adminVerificationCodes');
+  String get adminVerificationCodesBody => _t('adminVerificationCodesBody');
+  String get inviteExpiryField => _t('inviteExpiryField');
+  String inviteExpiryDays(int days) =>
+      _t('inviteExpiryDays').replaceAll('{days}', '$days');
+  String get inviteFilterAll => _t('inviteFilterAll');
+  String get inviteFilterActive => _t('inviteFilterActive');
+  String get inviteFilterUsed => _t('inviteFilterUsed');
+  String get inviteFilterExpired => _t('inviteFilterExpired');
+  String get inviteCopyCode => _t('inviteCopyCode');
+  String get inviteCodeCopied => _t('inviteCodeCopied');
+  String get inviteRegenerate => _t('inviteRegenerate');
+  String inviteRedeemedBy(String who, String date) => _t('inviteRedeemedBy')
+      .replaceAll('{who}', who)
+      .replaceAll('{date}', date);
+  String inviteCreatedOn(String date) =>
+      _t('inviteCreatedOn').replaceAll('{date}', date);
   String get inviteStatusActive => _t('inviteStatusActive');
   String get inviteStatusRedeemed => _t('inviteStatusRedeemed');
   String get inviteStatusExpired => _t('inviteStatusExpired');
