@@ -13,6 +13,8 @@ import '../../routes/domain/delay_predictor.dart';
 import '../../sos/data/sos_repository.dart';
 import '../../sos/models/sos_alert.dart';
 import '../../sos/presentation/sos_screen.dart';
+import '../../tickets/data/trip_ticket_repository.dart';
+import '../../tickets/domain/trip_ticket.dart';
 import '../domain/parent_alert_service.dart';
 
 enum _Severity { info, delay, emergency }
@@ -48,6 +50,7 @@ class AlertsCentreScreen extends StatefulWidget {
 class _AlertsCentreScreenState extends State<AlertsCentreScreen> {
   final ParentAlertService _alerts = ParentAlertService();
   bool _alertsEnabled = false;
+  List<DuplicateScanAlert> _duplicateAlerts = <DuplicateScanAlert>[];
 
   @override
   void initState() {
@@ -55,6 +58,9 @@ class _AlertsCentreScreenState extends State<AlertsCentreScreen> {
     // Opening Alerts clears the unread badge and dots.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<AnnouncementRepository>().markAllRead();
+    });
+    const TripTicketRepository().alerts().then((value) {
+      if (mounted) setState(() => _duplicateAlerts = value);
     });
     _alerts.alertsEnabled().then((value) {
       if (mounted) setState(() => _alertsEnabled = value);
@@ -82,6 +88,20 @@ class _AlertsCentreScreenState extends State<AlertsCentreScreen> {
         announcements.unreadAnnouncements.map((a) => a.id).toSet();
 
     final items = <_AlertItem>[];
+    // Duplicate ticket scans alert teacher/admin here too.
+    final role = context.watch<AuthService>().role;
+    if (role == UserRole.teacher || role == UserRole.office) {
+      for (final alert in _duplicateAlerts) {
+        items.add(_AlertItem(
+          severity: _Severity.emergency,
+          title: l10n.duplicateAlertsTitle,
+          body: l10n.scanTicketDuplicateAlert(alert.studentName,
+              alert.studentId, l10n.relativeLabel(alert.scannedAt)),
+          timeLabel: alert.ticketId,
+          unread: true,
+        ));
+      }
+    }
     final activeSos = sos.activeAlert;
     if (activeSos != null) {
       items.add(_AlertItem(
