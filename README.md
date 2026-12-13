@@ -12,9 +12,35 @@ parents can follow the route, and the transport office runs its fleet
 from one dashboard.
 
 **Live:** https://hum-raah.web.app (same site also at https://humrah-pk.web.app)
-**Version:** 0.13.5
+**Version:** 0.13.7
 
 ## What is inside
+
+- **Redeem opens the portion (v0.13.7)** — fixes the live v0.13.6
+  failure where a redeemed code was consumed but the verify screen
+  stayed: auth-stage changes now replace the Navigator route, the
+  redeemed verified/demo record persists locally so reload reopens
+  the portion (demo code = labelled demo preview), guest redemption
+  is fully local with no connection error, and Back to roles /
+  Sign out / Preview demo are pinned, always-visible buttons that
+  navigate immediately in guest and signed-in states.
+- **Verification codes inside Admin (v0.13.6)** — the whole
+  verification-code procedure lives in the Admin panel: create a code
+  (role, student ID/email, 1/7/30-day expiry), list
+  active/used/expired, copy, share the WhatsApp message, revoke,
+  regenerate, and see who redeemed when. No code creation or
+  management anywhere else; Demo guide step 1 opens Admin
+  Verification codes. Student/Parent/Teacher/Driver only enter a
+  code on the verification screen. A code Admin created in Demo on
+  this device now redeems after Google sign-in on the same device
+  (global on-device store, then Firestore `invites/{code}` when
+  signed in; demo codes open a labelled demo preview, never real
+  data). Codes accept any case with/without dashes or spaces;
+  identifier matching is case-insensitive; bad format / not found /
+  wrong identifier / expired / used / revoked show distinct EN/UR
+  messages. The university join code from setup (e.g. `RIPHAH-EUXE`)
+  opens Transport Office for the first-admin owner email. Back to
+  roles / Sign out / Preview demo are large working buttons.
 
 - **One-tap teacher verify (v0.13.5)** — one tap on Verify / Allow boarding completes boarding immediately (big green VERIFIED banner, ticket used, boarded count increments, result auto-scrolls into view); scanning the same code again reads EXPIRED / ALREADY USED with a duplicate-scan alert on the teacher screen and in Alerts. Demo reset restores the sample ticket. `firebase.json` now sends no-cache headers for index.html, version.json and the service worker so visitors always get the latest version.
 - **Teacher verify fix (v0.13.4)** — demo sample ticket verifies ONCE with a big VERIFIED / Allow boarding banner, boarded count increments, re-scan reads EXPIRED / ALREADY USED with a duplicate-scan alert in Alerts and on the teacher screen; Demo reset restores the sample. Home next departures scoped to own route for student/parent, stable parent link code per ticket, first-admin name/email in setup, Live Track Try again contrast.
