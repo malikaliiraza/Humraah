@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -75,7 +77,8 @@ class _AdminEntrySheetState extends State<AdminEntrySheet> {
         _firstController.text = student?.name ?? '';
         _secondController.text = student?.studentId ?? '';
         _thirdController.text = student?.phone ?? '';
-        _fourthController.text = student?.passSerial ?? '';
+        _fourthController.text = student?.passSerial ??
+            'HUM-${100000 + Random.secure().nextInt(900000)}';
         _selectedRouteId = student?.routeId;
         _feePaid = student?.feePaid ?? false;
     }
@@ -220,7 +223,11 @@ class _AdminEntrySheetState extends State<AdminEntrySheet> {
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _save,
-                child: Text(widget.isEditing ? l10n.saveChanges : l10n.add),
+                child: Text(widget.isEditing
+                    ? l10n.saveChanges
+                    : widget.kind == AdminEntryKind.student
+                        ? l10n.issuePassButton
+                        : l10n.add),
               ),
             ],
           ),
