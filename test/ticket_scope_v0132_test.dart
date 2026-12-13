@@ -86,11 +86,10 @@ void main() {
     expect(ticket.paymentAmountPkr, 500);
   });
 
-  test('student cannot allot for another student', () async {
+  test('student cannot allot any ticket, even for themselves', () async {
     final student = AuthService.verified(role: UserRole.student);
-    expect(() => allot(student, studentId: 'OTHER-ID'), throwsStateError);
-    final own = await allot(student);
-    expect(own.studentId, 'F24-BSSE-0068');
+    await expectLater(allot(student, studentId: 'OTHER-ID'), throwsStateError);
+    await expectLater(allot(student), throwsStateError);
   });
 
   test('scoping: student/parent see only own route and tickets', () async {

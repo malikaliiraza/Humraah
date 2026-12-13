@@ -56,7 +56,8 @@ void main() {
     final reloaded = await AuthService.load();
     expect(reloaded.isGuest, isTrue);
     expect(reloaded.role, UserRole.parent);
-    expect(reloaded.stage, AuthStage.ready);
+    // Roles always come after sign-in/guest entry, even on relaunch.
+    expect(reloaded.stage, AuthStage.chooseRole);
   });
 
   testWidgets(
