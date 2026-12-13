@@ -8,6 +8,8 @@ import '../../../core/role_gate.dart';
 import '../../../core/page_container.dart';
 import '../data/ticket_repository.dart';
 import '../../auth/auth_service.dart';
+import '../../attendance/data/attendance_repository.dart';
+import '../../attendance/models/boarding_record.dart';
 import '../../pass/domain/pass_qr.dart';
 import '../data/trip_ticket_repository.dart';
 import '../domain/trip_ticket.dart';
@@ -39,36 +41,98 @@ class _QrScanScreenState extends State<QrScanScreen> {
   final TripTicketRepository _tripRepo = const TripTicketRepository();
   IssuedTicket? _matched;
   bool _validating = false;
+  TripTicket? _verifiedTicket;
+  List<DuplicateScanAlert> _duplicateAlerts = <DuplicateScanAlert>[];
+  DateTime? _lastCheckAt;
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _resultKey = GlobalKey();
+
+  void _scrollToResult() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _resultKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(ctx,
+            duration: const Duration(milliseconds: 350), alignment: 0.05);
+      }
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAlerts();
+  }
+
+  Future<void> _loadAlerts() async {
+    final alerts = await _tripRepo.alerts();
+    if (mounted) setState(() => _duplicateAlerts = alerts);
+  }
 
   Future<void> _checkCode(String code) async {
-    if (_validating || code.trim().isEmpty || code == _lastCode) return;
+    if (_validating || code.trim().isEmpty) return;
+    // Camera repeats within 3s are ignored; a deliberate re-scan after
+    // that (same code) MUST run so duplicate use is caught.
+    final now = DateTime.now();
+    if (code == _lastCode &&
+        _lastCheckAt != null &&
+        now.difference(_lastCheckAt!) < const Duration(seconds: 3)) {
+      return;
+    }
+    _lastCheckAt = now;
     setState(() {
       _validating = true;
       _lastCode = code;
       _passResult = null;
       _tripResult = null;
+      _verifiedTicket = null;
     });
     if (TripTicket.looksLikeTripTicket(code)) {
       final auth = context.read<AuthService>();
+      final attendance = context.read<AttendanceRepository>();
+      await _tripRepo.ensureDemoTicket();
       var tickets = await _tripRepo.tickets();
-      if (tickets.isEmpty) tickets = [TripTicket.sample()];
-      var result = TripTicketValidator().validate(code, tickets);
+      var result = TripTicketValidator()
+          .validate(code, tickets, allowSample: auth.isDemo);
       // A used ticket scanned again creates a duplicate-scan alert.
-      if (result.status == TripTicketValidation.alreadyUsed &&
+      if ((result.status == TripTicketValidation.alreadyUsed ||
+              (result.status == TripTicketValidation.expiredScreenshot &&
+                  (result.ticket?.isUsed ?? false))) &&
           result.ticket != null) {
         await _tripRepo.recordDuplicateScan(
           result.ticket!,
           auth.displayName ?? auth.email ?? auth.role?.name ?? 'teacher',
         );
+        await _loadAlerts();
+      }
+      // ONE tap on Verify completes boarding: a valid ticket is consumed
+      // immediately (no second preview button below the fold).
+      TripTicket? verified;
+      if (result.status == TripTicketValidation.valid &&
+          result.ticket != null) {
+        verified = await _tripRepo.verifyBoarding(
+          result.ticket!.ticketId,
+          auth.displayName ?? auth.email ?? auth.role?.name ?? 'teacher',
+        );
+        await attendance.markBoarded(BoardingRecord(
+          id: attendance.nextId(),
+          studentId: verified.studentId,
+          studentName: verified.studentName,
+          routeId: verified.routeId,
+          boardedAt: DateTime.now(),
+          method: 'scan',
+        ));
+        result = TripTicketScan(TripTicketValidation.valid, ticket: verified);
       }
       if (!mounted) return;
       setState(() {
         _tripResult = result;
+        _verifiedTicket = verified;
         _result = null;
         _passResult = null;
         _matched = null;
         _validating = false;
       });
+      _scrollToResult();
       return;
     }
     if (PassQr.looksLikePass(code)) {
@@ -80,6 +144,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
         _matched = null;
         _validating = false;
       });
+      _scrollToResult();
       return;
     }
     final issued = await _tickets.issuedTickets();
@@ -94,6 +159,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
       _matched = matched;
       _validating = false;
     });
+    _scrollToResult();
   }
 
   void _scanAnother() {
@@ -102,6 +168,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
       _result = null;
       _passResult = null;
       _tripResult = null;
+      _verifiedTicket = null;
       _matched = null;
       _manualController.clear();
     });
@@ -110,6 +177,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
   @override
   void dispose() {
     _manualController.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -196,6 +264,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
       body: PageContainer(
           padding: EdgeInsets.zero,
           child: ListView(
+            controller: _scroll,
             padding: const EdgeInsets.all(AppTheme.spacing),
             children: [
               ClipRRect(
@@ -227,36 +296,68 @@ class _QrScanScreenState extends State<QrScanScreen> {
               const SizedBox(height: 16),
               Text(l10n.pointCameraTicket),
               const SizedBox(height: 8),
-              Row(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _manualController,
-                      onSubmitted: (value) => _checkCode(value),
-                      decoration: InputDecoration(
-                        labelText: l10n.enterCodeManually,
-                        hintText: l10n.ticketCodeHint,
-                        helperText: l10n.ticketCode,
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: const OutlineInputBorder(
-                          borderSide: BorderSide(
-                              color: AppTheme.primaryTeal, width: 1.2),
-                        ),
-                        enabledBorder: const OutlineInputBorder(
-                          borderSide: BorderSide(
-                              color: AppTheme.primaryTeal, width: 1.2),
-                        ),
+                  TextField(
+                    controller: _manualController,
+                    onSubmitted: (value) => _checkCode(value),
+                    decoration: InputDecoration(
+                      labelText: l10n.enterCodeManually,
+                      hintText: l10n.ticketCodeHint,
+                      helperText: l10n.ticketCode,
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: const OutlineInputBorder(
+                        borderSide:
+                            BorderSide(color: AppTheme.primaryTeal, width: 1.2),
+                      ),
+                      enabledBorder: const OutlineInputBorder(
+                        borderSide:
+                            BorderSide(color: AppTheme.primaryTeal, width: 1.2),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(height: 12),
                   ElevatedButton(
                     onPressed: _validating
                         ? null
                         : () => _checkCode(_manualController.text),
-                    child: Text(l10n.check),
+                    style: ElevatedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52)),
+                    child: Text(l10n.ticketVerifyBoarding),
                   ),
+                  if (context.read<AuthService>().isDemo) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: () async {
+                        final ticket = await _tripRepo.ensureDemoTicket();
+                        setState(() {
+                          _manualController.text =
+                              ticket.qrPayload(DateTime.now());
+                          _lastCode = null;
+                        });
+                      },
+                      child: Text(l10n.demoUseTicketCode),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final attendance = context.read<AttendanceRepository>();
+                        await _tripRepo.resetDemoTicket();
+                        await attendance.unmarkBoarded(
+                            'SAMPLE-ID', 'route-b', DateTime.now());
+                        if (!mounted) return;
+                        _scanAnother();
+                        await _loadAlerts();
+                        messenger.showSnackBar(
+                            SnackBar(content: Text(l10n.demoTicketResetDone)));
+                      },
+                      icon: const Icon(Icons.restart_alt),
+                      label: Text(l10n.demoResetTicket),
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: 16),
@@ -266,11 +367,46 @@ class _QrScanScreenState extends State<QrScanScreen> {
                       _tripResult != null) &&
                   !_validating)
                 Card(
+                  key: _resultKey,
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (_verifiedTicket != null) ...[
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: AppTheme.onTimeGreen,
+                              borderRadius:
+                                  BorderRadius.circular(AppTheme.radius),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _verifiedTicket!.isSample
+                                      ? l10n.verifiedSampleBanner
+                                      : l10n.verifiedBanner,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  l10n.studentsBoardedToday(context
+                                      .watch<AttendanceRepository>()
+                                      .boardedTodayCount()),
+                                  style: const TextStyle(color: Colors.white),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         Text(
                           _tripResult?.ticket?.ticketId ??
                               _passResult?.passId ??
@@ -332,48 +468,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          if (_tripResult!.status ==
-                              TripTicketValidation.valid) ...[
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: ElevatedButton(
-                                    onPressed: () async {
-                                      final auth = context.read<AuthService>();
-                                      final messenger =
-                                          ScaffoldMessenger.of(context);
-                                      await _tripRepo.verifyBoarding(
-                                        _tripResult!.ticket!.ticketId,
-                                        auth.displayName ??
-                                            auth.email ??
-                                            auth.role?.name ??
-                                            'teacher',
-                                      );
-                                      if (!mounted) return;
-                                      messenger.showSnackBar(
-                                        SnackBar(
-                                            content: Text(l10n.ticketVerified)),
-                                      );
-                                      _scanAnother();
-                                    },
-                                    child: Text(l10n.ticketVerifyBoarding),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                OutlinedButton(
-                                  onPressed: () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                          content: Text(l10n.ticketDenied)),
-                                    );
-                                    _scanAnother();
-                                  },
-                                  child: Text(l10n.ticketDeny),
-                                ),
-                              ],
-                            ),
-                          ],
                         ],
                         const SizedBox(height: 12),
                         OutlinedButton(
@@ -384,6 +478,25 @@ class _QrScanScreenState extends State<QrScanScreen> {
                     ),
                   ),
                 ),
+              if (_duplicateAlerts.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(l10n.duplicateAlertsTitle,
+                    style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                for (final alert in _duplicateAlerts)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.warning_amber,
+                          color: AppTheme.dangerRed),
+                      title: Text(l10n.scanTicketDuplicateAlert(
+                        alert.studentName,
+                        alert.studentId,
+                        AppLocalizations.current.dateLabel(alert.scannedAt),
+                      )),
+                      subtitle: Text(alert.ticketId),
+                    ),
+                  ),
+              ],
             ],
           )),
     );

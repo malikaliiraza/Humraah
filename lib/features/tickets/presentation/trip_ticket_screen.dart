@@ -67,16 +67,19 @@ class _TripTicketScreenState extends State<TripTicketScreen> {
 
   Future<void> _load() async {
     final auth = context.read<AuthService>();
+    if (auth.isDemo) await _repo.ensureDemoTicket();
     final tickets = await _repo.visibleTickets(auth);
     final alerts = await _repo.alerts();
     String? parentCode;
-    if (tickets.isNotEmpty && auth.role != UserRole.parent) {
+    if (tickets.isNotEmpty) {
       final workspace = await WorkspaceService().workspace();
-      final link = await ParentLinkService().codeForStudent(
+      // Stable per ticket: same code in every view until regenerated.
+      parentCode = tickets.first.stableParentLinkCode;
+      await ParentLinkService().ensureCode(
+        parentCode,
         tickets.first.studentId,
         workspace?.universityId ?? UniversityWorkspace.demo.universityId,
       );
-      parentCode = link.code;
     }
     if (mounted) {
       setState(() {
@@ -121,24 +124,6 @@ class _TripTicketScreenState extends State<TripTicketScreen> {
     );
   }
 
-  Future<void> _bookOwnSeat() async {
-    final auth = context.read<AuthService>();
-    final routes = context.read<RouteRepository>().routes;
-    if (routes.isEmpty) return;
-    final route = routes.first;
-    await _repo.allotTicket(
-      auth: auth,
-      studentName: auth.displayName ?? auth.verifiedIdentifier ?? '',
-      studentId: auth.verifiedIdentifier ?? '',
-      routeId: route.id,
-      routeName: route.name,
-      from: route.from,
-      to: route.to,
-      tripAt: DateTime.now().add(const Duration(hours: 2)),
-    );
-    await _load();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -162,13 +147,6 @@ class _TripTicketScreenState extends State<TripTicketScreen> {
                   children: [
                     if (tickets.isEmpty) ...[
                       Text(l10n.ticketNoneYet),
-                      if (auth.isVerified && role == UserRole.student) ...[
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: _bookOwnSeat,
-                          child: Text(l10n.ticketBookSeat),
-                        ),
-                      ],
                       const SizedBox(height: 16),
                     ],
                     for (final ticket in tickets) ...[
@@ -196,6 +174,16 @@ class _TripTicketScreenState extends State<TripTicketScreen> {
                       const SizedBox(height: 16),
                     ],
                     if (role == UserRole.parent) ...[
+                      if (auth.isDemo && _parentCode != null) ...[
+                        Card(
+                          child: ListTile(
+                            leading: const Icon(Icons.key_outlined),
+                            title: Text(l10n.parentLinkCode(_parentCode!)),
+                            subtitle: Text(l10n.demoParentCodeHint),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                       TextField(
                         controller: _parentCodeController,
                         textCapitalization: TextCapitalization.characters,
