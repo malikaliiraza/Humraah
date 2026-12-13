@@ -6,6 +6,7 @@ import '../../core/app_theme.dart';
 import '../../core/humrah_logo.dart';
 import '../../core/page_container.dart';
 import '../workspace/setup_wizard_screen.dart';
+import 'verify_code_screen.dart';
 import 'auth_service.dart';
 
 /// First page: the ہمراہ logo, Continue with Google (real Firebase
@@ -98,15 +99,6 @@ class SignInScreen extends StatelessWidget {
                       child: Text(l10n.continueAsGuest),
                     ),
                     const SizedBox(height: 12),
-                    TextButton.icon(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const SetupWizardScreen(),
-                        ),
-                      ),
-                      icon: const Icon(Icons.domain_outlined),
-                      label: Text(l10n.setupEntry),
-                    ),
                     Text(
                       l10n.guestDemoNote,
                       textAlign: TextAlign.center,
@@ -239,13 +231,17 @@ class RoleSelectionScreen extends StatelessWidget {
                         child: HumrahLogo(size: 128, showTagline: false)),
                     const SizedBox(height: 24),
                     Text(
-                      l10n.demoRoleTitle,
+                      context.watch<AuthService>().isGuest
+                          ? l10n.demoRoleTitle
+                          : l10n.roleTitle,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      l10n.demoRoleBody,
+                      context.watch<AuthService>().isGuest
+                          ? l10n.demoRoleBody
+                          : l10n.roleBody,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -263,6 +259,34 @@ class RoleSelectionScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                     ],
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.key_outlined),
+                        title: Text(l10n.haveVerificationCode),
+                        subtitle: Text(l10n.haveVerificationCodeBody),
+                        trailing: Icon(AppTheme.forwardChevron(context)),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const VerifyCodeScreen(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.domain_outlined),
+                        title: Text(l10n.roleAdminSetup),
+                        subtitle: Text(l10n.roleAdminSetupBody),
+                        trailing: Icon(AppTheme.forwardChevron(context)),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const SetupWizardScreen(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     if (constraints.maxWidth > 700) ...[
                       const SizedBox(height: 16),
                       const _HowStrip(),

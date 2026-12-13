@@ -91,6 +91,7 @@ class AuthService extends ChangeNotifier {
 
   AuthStage _stage;
   UserRole? _role;
+  UserRole? _pendingRole;
   bool _isGuest;
   bool _isVerified;
   String? _verifiedIdentifier;
@@ -102,6 +103,7 @@ class AuthService extends ChangeNotifier {
 
   AuthStage get stage => _stage;
   UserRole? get role => _role;
+  UserRole? get pendingRole => _pendingRole;
   bool get isGuest => _isGuest;
   bool get isSignedIn => !_isGuest && _email != null;
 
@@ -136,7 +138,7 @@ class AuthService extends ChangeNotifier {
     }
     if (user != null) {
       final service = AuthService(
-        stage: AuthStage.verifyCode,
+        stage: AuthStage.chooseRole,
         displayName: user.displayName,
         email: user.email,
         photoUrl: user.photoURL,
@@ -152,8 +154,9 @@ class AuthService extends ChangeNotifier {
       return service;
     }
     if (guest) {
+      // Roles always come after sign-in/guest entry, even on relaunch.
       return AuthService(
-        stage: role == null ? AuthStage.chooseRole : AuthStage.ready,
+        stage: AuthStage.chooseRole,
         role: role,
         isGuest: true,
         prefs: prefs,
@@ -192,7 +195,8 @@ class AuthService extends ChangeNotifier {
       } else {
         _isVerified = false;
         _role = null;
-        _stage = AuthStage.verifyCode;
+        _pendingRole = null;
+        _stage = AuthStage.chooseRole;
       }
       return true;
     } catch (_) {
@@ -211,19 +215,38 @@ class AuthService extends ChangeNotifier {
     _email = null;
     _photoUrl = null;
     await _prefs?.setBool(guestKey, true);
-    _stage = _role == null ? AuthStage.chooseRole : AuthStage.ready;
+    _stage = AuthStage.chooseRole;
     notifyListeners();
   }
 
-  /// Demo role preview only. A signed-in unverified user tapping a
+  /// Role tapped after sign-in/guest entry. A signed-in unverified user tapping a
   /// role stays locked on the verification screen, and a verified
   /// role cannot be switched by tapping — that needs a new invite.
   Future<void> chooseRole(UserRole role) async {
-    if (!_isGuest) return;
-    _role = role;
-    await _prefs?.setString(roleKey, role.name);
-    _stage = AuthStage.ready;
-    notifyListeners();
+    if (_isGuest) {
+      // Demo preview of that role, sample data only.
+      _role = role;
+      _pendingRole = null;
+      await _prefs?.setString(roleKey, role.name);
+      _stage = AuthStage.ready;
+      notifyListeners();
+      return;
+    }
+    if (_isVerified) return; // verified role needs a new invite to change
+    if (isSignedIn) {
+      // Real portion opens only after the verification code.
+      _pendingRole = role;
+      _stage = AuthStage.verifyCode;
+      notifyListeners();
+    }
+  }
+
+  /// Back from verification to role selection.
+  void backToRoles() {
+    if (isSignedIn && !_isVerified) {
+      _stage = AuthStage.chooseRole;
+      notifyListeners();
+    }
   }
 
   /// Redeems a transport-office verification code for the signed-in

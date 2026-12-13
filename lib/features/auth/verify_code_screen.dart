@@ -55,9 +55,11 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       _busy = true;
       _error = null;
     });
-    final result = await context
-        .read<AuthService>()
-        .redeemInvite(_codeController.text, _idController.text);
+    final auth = context.read<AuthService>();
+    final result = auth.isGuest
+        ? await InviteService()
+            .redeemDemo(_codeController.text, _idController.text)
+        : await auth.redeemInvite(_codeController.text, _idController.text);
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -130,6 +132,10 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () => context.read<AuthService>().backToRoles(),
+                  child: Text(l10n.verifyBackToRoles),
+                ),
                 TextButton(
                   onPressed: () => context.read<AuthService>().signOut(),
                   child: Text(l10n.signOut),
