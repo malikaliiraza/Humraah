@@ -13,7 +13,6 @@ import '../../announcements/data/announcement_repository.dart';
 import '../../attendance/data/attendance_repository.dart';
 import '../../attendance/presentation/driver_mode_screen.dart';
 import '../../auth/auth_service.dart';
-import '../../auth/invites_screen.dart';
 import '../../tickets/data/trip_ticket_repository.dart';
 import '../../tickets/presentation/trip_ticket_screen.dart';
 import '../../workspace/setup_wizard_screen.dart';
@@ -186,7 +185,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       (
                         l10n.demoGuideInvite,
                         UserRole.office,
-                        const InvitesScreen()
+                        const AdminDashboardScreen(showVerificationCodes: true)
                       ),
                       (
                         l10n.demoGuidePass,
