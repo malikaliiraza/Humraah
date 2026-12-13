@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_localization.dart';
 import '../../../core/page_container.dart';
+import '../../../core/role_gate.dart';
 import '../data/bus_pass_repository.dart';
 import '../models/bus_pass.dart';
 
-/// Records the semester fee as paid for a bus pass.
+/// Transport-office fee recording for an issued bus pass.
 ///
-/// The student enters the amount they paid and how they paid it; on
-/// confirm the pass is saved as paid and valid for one semester from
-/// today. This records the payment on this device — it does not move money
-/// and does not talk to the university, so the screen says so plainly.
+/// Only the office role may open this: students cannot record their own
+/// fee as paid. On confirm the pass is saved as paid and valid for one
+/// semester from today.
 class FeePaymentScreen extends StatefulWidget {
   const FeePaymentScreen({required this.pass, super.key});
 
@@ -71,6 +71,9 @@ class _FeePaymentScreenState extends State<FeePaymentScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final blocked = roleGateBlock(context,
+        allowed: (role) => role.canUseOfficeTools, title: l10n.paySemesterFee);
+    if (blocked != null) return blocked;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.paySemesterFee)),
       body: SingleChildScrollView(
