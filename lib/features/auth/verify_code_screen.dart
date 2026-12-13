@@ -25,6 +25,19 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
   final _idController = TextEditingController();
   String? _error;
   bool _busy = false;
+  bool _prefilled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_prefilled) {
+      _prefilled = true;
+      final email = context.read<AuthService>().email;
+      if (email != null && _idController.text.isEmpty) {
+        _idController.text = email;
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -35,6 +48,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
 
   String _errorText(AppLocalizations l10n, RedeemError error) {
     return switch (error) {
+      RedeemError.badFormat => l10n.verifyErrorBadFormat,
       RedeemError.notFound => l10n.verifyErrorNotFound,
       RedeemError.expired => l10n.verifyErrorExpired,
       RedeemError.alreadyUsed => l10n.verifyErrorUsed,
@@ -56,15 +70,25 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       _error = null;
     });
     final auth = context.read<AuthService>();
-    final result = auth.isGuest
-        ? await InviteService()
-            .redeemDemo(_codeController.text, _idController.text)
-        : await auth.redeemInvite(_codeController.text, _idController.text);
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _error = result.ok ? null : _errorText(l10n, result.error!);
-    });
+    try {
+      // Guest / no Google session redeems locally (demo preview);
+      // it must never depend on Firestore connectivity.
+      final result = (auth.isGuest || auth.email == null)
+          ? await auth.redeemDemoInvite(
+              _codeController.text, _idController.text)
+          : await auth.redeemInvite(_codeController.text, _idController.text);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = result.ok ? null : _errorText(l10n, result.error!);
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = _errorText(l10n, RedeemError.notFound);
+      });
+    }
   }
 
   @override
@@ -72,6 +96,55 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
     final l10n = AppLocalizations.of(context);
     final auth = context.watch<AuthService>();
     return Scaffold(
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const Key('verifyBackToRolesButton'),
+                      onPressed: () =>
+                          context.read<AuthService>().backToRoles(),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                        backgroundColor: Colors.white,
+                      ),
+                      child: Text(l10n.verifyBackToRoles),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const Key('verifySignOutButton'),
+                      onPressed: () => context.read<AuthService>().signOut(),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                        backgroundColor: Colors.white,
+                      ),
+                      child: Text(l10n.signOut),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                key: const Key('verifyDemoButton'),
+                onPressed: () => context.read<AuthService>().continueAsGuest(),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  backgroundColor: Colors.white,
+                ),
+                child: Text(l10n.verifyDemoInstead),
+              ),
+            ],
+          ),
+        ),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: PageContainer(
@@ -79,8 +152,8 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Center(child: HumrahLogo(size: 120, showTagline: false)),
-                const SizedBox(height: 24),
+                const Center(child: HumrahLogo(size: 60, showTagline: false)),
+                const SizedBox(height: 12),
                 Text(
                   l10n.verifyTitle,
                   textAlign: TextAlign.center,
@@ -96,7 +169,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ],
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
                 TextField(
                   controller: _codeController,
                   textCapitalization: TextCapitalization.characters,
@@ -131,20 +204,6 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                 Text(l10n.verifyBootstrapNote,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 12),
-                TextButton(
-                  onPressed: () => context.read<AuthService>().backToRoles(),
-                  child: Text(l10n.verifyBackToRoles),
-                ),
-                TextButton(
-                  onPressed: () => context.read<AuthService>().signOut(),
-                  child: Text(l10n.signOut),
-                ),
-                TextButton(
-                  onPressed: () =>
-                      context.read<AuthService>().continueAsGuest(),
-                  child: Text(l10n.verifyDemoInstead),
-                ),
               ],
             ),
           ),

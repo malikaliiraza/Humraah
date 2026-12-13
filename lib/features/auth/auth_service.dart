@@ -88,6 +88,10 @@ class AuthService extends ChangeNotifier {
 
   static const String guestKey = 'humrah_guest_v1';
   static const String roleKey = 'humrah_role_v1';
+  static const String verifiedRoleKey = 'humrah_verified_role_v1';
+  static const String verifiedIdKey = 'humrah_verified_id_v1';
+  static const String verifiedDemoKey = 'humrah_verified_demo_v1';
+  static const String verifiedEmailKey = 'humrah_verified_email_v1';
 
   AuthStage _stage;
   UserRole? _role;
@@ -144,17 +148,37 @@ class AuthService extends ChangeNotifier {
         photoUrl: user.photoURL,
         prefs: prefs,
       );
+      final local = await restoreForEmail(user.email ?? '', prefs: prefs);
+      if (local != null) {
+        service._role = local._role;
+        service._isVerified = local._isVerified;
+        service._verifiedIdentifier = local._verifiedIdentifier;
+        service._stage = AuthStage.ready;
+        return service;
+      }
       final record = await InviteService(prefs: prefs).verifiedRecord();
       if (record != null) {
         service._role = record.role;
         service._isVerified = true;
         service._verifiedIdentifier = record.identifier;
         service._stage = AuthStage.ready;
+        await service._persistRecord(demo: false);
       }
       return service;
     }
     if (guest) {
-      // Roles always come after sign-in/guest entry, even on relaunch.
+      // A redeemed demo code reopens its labelled demo portion on
+      // reload; otherwise roles come after guest entry.
+      final demoRole = UserRole.fromName(prefs.getString(verifiedRoleKey));
+      if (demoRole != null && (prefs.getBool(verifiedDemoKey) ?? false)) {
+        return AuthService(
+          stage: AuthStage.ready,
+          role: demoRole,
+          isGuest: true,
+          verifiedIdentifier: prefs.getString(verifiedIdKey),
+          prefs: prefs,
+        );
+      }
       return AuthService(
         stage: AuthStage.chooseRole,
         role: role,
@@ -186,6 +210,14 @@ class AuthService extends ChangeNotifier {
       _email = user.email;
       _photoUrl = user.photoURL;
       await _prefs?.setBool(guestKey, false);
+      final local = await restoreForEmail(_email ?? '', prefs: _prefs);
+      if (local != null) {
+        _role = local._role;
+        _isVerified = local._isVerified;
+        _verifiedIdentifier = local._verifiedIdentifier;
+        _stage = AuthStage.ready;
+        return true;
+      }
       final record = await InviteService(prefs: _prefs).verifiedRecord();
       if (record != null) {
         _role = record.role;
@@ -214,9 +246,9 @@ class AuthService extends ChangeNotifier {
     _displayName = null;
     _email = null;
     _photoUrl = null;
-    await _prefs?.setBool(guestKey, true);
     _stage = AuthStage.chooseRole;
     notifyListeners();
+    await _prefs?.setBool(guestKey, true);
   }
 
   /// Role tapped after sign-in/guest entry. A signed-in unverified user tapping a
@@ -243,48 +275,103 @@ class AuthService extends ChangeNotifier {
 
   /// Back from verification to role selection.
   void backToRoles() {
-    if (isSignedIn && !_isVerified) {
-      _stage = AuthStage.chooseRole;
-      notifyListeners();
-    }
+    if (_isVerified) return;
+    _pendingRole = null;
+    _stage = AuthStage.chooseRole;
+    notifyListeners();
   }
 
   /// Redeems a transport-office verification code for the signed-in
   /// user. On success that role portion opens; on failure the app
   /// stays locked and the error is returned for display.
+  Future<void> _persistRecord({required bool demo}) async {
+    if (_role == null) return;
+    await _prefs?.setString(verifiedRoleKey, _role!.name);
+    await _prefs?.setString(verifiedIdKey, _verifiedIdentifier ?? '');
+    await _prefs?.setBool(verifiedDemoKey, demo);
+    await _prefs?.setString(verifiedEmailKey, _email ?? '');
+    await _prefs?.setString(roleKey, _role!.name);
+  }
+
+  /// Restores a persisted redeemed record for [email] (reload path).
+  /// Demo records restore as labelled demo preview, never verified.
+  static Future<AuthService?> restoreForEmail(String email,
+      {SharedPreferences? prefs}) async {
+    final store = prefs ?? await SharedPreferences.getInstance();
+    final role = UserRole.fromName(store.getString(verifiedRoleKey));
+    if (role == null) return null;
+    final savedEmail = store.getString(verifiedEmailKey) ?? '';
+    if (savedEmail.toLowerCase() != email.trim().toLowerCase()) return null;
+    final demo = store.getBool(verifiedDemoKey) ?? false;
+    return AuthService(
+      stage: AuthStage.ready,
+      role: role,
+      isVerified: !demo,
+      verifiedIdentifier: store.getString(verifiedIdKey),
+      email: email,
+      prefs: store,
+    );
+  }
+
   Future<RedeemResult> redeemInvite(String code, String identifier) async {
     if (!isSignedIn) {
-      return const RedeemResult(error: RedeemError.offline);
+      // No Google session: redeem locally as demo preview instead of
+      // a misleading connection error. Guest flow has no Firestore
+      // dependency.
+      return redeemDemoInvite(code, identifier);
     }
     final result = await InviteService(prefs: _prefs)
-        .redeemForCurrentUser(code, identifier);
+        .redeemForCurrentUser(code, identifier, email: _email);
     if (result.ok) {
       _role = result.role;
-      _isVerified = true;
+      // A demo-office code opens a labelled demo preview only.
+      _isVerified = !result.isDemo;
       _verifiedIdentifier = result.identifier;
       _stage = AuthStage.ready;
+      await _persistRecord(demo: result.isDemo);
+      notifyListeners();
+    }
+    return result;
+  }
+
+  /// Guest/demo code entry: opens that role as sample-data preview.
+  Future<RedeemResult> redeemDemoInvite(String code, String identifier) async {
+    final result =
+        await InviteService(prefs: _prefs).redeemDemo(code, identifier);
+    if (result.ok) {
+      _role = result.role;
+      _isVerified = false;
+      _verifiedIdentifier = result.identifier;
+      _stage = AuthStage.ready;
+      await _prefs?.setBool(guestKey, true);
+      await _persistRecord(demo: true);
       notifyListeners();
     }
     return result;
   }
 
   Future<void> signOut() async {
-    if (FirebaseConfig.isInitialised) {
-      try {
-        await FirebaseAuth.instance.signOut();
-      } catch (_) {
-        // Local sign-out below still applies.
-      }
-    }
+    // Navigate immediately; Firebase/prefs cleanup must never trap
+    // the user on this screen.
     _isGuest = false;
     _isVerified = false;
     _verifiedIdentifier = null;
     _role = null;
+    _pendingRole = null;
     _displayName = null;
     _email = null;
     _photoUrl = null;
-    await _prefs?.setBool(guestKey, false);
     _stage = AuthStage.signedOut;
     notifyListeners();
+    if (FirebaseConfig.isInitialised) {
+      try {
+        await FirebaseAuth.instance.signOut();
+      } catch (_) {}
+    }
+    await _prefs?.setBool(guestKey, false);
+    await _prefs?.remove(verifiedRoleKey);
+    await _prefs?.remove(verifiedIdKey);
+    await _prefs?.remove(verifiedDemoKey);
+    await _prefs?.remove(verifiedEmailKey);
   }
 }

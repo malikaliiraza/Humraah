@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/firebase_config.dart';
+import '../workspace/workspace_service.dart';
 import 'auth_service.dart';
 
 /// A verification invite sent by the transport office.
@@ -118,13 +119,26 @@ class InviteCode {
   }
 }
 
-enum RedeemError { notFound, expired, alreadyUsed, revoked, mismatch, offline }
+enum RedeemError {
+  badFormat,
+  notFound,
+  expired,
+  alreadyUsed,
+  revoked,
+  mismatch,
+  offline
+}
 
 class RedeemResult {
-  const RedeemResult({this.role, this.identifier, this.error});
+  const RedeemResult(
+      {this.role, this.identifier, this.error, this.isDemo = false});
   final UserRole? role;
   final String? identifier;
   final RedeemError? error;
+
+  /// True when a demo-office code was redeemed: that role opens as a
+  /// labelled demo preview only, never as verified real access.
+  final bool isDemo;
   bool get ok => role != null && error == null;
 }
 
@@ -148,8 +162,24 @@ class InviteService {
     return 'HUM-${group()}-${group()}';
   }
 
-  static String normalizeCode(String code) =>
-      code.trim().toUpperCase().replaceAll(' ', '');
+  /// Accepts HUM-XXXX-XXXX with or without dashes/spaces, any case.
+  /// Non-invite codes (e.g. a university join code) come back compact
+  /// (letters/digits only) so they can still be compared.
+  static String normalizeCode(String code) {
+    final compact = code.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    if (compact.length == 11 && compact.startsWith('HUM')) {
+      return 'HUM-${compact.substring(3, 7)}-${compact.substring(7)}';
+    }
+    return compact;
+  }
+
+  static String compactCode(String code) =>
+      code.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+
+  static bool isWellFormedInviteCode(String code) {
+    final compact = compactCode(code);
+    return compact.length == 11 && compact.startsWith('HUM');
+  }
 
   static bool identifierMatches(String issuedTo, String entered,
       {String? email}) {
@@ -179,17 +209,46 @@ class InviteService {
     return null;
   }
 
+  /// Global on-device invite store, keyed by code, shared by demo
+  /// office, guest redemption and signed-in redemption on this device
+  /// (never scoped to a workspace). Also scans any legacy invite keys
+  /// so codes created by older builds are still found.
   Future<List<InviteCode>> localInvites() async {
     final prefs = await _store;
-    final raw = prefs.getString(_localKey);
-    if (raw == null) return <InviteCode>[];
-    try {
-      return (jsonDecode(raw) as List<dynamic>)
-          .map((e) => InviteCode.fromJson(e as Map<String, dynamic>))
-          .toList();
-    } catch (_) {
-      return <InviteCode>[];
+    final byCode = <String, InviteCode>{};
+    void addAll(Object? raw) {
+      try {
+        final decoded = raw is String ? jsonDecode(raw) : raw;
+        final list = decoded is List
+            ? decoded
+            : decoded is Map
+                ? decoded.values.toList()
+                : const [];
+        for (final e in list) {
+          if (e is Map) {
+            final invite = InviteCode.fromJson(Map<String, dynamic>.from(e));
+            byCode.putIfAbsent(compactCode(invite.code), () => invite);
+          }
+        }
+      } catch (_) {
+        // Ignore corrupt legacy entries.
+      }
     }
+
+    addAll(prefs.getString(_localKey));
+    for (final key in prefs.getKeys()) {
+      if (key == _localKey || !key.toLowerCase().contains('invite')) {
+        continue;
+      }
+      addAll(prefs.get(key));
+    }
+    return byCode.values.toList();
+  }
+
+  Future<InviteCode?> findLocal(String code) async {
+    final compact = compactCode(code);
+    final invites = await localInvites();
+    return invites.where((i) => compactCode(i.code) == compact).firstOrNull;
   }
 
   Future<void> _saveLocal(List<InviteCode> invites) async {
@@ -207,12 +266,14 @@ class InviteService {
     }
   }
 
-  /// Creates an invite. Verified office invites also write to Firestore
-  /// `invites/{code}`; demo invites stay local and are labelled demo.
+  /// Creates an invite in the global on-device store. When signed in
+  /// it also writes Firestore `invites/{code}` (demo codes keep their
+  /// demo flag) so redemption works after sign-in / on another device.
   Future<InviteCode> createInvite({
     required UserRole role,
     required String identifier,
     required bool demo,
+    int expiryDays = InviteCode.validDays,
   }) async {
     final now = DateTime.now();
     final invite = InviteCode(
@@ -220,13 +281,13 @@ class InviteService {
       role: role,
       identifier: identifier.trim(),
       createdAt: now,
-      expiresAt: now.add(const Duration(days: InviteCode.validDays)),
+      expiresAt: now.add(Duration(days: expiryDays)),
       isDemo: demo,
     );
     final invites = await localInvites();
     invites.insert(0, invite);
     await _saveLocal(invites);
-    if (!demo && _online) {
+    if (_online) {
       try {
         await FirebaseFirestore.instance
             .collection('invites')
@@ -243,7 +304,10 @@ class InviteService {
   Future<void> revokeInvite(String code) async {
     final invites = await localInvites();
     await _saveLocal([
-      for (final i in invites) i.code == code ? i.copyWith(revoked: true) : i,
+      for (final i in invites)
+        compactCode(i.code) == compactCode(code)
+            ? i.copyWith(revoked: true)
+            : i,
     ]);
     if (_online) {
       try {
@@ -254,61 +318,153 @@ class InviteService {
     }
   }
 
-  /// Redeems a demo invite locally. Demo redemption never grants real
-  /// access; it only previews that role with sample data.
-  Future<RedeemResult> redeemDemo(String code, String identifier) async {
-    final normalized = normalizeCode(code);
+  Future<void> _markUsedLocal(InviteCode invite, String redeemedBy) async {
     final invites = await localInvites();
-    final invite = invites.where((i) => i.code == normalized).firstOrNull;
-    final error = checkRedeemable(invite, identifier: identifier);
-    if (error != null) return RedeemResult(error: error);
-    await _saveLocal([
-      for (final i in invites)
-        i.code == normalized
-            ? i.copyWith(redeemedBy: 'demo', redeemedAt: DateTime.now())
-            : i,
-    ]);
-    return RedeemResult(role: invite!.role, identifier: invite.identifier);
+    final compact = compactCode(invite.code);
+    var found = false;
+    final updated = <InviteCode>[];
+    for (final i in invites) {
+      if (compactCode(i.code) == compact) {
+        found = true;
+        updated.add(
+            i.copyWith(redeemedBy: redeemedBy, redeemedAt: DateTime.now()));
+      } else {
+        updated.add(i);
+      }
+    }
+    if (!found) {
+      updated.insert(0,
+          invite.copyWith(redeemedBy: redeemedBy, redeemedAt: DateTime.now()));
+    }
+    await _saveLocal(updated);
   }
 
-  /// Redeems a real invite for the signed-in user: checks
-  /// `invites/{code}`, marks it used and writes `users/{uid}`.
-  Future<RedeemResult> redeemForCurrentUser(
-      String code, String identifier) async {
-    if (!_online) return const RedeemResult(error: RedeemError.offline);
-    final user = FirebaseAuth.instance.currentUser!;
-    final normalized = normalizeCode(code);
+  Future<void> _syncRedeemed(
+      InviteCode invite, String uid, String? email, String normalized) async {
+    if (!_online) return;
     try {
-      final ref =
-          FirebaseFirestore.instance.collection('invites').doc(normalized);
-      final snap = await ref.get().timeout(const Duration(seconds: 8));
-      final invite = snap.exists
-          ? InviteCode.fromJson(
-              <String, dynamic>{'code': normalized, ...?snap.data()})
-          : null;
-      final error =
-          checkRedeemable(invite, identifier: identifier, email: user.email);
-      if (error != null) return RedeemResult(error: error);
       final batch = FirebaseFirestore.instance.batch();
       batch.set(
-          ref,
+          FirebaseFirestore.instance.collection('invites').doc(normalized),
           {
-            'redeemedBy': user.uid,
+            ...invite.toJson(),
+            'redeemedBy': uid,
             'redeemedAt': DateTime.now().toIso8601String(),
           },
           SetOptions(merge: true));
-      batch.set(FirebaseFirestore.instance.collection('users').doc(user.uid), {
-        'role': invite!.role.name,
+      batch.set(FirebaseFirestore.instance.collection('users').doc(uid), {
+        'role': invite.role.name,
         'identifier': invite.identifier,
-        'email': user.email,
+        'email': email,
         'verifiedAt': DateTime.now().toIso8601String(),
         'inviteCode': normalized,
+        'demo': invite.isDemo,
       });
       await batch.commit().timeout(const Duration(seconds: 8));
-      return RedeemResult(role: invite.role, identifier: invite.identifier);
     } catch (_) {
-      return const RedeemResult(error: RedeemError.offline);
+      // Local redemption already succeeded; sync retries next sign-in.
     }
+  }
+
+  /// Redeems a demo invite locally. Demo redemption never grants real
+  /// access; it only previews that role with sample data.
+  Future<RedeemResult> redeemDemo(String code, String identifier) async {
+    if (!isWellFormedInviteCode(code)) {
+      return const RedeemResult(error: RedeemError.badFormat);
+    }
+    final invite = await findLocal(code);
+    final error = checkRedeemable(invite, identifier: identifier);
+    if (error != null) return RedeemResult(error: error);
+    await _markUsedLocal(invite!, 'demo');
+    return RedeemResult(
+        role: invite.role, identifier: invite.identifier, isDemo: true);
+  }
+
+  /// Redeems a code for the signed-in user.
+  ///
+  /// Lookup order: (1) global on-device store — a code the Admin
+  /// created in demo on this device redeems here after Google
+  /// sign-in, opening that role as a labelled demo preview;
+  /// (2) Firestore `invites/{code}` when signed in; (3) the university
+  /// join code from setup, only for the workspace owner email, which
+  /// opens Transport Office as first admin.
+  Future<RedeemResult> redeemForCurrentUser(String code, String identifier,
+      {String? email}) async {
+    final userEmail = email ??
+        (FirebaseConfig.isInitialised
+            ? FirebaseAuth.instance.currentUser?.email
+            : null);
+    final uid = FirebaseConfig.isInitialised
+        ? FirebaseAuth.instance.currentUser?.uid
+        : null;
+
+    // University join code (e.g. RIPHAH-EUXE from setup wizard).
+    final workspace = await WorkspaceService(prefs: _prefs).workspace();
+    if (workspace != null &&
+        compactCode(code) == compactCode(workspace.joinCode)) {
+      final owner = workspace.ownerEmail.trim().toLowerCase();
+      final matches = owner.isNotEmpty &&
+          (owner == identifier.trim().toLowerCase() ||
+              owner == (userEmail ?? '').trim().toLowerCase());
+      if (!matches) return const RedeemResult(error: RedeemError.mismatch);
+      final invite = InviteCode(
+        code: normalizeCode(code),
+        role: UserRole.office,
+        identifier: workspace.ownerEmail,
+        createdAt: DateTime.now(),
+        expiresAt: DateTime.now().add(const Duration(days: 3650)),
+      );
+      if (uid != null) {
+        await _syncRedeemed(invite, uid, userEmail, workspace.joinCode);
+      }
+      return RedeemResult(
+          role: UserRole.office, identifier: workspace.ownerEmail);
+    }
+
+    if (!isWellFormedInviteCode(code)) {
+      return const RedeemResult(error: RedeemError.badFormat);
+    }
+    final normalized = normalizeCode(code);
+
+    // 1) On-device global store (demo-created codes included).
+    var invite = await findLocal(code);
+    // 2) Firestore when signed in and not on this device.
+    if (invite == null && _online) {
+      try {
+        final snap = await FirebaseFirestore.instance
+            .collection('invites')
+            .doc(normalized)
+            .get()
+            .timeout(const Duration(seconds: 8));
+        if (snap.exists) {
+          invite = InviteCode.fromJson(
+              <String, dynamic>{'code': normalized, ...?snap.data()});
+        }
+      } catch (_) {
+        return const RedeemResult(error: RedeemError.offline);
+      }
+    }
+    final error =
+        checkRedeemable(invite, identifier: identifier, email: userEmail);
+    if (error != null) return RedeemResult(error: error);
+    await _markUsedLocal(invite!, uid ?? userEmail ?? 'signed-in');
+    if (uid != null) await _syncRedeemed(invite, uid, userEmail, normalized);
+    return RedeemResult(
+        role: invite.role,
+        identifier: invite.identifier,
+        isDemo: invite.isDemo);
+  }
+
+  /// Regenerates a code: revokes the old one, issues a fresh code for
+  /// the same role/identifier. Admin only (enforced in the Admin UI).
+  Future<InviteCode> regenerateInvite(InviteCode old,
+      {int expiryDays = InviteCode.validDays}) async {
+    await revokeInvite(old.code);
+    return createInvite(
+        role: old.role,
+        identifier: old.identifier,
+        demo: old.isDemo,
+        expiryDays: expiryDays);
   }
 
   /// Verified role record for the signed-in user, if one exists.
@@ -322,6 +478,7 @@ class InviteService {
           .get()
           .timeout(const Duration(seconds: 8));
       final data = snap.data();
+      if (data?['demo'] == true) return null;
       final role = UserRole.fromName(data?['role'] as String?);
       if (role == null) return null;
       return (role: role, identifier: data?['identifier'] as String? ?? '');
