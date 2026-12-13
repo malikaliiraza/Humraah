@@ -68,6 +68,36 @@ class TripTicketRepository {
     }
   }
 
+  /// Demo: one office-allotted sample ticket, persisted so student,
+  /// teacher scan and parent-code flows all work on the same ticket.
+  Future<TripTicket> ensureDemoTicket() async {
+    final all = await tickets();
+    // Keep a USED sample too: re-scanning it must read ALREADY USED,
+    // never silently recreate a fresh active sample.
+    final existing = all.where((t) => t.isSample).firstOrNull;
+    if (existing != null) return existing;
+    final sample = TripTicket.sample();
+    await _save([sample, ...all]);
+    return sample;
+  }
+
+  /// Demo reset: fresh sample ticket so the owner can try verify again.
+  Future<TripTicket> resetDemoTicket() async {
+    final all = await tickets();
+    final kept = all.where((t) => !t.isSample).toList();
+    final sample = TripTicket.sample();
+    await _save([sample, ...kept]);
+    final alerts = await this.alerts();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+        _alertsKey,
+        jsonEncode(alerts
+            .where((a) => a.ticketId != sample.ticketId)
+            .map((a) => a.toJson())
+            .toList()));
+    return sample;
+  }
+
   Future<bool> _syncTicket(TripTicket ticket) async {
     if (!_online || ticket.isSample) return false;
     try {
@@ -82,8 +112,9 @@ class TripTicketRepository {
     }
   }
 
-  /// Allots a trip ticket. Office assigns to any student; a verified
-  /// student books only for themselves. Demo issues sample tickets.
+  /// Allots a trip ticket. ONLY Admin/Transport Office allots, to a
+  /// student for a trip. Students/parents/guests can never create a
+  /// ticket. Demo office allots sample tickets.
   Future<TripTicket> allotTicket({
     required AuthService auth,
     required String studentName,
@@ -98,15 +129,10 @@ class TripTicketRepository {
     int paymentAmountPkr = 0,
     String? receiptNo,
   }) async {
-    final isOffice = auth.role == UserRole.office;
-    final isSelf = auth.isVerified &&
-        auth.role == UserRole.student &&
-        studentId.toLowerCase() ==
-            (auth.verifiedIdentifier ?? '').toLowerCase();
-    if (!isOffice && !isSelf) {
+    if (auth.role != UserRole.office) {
       throw StateError(
-          'Only the transport office can allot tickets, or a verified '
-          'student can book their own.');
+          'Only Admin/Transport Office can allot tickets. Students '
+          'cannot create their own ticket.');
     }
     final prefs = await SharedPreferences.getInstance();
     final counter = (prefs.getInt(_counterKey) ?? 0) + 1;
@@ -128,6 +154,8 @@ class TripTicketRepository {
       paymentAmountPkr: paymentAmountPkr,
       receiptNo: receiptNo,
       isSample: sample,
+      parentLinkCode:
+          'PAR-${TripTicket.newSecret().substring(0, 4).toUpperCase()}-${TripTicket.newSecret().substring(0, 4).toUpperCase()}',
     );
     final synced = await _syncTicket(ticket);
     ticket = ticket.copyWith(
