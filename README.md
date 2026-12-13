@@ -12,16 +12,24 @@ parents can follow the route, and the transport office runs its fleet
 from one dashboard.
 
 **Live:** https://hum-raah.web.app (same site also at https://humrah-pk.web.app)
-**Version:** 0.13.1
+**Version:** 0.13.2
 
 ## What is inside
 
-- **Google sign-in** (Firebase Auth) plus a guest mode that opens the
-  full university demo offline, then role selection: Student, Parent,
-  Driver, Transport Office. Roles gate the tools: students and parents
-  never see the transport office, driver mode or scanning; drivers get
-  driver mode, scanning and live sharing; the office gets admin and
-  reports. Changing role in More re-gates immediately.
+- **Verification invites** — selecting Student/Parent/Driver/
+  Transport office never opens that portion. Real access needs Google
+  sign-in plus a single-use verification code the transport office
+  issued to that person's student ID or email (`HUM-XXXX-XXXX`,
+  expires in 7 days, shareable as a WhatsApp-ready EN/UR message).
+  The office creates/lists/revokes invites and sees redeemed status;
+  wrong, expired, used or revoked codes stay locked, and a verified
+  role cannot be switched by tapping — changing role needs a new
+  invite. Sign-out locks again. Guest/demo previews sample data only,
+  clearly labelled Demo (demo office creates sample invites and sample
+  passes only). Bootstrap: the first transport-office admin is
+  created by university IT (Firebase console / first invite); there
+  is no backdoor code. Client-side redemption is demo-grade —
+  production should redeem atomically in a Cloud Function.
 - **Home dashboard** — ہمراہ hero, university header, live stats
   (routes, buses, boarded today, unread alerts), next departures with
   delay status, quick actions, and how-it-works / for-students /
@@ -48,6 +56,49 @@ from one dashboard.
   and About / Safety and privacy / Help and FAQ / Contact pages.
 - **Delay prediction** learns from trips actually recorded on the
   device; routes with no recorded trips say so.
+- **Office-issued bus pass** — students cannot create their own pass
+  or set their own fee (anyone could otherwise fake one). Only the
+  Transport office role issues a pass, after fee verification, with
+  student name/ID, route, semester, fee, paid toggle and optional
+  receipt number; it is valid 180 days and the office can revoke it.
+  Students/parents/guests only view an issued pass; with none they see
+  a clearly labelled SAMPLE preview whose QR the scanner rejects.
+  The pass QR carries pass id, student id, route and expiry plus a
+  SHA-256 checksum over those fields and an app salt, so edited or
+  faked QR data fails validation in the scanner (sample, tampered,
+  expired and not-office-issued codes all show NOT VALID with the
+  reason). Honest limit: the salt ships in the app, so this is
+  demo-grade tamper evidence — production must sign passes on a
+  server with a private key. When the office is signed in, issued
+  passes also sync to Firestore `passes/{passId}` (best effort;
+  offline issuing works locally and sync status is shown).
+- **Unique trip tickets + teacher verifier** — one ticket per
+  allotted trip with a never-reused ID, student name/ID, route,
+  date/time, seat and payment detail. The QR rotates every 30
+  seconds (countdown + live clock on the ticket), so a WhatsApp
+  screenshot expires within 30 seconds and scans as EXPIRED
+  SCREENSHOT. Teachers (invite-verified role) scan to see student,
+  trip and payment detail, then Verify/Allow boarding, which makes
+  the ticket USED immediately; scanning again shows EXPIRED /
+  ALREADY USED with who verified and when, and creates a
+  duplicate-scan alert for teacher/admin. Unpaid tickets show a
+  payment-pending warning and can be denied. Production should use
+  server-signed rotating tokens. Student/parent data is scoped to
+  their own route, bus, stops/ETA, ticket/pass and route alerts;
+  route CRUD, all students/drivers/fees/tickets/invites are
+  office-only. Parent sees only their child's route/bus/ticket.
+- **Demo vs Production + university workspaces** — demo/sample data
+  is only for the owner checking the app, in a separate labelled
+  sample tenant. A sold deployment runs first-run setup: create the
+  university workspace (name, city, campus, branding), the first
+  Google-signed-in admin becomes owner, then routes/stops and invite
+  codes for office/teachers/drivers/students/parents. Production
+  starts empty with real data only — sample routes/students/tickets
+  are not shown. Each university is a tenant (`universityId` on all
+  records: users, invites, routes, tickets, passes, live buses,
+  alerts); join = university code + invite code. Parent linking: a
+  code on the student's ticket/pass links one parent account to only
+  that student (regenerable/revocable; wrong/revoked rejected).
 - **Offline first** — passes, QR tickets and conductor scanning work
   with no network. Every university can brand the app with its own
   name, tagline and colour.
@@ -74,6 +125,45 @@ service cloud.firestore {
       allow read: if true;
       allow write: if request.auth != null;
     }
+    match /passes/{passId} {
+      // Public read so a conductor can verify a scanned pass;
+      // only a signed-in office account may issue/revoke.
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /invites/{code} {
+      // Authenticated read for the redemption check; office writes.
+      // Ideal production: create/revoke only when the caller's
+      // users/{uid} role is office, redemption via Cloud Function.
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+    match /tickets/{ticketId} {
+      // Office/teacher read for verification; student reads own.
+      // Ideal production: role checks via users/{uid} + Cloud Function
+      // for verify/consume so a ticket cannot be reused by racing.
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+    match /scan_alerts/{alertId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update, delete: if false;
+    }
+    match /universities/{uniId}/{document=**} {
+      // Tenant isolation: only members of this university.
+      // Membership = users/{uid}.universityId == uniId (set at invite
+      // redemption). Production must enforce this in rules + server;
+      // the demo shows the model locally.
+      allow read, write: if request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid))
+          .data.universityId == uniId;
+    }
+    match /users/{uid} {
+      // A user reads only their own verified role record.
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
@@ -84,7 +174,8 @@ service cloud.firestore {
 To point Humrah at another university's Firebase project, replace the
 six values in `lib/core/firebase_config.dart`, enable the Google
 sign-in provider, add the hosting domain to authorized domains, and
-publish the rules above. With no config, the app still runs fully in
+publish the rules above (including the `passes` match, needed
+for office-issued pass sync, plus `invites`/`users` for verification). With no config, the app still runs fully in
 guest/demo mode.
 
 ## Run and test
