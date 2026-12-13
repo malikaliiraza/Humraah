@@ -31,6 +31,7 @@ class TripTicket {
     this.verifiedAt,
     this.isSample = false,
     this.syncStatus = 'local',
+    this.parentLinkCode,
   });
 
   static const int rotationSeconds = 30;
@@ -56,6 +57,14 @@ class TripTicket {
   final DateTime? verifiedAt;
   final bool isSample;
   final String syncStatus;
+
+  /// Stable parent-link code for THIS ticket, fixed at allotment and
+  /// unchanged across views until admin regenerates it.
+  final String? parentLinkCode;
+
+  String get stableParentLinkCode =>
+      parentLinkCode ??
+      'PAR-${sha256.convert(utf8.encode('parent|$ticketId|$secret')).toString().substring(0, 4).toUpperCase()}-${sha256.convert(utf8.encode('parent2|$ticketId|$secret')).toString().substring(0, 4).toUpperCase()}';
 
   bool get isUsed => status == 'used';
 
@@ -92,6 +101,7 @@ class TripTicket {
     String? verifiedBy,
     DateTime? verifiedAt,
     String? syncStatus,
+    String? parentLinkCode,
   }) {
     return TripTicket(
       ticketId: ticketId,
@@ -112,6 +122,7 @@ class TripTicket {
       verifiedAt: verifiedAt ?? this.verifiedAt,
       isSample: isSample,
       syncStatus: syncStatus ?? this.syncStatus,
+      parentLinkCode: parentLinkCode ?? this.parentLinkCode,
     );
   }
 
@@ -134,6 +145,7 @@ class TripTicket {
         'verifiedAt': verifiedAt?.toIso8601String(),
         'isSample': isSample,
         'syncStatus': syncStatus,
+        'parentLinkCode': stableParentLinkCode,
       };
 
   factory TripTicket.fromJson(Map<String, dynamic> json) {
@@ -159,6 +171,7 @@ class TripTicket {
           : DateTime.tryParse(json['verifiedAt'] as String),
       isSample: json['isSample'] as bool? ?? false,
       syncStatus: json['syncStatus'] as String? ?? 'local',
+      parentLinkCode: json['parentLinkCode'] as String?,
     );
   }
 
@@ -183,6 +196,7 @@ class TripTicket {
       paymentPaid: true,
       paymentAmountPkr: 500,
       isSample: true,
+      parentLinkCode: 'PAR-DEMO-0001',
     );
   }
 }
@@ -210,6 +224,7 @@ class TripTicketValidator {
     String code,
     List<TripTicket> tickets, {
     DateTime? now,
+    bool allowSample = false,
   }) {
     Map<String, dynamic> json;
     try {
@@ -231,18 +246,22 @@ class TripTicketValidator {
     }
     final window = json['window'] as int? ?? -1;
     final current = TripTicket.windowFor(now ?? DateTime.now());
+    if (json['token'] != ticket.tokenForWindow(window)) {
+      return TripTicketScan(TripTicketValidation.tampered, ticket: ticket);
+    }
+    // Used wins over window/sample so a re-scan always reads
+    // EXPIRED / ALREADY USED, even after the 30s window passes.
+    if (ticket.isUsed) {
+      return TripTicketScan(TripTicketValidation.alreadyUsed, ticket: ticket);
+    }
     if (window != current) {
       return TripTicketScan(TripTicketValidation.expiredScreenshot,
           ticket: ticket);
     }
-    if (json['token'] != ticket.tokenForWindow(window)) {
-      return TripTicketScan(TripTicketValidation.tampered, ticket: ticket);
-    }
-    if (ticket.isSample || json['sample'] == true) {
+    // Demo sample tickets ARE verifiable once in demo so the owner can
+    // try the whole flow; outside demo a sample is never valid.
+    if ((ticket.isSample || json['sample'] == true) && !allowSample) {
       return TripTicketScan(TripTicketValidation.sample, ticket: ticket);
-    }
-    if (ticket.isUsed) {
-      return TripTicketScan(TripTicketValidation.alreadyUsed, ticket: ticket);
     }
     if (ticket.status == 'cancelled') {
       return TripTicketScan(TripTicketValidation.cancelled, ticket: ticket);
