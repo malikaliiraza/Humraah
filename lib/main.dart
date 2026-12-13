@@ -10,11 +10,13 @@ import 'features/announcements/data/announcement_repository.dart';
 import 'features/attendance/data/attendance_repository.dart';
 import 'features/auth/auth_service.dart';
 import 'features/auth/sign_in_screen.dart';
+import 'features/auth/verify_code_screen.dart';
 import 'features/branding/data/university_profile_repository.dart';
 import 'features/routes/data/repositories/route_repository.dart';
 import 'features/shell/app_shell.dart';
 import 'features/sos/data/sos_repository.dart';
 import 'features/sos/domain/sos_notification_service.dart';
+import 'features/workspace/workspace_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +26,13 @@ Future<void> main() async {
   // filled lib/core/firebase_config.dart. Failure never blocks guest
   // mode.
   await FirebaseConfig.initialise();
-  final repository = RouteRepository();
+  // Demo mode shows labelled sample routes for owner checking.
+  // Production (sold university) starts empty: real routes only,
+  // created by that university's transport office.
+  final appMode = await WorkspaceService().mode();
+  final repository = RouteRepository(
+    routes: appMode == AppMode.production ? [] : null,
+  );
   await repository.loadCustomRoutes();
   await repository.loadRecordedHistory();
   final adminRepository = AdminRepository();
@@ -53,7 +61,7 @@ Future<void> main() async {
   );
 }
 
-/// Humrah (ہمراہ) v0.13.1, entry point.
+/// Humrah (ہمراہ) v0.13.2, entry point.
 ///
 /// Sign-in first: Continue with Google (real Firebase Auth when
 /// configured) or guest mode for the university demo, then role
@@ -132,6 +140,8 @@ class HumrahApp extends StatelessWidget {
               AuthStage.signedOut => SignInScreen(),
               // ignore: prefer_const_constructors
               AuthStage.chooseRole => RoleSelectionScreen(),
+              // ignore: prefer_const_constructors
+              AuthStage.verifyCode => VerifyCodeScreen(),
               // ignore: prefer_const_constructors
               AuthStage.ready => AppShell(),
             },
