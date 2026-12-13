@@ -15,7 +15,8 @@ extension UserRoleAccess on UserRole {
   bool get canUseOfficeTools => this == UserRole.office;
   bool get canUseDriverTools =>
       this == UserRole.driver || this == UserRole.office;
-  bool get canScanTickets => canUseDriverTools;
+  bool get canScanTickets => canUseDriverTools || this == UserRole.teacher;
+  bool get isTeacher => this == UserRole.teacher;
   bool get canShareLiveBus => canUseDriverTools;
 }
 

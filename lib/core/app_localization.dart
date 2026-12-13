@@ -404,16 +404,16 @@ class AppLocalizations {
     'brandColorPlum': 'Plum',
     // Bus pass.
     'setupPassIntro':
-        'Set up your semester bus pass. It lives only on this device — no account needed.',
+        'Issue a semester bus pass for a student after fee verification.',
     'busRouteField': 'Bus route',
     'semesterField': 'Semester (e.g. Fall 2026)',
     'semesterFeeField': 'Semester fee (Rs.)',
     'feeStartsSample':
-        'The fee starts at a sample Rs. 12,000 — change it to the fee your university charges. No real university fee is bundled.',
+        'Enter the fee the student actually paid, as verified by the office.',
     'fillNameIdSemester': 'Fill in your name, student ID and semester.',
     'enterSemesterFee': 'Enter the semester fee in rupees.',
     'pickYourRoute': 'Pick your bus route.',
-    'createMyBusPass': 'Create my bus pass',
+    'createMyBusPass': 'Issue pass',
     'showCodeConductor': 'Show this code to the conductor. It works offline.',
     'removeBusPassTitle': 'Remove bus pass?',
     'removeBusPassBody':
@@ -452,6 +452,147 @@ class AppLocalizations {
     'paymentRecordsNote':
         'This records the payment on this device so your pass shows as active. It does not move money — pay the university first, then record it here.',
     'feeRecordedUntil': 'Fee recorded — your pass is active until {date}.',
+    'passIssuedByOffice':
+        'Your bus pass is issued by the transport office after fee verification. Students cannot create their own pass.',
+    'passSamplePreview':
+        'Sample preview — this is how your pass will look. It is not valid for boarding.',
+    'passSampleWatermark': 'SAMPLE',
+    'passStatusSample': 'Sample — not valid',
+    'passStatusNotIssued':
+        'Not office-issued — ask the transport office to reissue',
+    'passLegacyNote':
+        'This pass was created on this device before office issuing. It is not valid for boarding — ask the transport office to issue a real pass.',
+    'issuePassTitle': 'Issue a bus pass',
+    'issuePassIntro':
+        'Transport office only. Issue the pass after verifying the student fee.',
+    'issuePassButton': 'Issue pass',
+    'feePaidToggle': 'Fee paid and verified',
+    'receiptNoField': 'Receipt number (optional)',
+    'revokePass': 'Revoke pass',
+    'revokePassTitle': 'Revoke this pass?',
+    'revokePassBody':
+        'The pass is deleted from this device and marked revoked. The student will need a new pass from the office.',
+    'passIssuedSnack': 'Pass issued: {id}',
+    'passSyncSynced': 'Synced to Firestore — conductors can verify it.',
+    'passSyncLocal':
+        'Saved on this device only. Sign in with Google to sync issued passes.',
+    'passSyncFailed':
+        'Saved on this device. Firestore sync failed — check connection and rules.',
+    'passRowIssuedBy': 'Issued by',
+    'passRowReceipt': 'Receipt',
+    'passRowSync': 'Sync',
+    'transportOfficeIssuer': 'Transport office',
+    'scanPassValid': 'VALID PASS — {name}, {route}, valid until {date}',
+    'scanPassSample': 'NOT VALID — sample pass, not valid for boarding',
+    'scanPassTampered':
+        'NOT VALID — QR data was edited or faked (checksum failed)',
+    'scanPassExpired': 'NOT VALID — pass expired on {date}',
+    'scanPassNotIssued': 'NOT VALID — not issued by the transport office',
+    'demoLabel': 'Demo',
+    'demoBanner':
+        'Demo — sample data only. Real access needs Google sign-in and a verification code from the transport office.',
+    'demoRoleTitle': 'Preview as (Demo)',
+    'demoRoleBody':
+        'This is a demo preview with sample data. Choosing a role here does not open real records.',
+    'verifiedRoleNote':
+        'Verified role. Changing role needs a new verification code from the transport office.',
+    'verifyTitle': 'Enter verification code',
+    'verifyBody':
+        'Enter the code from the transport office, issued to your student ID or email. Without it, the real portion stays locked.',
+    'verifyCodeField': 'Verification code',
+    'verifyIdField': 'Student ID or email it was issued to',
+    'verifyButton': 'Verify and open',
+    'verifyFillBoth': 'Enter both the code and your student ID or email.',
+    'verifyErrorNotFound': 'Code not found. Check the code and try again.',
+    'verifyErrorExpired':
+        'This code has expired. Ask the transport office for a new one.',
+    'verifyErrorUsed': 'This code was already used. Codes work only once.',
+    'verifyErrorRevoked': 'This code was revoked by the transport office.',
+    'verifyErrorMismatch':
+        'This code was issued to a different student ID or email.',
+    'verifyErrorOffline':
+        'Could not check the code. Check your connection and try again.',
+    'verifyBootstrapNote':
+        'The first transport-office admin is created by university IT. There is no backdoor code.',
+    'verifyDemoInstead': 'Preview the demo instead (sample data)',
+    'invitesTitle': 'Verification invites',
+    'invitesIntro':
+        'Send a single-use code to a student, parent, driver or office member. It expires in 7 days and opens only that role.',
+    'invitesDemoNote':
+        'Demo office: these are sample invites stored on this device only. They do not open real data.',
+    'inviteRoleField': 'Role',
+    'inviteIdentifierField': 'Student ID or email',
+    'inviteCreateButton': 'Create invite code',
+    'inviteFillIdentifier': 'Enter the student ID or email this invite is for.',
+    'inviteCreated': 'Invite created: {code}',
+    'invitesListTitle': 'Invites',
+    'invitesEmpty': 'No invites yet.',
+    'inviteStatusActive': 'Active',
+    'inviteStatusRedeemed': 'Redeemed',
+    'inviteStatusExpired': 'Expired',
+    'inviteStatusRevoked': 'Revoked',
+    'inviteExpires': 'Expires {date}',
+    'inviteShare': 'Share invite',
+    'inviteRevoke': 'Revoke invite',
+    'inviteCopied': 'Invite message copied.',
+    'roleTeacher': 'Teacher',
+    'roleTeacherBody': 'Verify student tickets at boarding',
+    'myTicket': 'My ticket',
+    'tripTickets': 'Trip tickets',
+    'ticketRotatesNote': 'QR refreshes every 30 seconds. Screenshots expire.',
+    'ticketNewCodeIn': 'New code in {seconds}s',
+    'ticketPaymentPaid': 'Paid — Rs. {amount}',
+    'ticketPaymentUnpaid': 'Payment pending — Rs. {amount}',
+    'ticketUsed': 'USED / EXPIRED',
+    'ticketActive': 'Active',
+    'ticketSeat': 'Seat {seat}',
+    'ticketNoneYet':
+        'No ticket allotted yet. The transport office allots your trip ticket, or book a seat on your route.',
+    'ticketBookSeat': 'Book seat on my route',
+    'ticketAllotTitle': 'Allot trip ticket',
+    'ticketAllotButton': 'Allot ticket',
+    'ticketAllotted': 'Ticket allotted: {id}',
+    'ticketVerifyBoarding': 'Verify / Allow boarding',
+    'ticketDeny': 'Deny boarding',
+    'ticketVerified': 'Boarding verified. Ticket is now used.',
+    'ticketDenied': 'Boarding denied.',
+    'scanTicketExpiredScreenshot':
+        'EXPIRED SCREENSHOT — QR code is older than 30 seconds. Ask the student to open the live ticket.',
+    'scanTicketAlreadyUsed':
+        'EXPIRED / ALREADY USED — verified by {by} at {time}',
+    'scanTicketDuplicateAlert': 'Ticket scanned again: {name} ({id}) at {time}',
+    'scanTicketUnpaidWarning':
+        'Payment pending warning: Rs. {amount} not paid.',
+    'scanTicketSample': 'SAMPLE ticket — demo only, not valid for boarding',
+    'scanTicketValid': 'Ticket valid — check details, then verify boarding.',
+    'duplicateAlertsTitle': 'Duplicate scan alerts',
+    'myRouteOnly': 'Your route',
+    'etaUnavailable': 'ETA unavailable — bus is not sharing live location',
+    'etaMinutes': 'ETA about {minutes} min',
+    'nextStop': 'Next stop',
+    'noAllottedRoute':
+        'No route allotted yet. Your route appears here after the transport office allots your trip.',
+    'setupTitle': 'Create your university workspace',
+    'setupBody':
+        'First-run setup for a university deployment. Production mode starts empty with real data only, no demo data. You become the workspace owner/admin, then create routes and invite office, teachers, drivers, students and parents.',
+    'setupUniversityName': 'University name',
+    'setupCity': 'City',
+    'setupCampus': 'Campus',
+    'setupBrandColour': 'Brand colour',
+    'setupCreateButton': 'Create workspace (production)',
+    'setupFillAll': 'Fill university name, city and campus.',
+    'setupCreated':
+        'Workspace created: {name}. University code: {code}. Share this code with your invite codes. Demo data is now hidden.',
+    'setupEntry': 'Set up a university (production)',
+    'parentLinkCode': 'Parent link code: {code}',
+    'parentLinkNote':
+        'Give this code to your parent. It links one parent account to only this student.',
+    'parentLinkEnter': 'Enter parent link code from your child ticket/pass',
+    'parentLinkButton': 'Link to my child',
+    'parentLinkOk': 'Linked. You now see only your child route and ticket.',
+    'parentLinkError':
+        'Code not accepted: wrong, revoked, or already linked to another parent.',
+    'parentLinkRegenerate': 'Regenerate parent code',
     // Live map.
     'locationUnavailableTitle':
         'Location unavailable — turn on location to see your bus on the map',
@@ -469,7 +610,6 @@ class AppLocalizations {
     'gpsFixesTrailSingular': '1 GPS fix on this trip\u2019s trail.',
     'gpsFixesTrailPlural': '{n} GPS fixes on this trip\u2019s trail.',
     // QR ticket.
-    'myTicket': 'My ticket',
     'ticketRowJourney': 'Journey',
     'ticketRowDate': 'Date',
     'ticketRowSeat': 'Seat',
@@ -654,7 +794,7 @@ class AppLocalizations {
         'Monday to Friday during university office hours. Visit the transport office on campus for route changes, bus timings and lost items',
     'contactDetailsNote':
         'Phone and email are added by your university when it adopts Humrah, so no number is shown here until then',
-    'versionLabel': 'Version 0.13.1',
+    'versionLabel': 'Version 0.13.2',
     'back': 'Back',
     'close': 'Close',
     'roleGateOfficeTitle': 'This area is for the transport office',
@@ -1051,6 +1191,150 @@ class AppLocalizations {
     'paymentRecordsNote':
         'اس سے ادائیگی اس فون پر ریکارڈ ہوتی ہے تاکہ آپ کا پاس فعال نظر آئے۔ اس سے رقم منتقل نہیں ہوتی — پہلے یونیورسٹی کو ادائیگی کریں، پھر یہاں ریکارڈ کریں۔',
     'feeRecordedUntil': 'فیس ریکارڈ ہو گئی — آپ کا پاس {date} تک فعال ہے۔',
+    'passIssuedByOffice':
+        'آپ کا بس پاس فیس کی تصدیق کے بعد ٹرانسپورٹ آفس جاری کرتا ہے۔ طالب علم خود اپنا پاس نہیں بنا سکتا۔',
+    'passSamplePreview':
+        'نمونہ جھلک — آپ کا پاس ایسا نظر آئے گا۔ یہ سواری کے لیے درست نہیں ہے۔',
+    'passSampleWatermark': 'نمونہ',
+    'passStatusSample': 'نمونہ — درست نہیں',
+    'passStatusNotIssued':
+        'آفس سے جاری نہیں — ٹرانسپورٹ آفس سے دوبارہ جاری کروائیں',
+    'passLegacyNote':
+        'یہ پاس آفس سے اجراء سے پہلے اسی فون پر بنایا گیا تھا۔ یہ سواری کے لیے درست نہیں ہے — ٹرانسپورٹ آفس سے اصل پاس جاری کروائیں۔',
+    'issuePassTitle': 'بس پاس جاری کریں',
+    'issuePassIntro':
+        'صرف ٹرانسپورٹ آفس کے لیے۔ طالب علم کی فیس تصدیق کرنے کے بعد پاس جاری کریں۔',
+    'issuePassButton': 'پاس جاری کریں',
+    'feePaidToggle': 'فیس ادا اور تصدیق شدہ',
+    'receiptNoField': 'رسید نمبر (اختیاری)',
+    'revokePass': 'پاس منسوخ کریں',
+    'revokePassTitle': 'یہ پاس منسوخ کریں؟',
+    'revokePassBody':
+        'پاس اس فون سے حذف اور منسوخ نشان زد ہو جائے گا۔ طالب علم کو آفس سے نیا پاس لینا ہوگا۔',
+    'passIssuedSnack': 'پاس جاری ہو گیا: {id}',
+    'passSyncSynced':
+        'Firestore سے ہم آہنگ ہو گیا — کنڈکٹر اس کی تصدیق کر سکتا ہے۔',
+    'passSyncLocal':
+        'صرف اس فون پر محفوظ ہے۔ جاری شدہ پاس ہم آہنگ کرنے کے لیے Google سے سائن ان کریں۔',
+    'passSyncFailed':
+        'اس فون پر محفوظ ہے۔ Firestore ہم آہنگی ناکام — کنکشن اور رولز چیک کریں۔',
+    'passRowIssuedBy': 'جاری کردہ',
+    'passRowReceipt': 'رسید',
+    'passRowSync': 'ہم آہنگی',
+    'transportOfficeIssuer': 'ٹرانسپورٹ آفس',
+    'scanPassValid': 'درست پاس — {name}، {route}، {date} تک درست',
+    'scanPassSample': 'درست نہیں — نمونہ پاس، سواری کے لیے درست نہیں',
+    'scanPassTampered': 'درست نہیں — QR ڈیٹا بدلا یا جعلی ہے (چیک سم ناکام)',
+    'scanPassExpired': 'درست نہیں — پاس کی میعاد {date} کو ختم ہو گئی',
+    'scanPassNotIssued': 'درست نہیں — ٹرانسپورٹ آفس سے جاری نہیں ہوا',
+    'demoLabel': 'ڈیمو',
+    'demoBanner':
+        'ڈیمو — صرف نمونہ ڈیٹا۔ اصل رسائی کے لیے Google سائن ان اور ٹرانسپورٹ آفس کا تصدیقی کوڈ چاہیے۔',
+    'demoRoleTitle': 'بطور جھلک دیکھیں (ڈیمو)',
+    'demoRoleBody':
+        'یہ نمونہ ڈیٹا کے ساتھ ڈیمو جھلک ہے۔ یہاں کردار منتخب کرنے سے اصل ریکارڈ نہیں کھلتا۔',
+    'verifiedRoleNote':
+        'تصدیق شدہ کردار۔ کردار بدلنے کے لیے ٹرانسپورٹ آفس سے نیا تصدیقی کوڈ چاہیے۔',
+    'verifyTitle': 'تصدیقی کوڈ درج کریں',
+    'verifyBody':
+        'ٹرانسپورٹ آفس کا کوڈ درج کریں جو آپ کے طالب علم نمبر یا ای میل کے لیے جاری ہوا۔ اس کے بغیر اصل حصہ بند رہے گا۔',
+    'verifyCodeField': 'تصدیقی کوڈ',
+    'verifyIdField': 'طالب علم نمبر یا ای میل جس کے لیے جاری ہوا',
+    'verifyButton': 'تصدیق کریں اور کھولیں',
+    'verifyFillBoth': 'کوڈ اور اپنا طالب علم نمبر یا ای میل دونوں درج کریں۔',
+    'verifyErrorNotFound': 'کوڈ نہیں ملا۔ کوڈ چیک کر کے دوبارہ کوشش کریں۔',
+    'verifyErrorExpired':
+        'اس کوڈ کی میعاد ختم ہو گئی ہے۔ ٹرانسپورٹ آفس سے نیا کوڈ لیں۔',
+    'verifyErrorUsed':
+        'یہ کوڈ پہلے استعمال ہو چکا ہے۔ کوڈ صرف ایک بار کام کرتا ہے۔',
+    'verifyErrorRevoked': 'یہ کوڈ ٹرانسپورٹ آفس نے منسوخ کر دیا ہے۔',
+    'verifyErrorMismatch':
+        'یہ کوڈ کسی اور طالب علم نمبر یا ای میل کے لیے جاری ہوا تھا۔',
+    'verifyErrorOffline':
+        'کوڈ چیک نہیں ہو سکا۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔',
+    'verifyBootstrapNote':
+        'پہلا ٹرانسپورٹ آفس ایڈمن یونیورسٹی IT بناتی ہے۔ کوئی خفیہ کوڈ نہیں ہے۔',
+    'verifyDemoInstead': 'اس کے بجائے ڈیمو دیکھیں (نمونہ ڈیٹا)',
+    'invitesTitle': 'تصدیقی دعوتیں',
+    'invitesIntro':
+        'طالب علم، والدین، ڈرائیور یا آفس رکن کو ایک بار استعمال ہونے والا کوڈ بھیجیں۔ یہ 7 دن میں ختم ہوتا ہے اور صرف وہی کردار کھولتا ہے۔',
+    'invitesDemoNote':
+        'ڈیمو آفس: یہ نمونہ دعوتیں صرف اس فون پر ہیں۔ یہ اصل ڈیٹا نہیں کھولتیں۔',
+    'inviteRoleField': 'کردار',
+    'inviteIdentifierField': 'طالب علم نمبر یا ای میل',
+    'inviteCreateButton': 'دعوتی کوڈ بنائیں',
+    'inviteFillIdentifier':
+        'وہ طالب علم نمبر یا ای میل درج کریں جس کے لیے یہ دعوت ہے۔',
+    'inviteCreated': 'دعوت بن گئی: {code}',
+    'invitesListTitle': 'دعوتیں',
+    'invitesEmpty': 'ابھی کوئی دعوت نہیں۔',
+    'inviteStatusActive': 'فعال',
+    'inviteStatusExpired': 'میعاد ختم',
+    'inviteStatusRevoked': 'منسوخ',
+    'inviteStatusRedeemed': 'استعمال شدہ',
+    'inviteExpires': 'میعاد {date} تک',
+    'inviteShare': 'دعوت شیئر کریں',
+    'inviteRevoke': 'دعوت منسوخ کریں',
+    'inviteCopied': 'دعوتی پیغام نقل ہو گیا۔',
+    'roleTeacher': 'استاد',
+    'roleTeacherBody': 'سواری کے وقت طالب علم کے ٹکٹ کی تصدیق کریں',
+    'myTicket': 'میرا ٹکٹ',
+    'tripTickets': 'سفر کے ٹکٹ',
+    'ticketRotatesNote':
+        'QR ہر 30 سیکنڈ میں نیا ہوتا ہے۔ اسکرین شاٹ ختم ہو جاتا ہے۔',
+    'ticketNewCodeIn': 'نیا کوڈ {seconds} سیکنڈ میں',
+    'ticketPaymentPaid': 'ادا شدہ — {amount} روپے',
+    'ticketPaymentUnpaid': 'ادائیگی باقی — {amount} روپے',
+    'ticketUsed': 'استعمال شدہ / ختم',
+    'ticketActive': 'فعال',
+    'ticketSeat': 'نشست {seat}',
+    'ticketNoneYet':
+        'ابھی کوئی ٹکٹ نہیں ملا۔ ٹرانسپورٹ آفس آپ کا سفر ٹکٹ دیتا ہے، یا اپنے روٹ پر نشست بک کریں۔',
+    'ticketBookSeat': 'اپنے روٹ پر نشست بک کریں',
+    'ticketAllotTitle': 'سفر ٹکٹ دیں',
+    'ticketAllotButton': 'ٹکٹ دیں',
+    'ticketAllotted': 'ٹکٹ مل گیا: {id}',
+    'ticketVerifyBoarding': 'تصدیق کریں / سواری کی اجازت دیں',
+    'ticketDeny': 'سواری روکیں',
+    'ticketVerified': 'سواری کی تصدیق ہو گئی۔ ٹکٹ اب استعمال شدہ ہے۔',
+    'ticketDenied': 'سواری روک دی گئی۔',
+    'scanTicketExpiredScreenshot':
+        'ختم شدہ اسکرین شاٹ — QR کوڈ 30 سیکنڈ سے پرانا ہے۔ طالب علم سے اصل ٹکٹ کھلوائیں۔',
+    'scanTicketAlreadyUsed':
+        'ختم / پہلے استعمال شدہ — {by} نے {time} پر تصدیق کی',
+    'scanTicketDuplicateAlert': 'ٹکٹ دوبارہ اسکین ہوا: {name} ({id}) {time} پر',
+    'scanTicketUnpaidWarning':
+        'ادائیگی باقی کی وارننگ: {amount} روپے ادا نہیں ہوئے۔',
+    'scanTicketSample': 'نمونہ ٹکٹ — صرف ڈیمو، سواری کے لیے درست نہیں',
+    'scanTicketValid': 'ٹکٹ درست ہے — تفصیل دیکھ کر سواری کی تصدیق کریں۔',
+    'duplicateAlertsTitle': 'دوبارہ اسکین الرٹس',
+    'myRouteOnly': 'آپ کا روٹ',
+    'etaUnavailable': 'آمد کا وقت دستیاب نہیں — بس لائیو جگہ شیئر نہیں کر رہی',
+    'etaMinutes': 'آمد تقریباً {minutes} منٹ',
+    'nextStop': 'اگلا اسٹاپ',
+    'noAllottedRoute':
+        'ابھی کوئی روٹ نہیں ملا۔ ٹرانسپورٹ آفس کے سفر دینے کے بعد آپ کا روٹ یہاں نظر آئے گا۔',
+    'setupTitle': 'اپنی یونیورسٹی ورک اسپیس بنائیں',
+    'setupBody':
+        'یونیورسٹی کے لیے پہلی سیٹ اپ۔ پروڈکشن موڈ خالی شروع ہوتا ہے، صرف اصل ڈیٹا، کوئی ڈیمو ڈیٹا نہیں۔ آپ ورک اسپیس کے مالک/ایڈمن بنیں گے، پھر روٹس بنائیں اور دعوت دیں۔',
+    'setupUniversityName': 'یونیورسٹی کا نام',
+    'setupCity': 'شہر',
+    'setupCampus': 'کیمپس',
+    'setupBrandColour': 'برانڈ رنگ',
+    'setupCreateButton': 'ورک اسپیس بنائیں (پروڈکشن)',
+    'setupFillAll': 'یونیورسٹی کا نام، شہر اور کیمپس درج کریں۔',
+    'setupCreated':
+        'ورک اسپیس بن گئی: {name}۔ یونیورسٹی کوڈ: {code}۔ ڈیمو ڈیٹا اب چھپ گیا ہے۔',
+    'setupEntry': 'یونیورسٹی سیٹ اپ کریں (پروڈکشن)',
+    'parentLinkCode': 'والدین لنک کوڈ: {code}',
+    'parentLinkNote':
+        'یہ کوڈ اپنے والدین کو دیں۔ یہ ایک والدین اکاؤنٹ کو صرف اسی طالب علم سے جوڑتا ہے۔',
+    'parentLinkEnter': 'اپنے بچے کے ٹکٹ/پاس سے والدین لنک کوڈ درج کریں',
+    'parentLinkButton': 'اپنے بچے سے جوڑیں',
+    'parentLinkOk': 'جوڑ دیا گیا۔ اب آپ صرف اپنے بچے کا روٹ اور ٹکٹ دیکھیں گے۔',
+    'parentLinkError':
+        'کوڈ قبول نہیں ہوا: غلط، منسوخ، یا پہلے کسی اور والدین سے جڑا ہوا۔',
+    'parentLinkRegenerate': 'والدین کوڈ نیا بنائیں',
     // Live map.
     'locationUnavailableTitle':
         'مقام دستیاب نہیں ہے — اپنی بس نقشے پر دیکھنے کے لیے لوکیشن آن کریں',
@@ -1068,7 +1352,6 @@ class AppLocalizations {
     'gpsFixesTrailSingular': 'اس سفر کی راہ پر 1 جی پی ایس سگنل۔',
     'gpsFixesTrailPlural': 'اس سفر کی راہ پر {n} جی پی ایس سگنل۔',
     // QR ticket.
-    'myTicket': 'میرا ٹکٹ',
     'ticketRowJourney': 'سفر',
     'ticketRowDate': 'تاریخ',
     'ticketRowSeat': 'نشست',
@@ -1253,7 +1536,7 @@ class AppLocalizations {
         'پیر سے جمعہ، یونیورسٹی کے دفتر کے اوقات میں۔ روٹ کی تبدیلی، بس کے اوقات اور گم شدہ چیز کے لیے کیمپس کے ٹرانسپورٹ آفس آئیں',
     'contactDetailsNote':
         'فون اور ای میل آپ کی یونیورسٹی ہمراہ اپنانے پر شامل کرے گی، اس لیے تب تک یہاں کوئی نمبر نہیں دکھایا جاتا',
-    'versionLabel': 'ورژن 0.13.1',
+    'versionLabel': 'ورژن 0.13.2',
     'back': 'واپس',
     'close': 'بند کریں',
     'roleGateOfficeTitle': 'یہ حصہ ٹرانسپورٹ آفس کے لیے ہے',
@@ -1946,6 +2229,137 @@ class AppLocalizations {
   String feeRecordedUntil(String date) =>
       _f('feeRecordedUntil', {'date': date});
 
+  String get passIssuedByOffice => _t('passIssuedByOffice');
+  String get passSamplePreview => _t('passSamplePreview');
+  String get passSampleWatermark => _t('passSampleWatermark');
+  String get passStatusSample => _t('passStatusSample');
+  String get passStatusNotIssued => _t('passStatusNotIssued');
+  String get passLegacyNote => _t('passLegacyNote');
+  String get issuePassTitle => _t('issuePassTitle');
+  String get issuePassIntro => _t('issuePassIntro');
+  String get issuePassButton => _t('issuePassButton');
+  String get feePaidToggle => _t('feePaidToggle');
+  String get receiptNoField => _t('receiptNoField');
+  String get revokePass => _t('revokePass');
+  String get revokePassTitle => _t('revokePassTitle');
+  String get revokePassBody => _t('revokePassBody');
+  String get feePaidToggleLabel => _t('feePaidToggle');
+  String get passSyncSynced => _t('passSyncSynced');
+  String get passSyncLocal => _t('passSyncLocal');
+  String get passSyncFailed => _t('passSyncFailed');
+  String get passRowIssuedBy => _t('passRowIssuedBy');
+  String get passRowReceipt => _t('passRowReceipt');
+  String get passRowSync => _t('passRowSync');
+  String get transportOfficeIssuer => _t('transportOfficeIssuer');
+  String get scanPassSample => _t('scanPassSample');
+  String get scanPassTampered => _t('scanPassTampered');
+  String get scanPassNotIssued => _t('scanPassNotIssued');
+
+  String passIssuedSnack(String id) => _f('passIssuedSnack', {'id': id});
+
+  String scanPassValid(String name, String route, String date) =>
+      _f('scanPassValid', {'name': name, 'route': route, 'date': date});
+
+  String scanPassExpired(String date) => _f('scanPassExpired', {'date': date});
+
+  String get demoLabel => _t('demoLabel');
+  String get demoBanner => _t('demoBanner');
+  String get demoRoleTitle => _t('demoRoleTitle');
+  String get demoRoleBody => _t('demoRoleBody');
+  String get verifiedRoleNote => _t('verifiedRoleNote');
+  String get verifyTitle => _t('verifyTitle');
+  String get verifyBody => _t('verifyBody');
+  String get verifyCodeField => _t('verifyCodeField');
+  String get verifyIdField => _t('verifyIdField');
+  String get verifyButton => _t('verifyButton');
+  String get verifyFillBoth => _t('verifyFillBoth');
+  String get verifyErrorNotFound => _t('verifyErrorNotFound');
+  String get verifyErrorExpired => _t('verifyErrorExpired');
+  String get verifyErrorUsed => _t('verifyErrorUsed');
+  String get verifyErrorRevoked => _t('verifyErrorRevoked');
+  String get verifyErrorMismatch => _t('verifyErrorMismatch');
+  String get verifyErrorOffline => _t('verifyErrorOffline');
+  String get verifyBootstrapNote => _t('verifyBootstrapNote');
+  String get verifyDemoInstead => _t('verifyDemoInstead');
+  String get invitesTitle => _t('invitesTitle');
+  String get invitesIntro => _t('invitesIntro');
+  String get invitesDemoNote => _t('invitesDemoNote');
+  String get inviteRoleField => _t('inviteRoleField');
+  String get inviteIdentifierField => _t('inviteIdentifierField');
+  String get inviteCreateButton => _t('inviteCreateButton');
+  String get inviteFillIdentifier => _t('inviteFillIdentifier');
+  String get invitesListTitle => _t('invitesListTitle');
+  String get invitesEmpty => _t('invitesEmpty');
+  String get inviteStatusActive => _t('inviteStatusActive');
+  String get inviteStatusRedeemed => _t('inviteStatusRedeemed');
+  String get inviteStatusExpired => _t('inviteStatusExpired');
+  String get inviteStatusRevoked => _t('inviteStatusRevoked');
+  String get inviteShare => _t('inviteShare');
+  String get inviteRevoke => _t('inviteRevoke');
+  String get inviteCopied => _t('inviteCopied');
+
+  String inviteCreated(String code) => _f('inviteCreated', {'code': code});
+  String inviteExpires(String date) => _f('inviteExpires', {'date': date});
+
+  String get roleTeacher => _t('roleTeacher');
+  String get roleTeacherBody => _t('roleTeacherBody');
+  String get myTicket => _t('myTicket');
+  String get tripTickets => _t('tripTickets');
+  String get ticketRotatesNote => _t('ticketRotatesNote');
+  String get ticketUsed => _t('ticketUsed');
+  String get ticketActive => _t('ticketActive');
+  String get ticketNoneYet => _t('ticketNoneYet');
+  String get ticketBookSeat => _t('ticketBookSeat');
+  String get ticketAllotTitle => _t('ticketAllotTitle');
+  String get ticketAllotButton => _t('ticketAllotButton');
+  String get ticketVerifyBoarding => _t('ticketVerifyBoarding');
+  String get ticketDeny => _t('ticketDeny');
+  String get ticketVerified => _t('ticketVerified');
+  String get ticketDenied => _t('ticketDenied');
+  String get scanTicketExpiredScreenshot => _t('scanTicketExpiredScreenshot');
+  String get scanTicketSample => _t('scanTicketSample');
+  String get scanTicketValid => _t('scanTicketValid');
+  String get duplicateAlertsTitle => _t('duplicateAlertsTitle');
+  String get myRouteOnly => _t('myRouteOnly');
+  String get etaUnavailable => _t('etaUnavailable');
+  String get nextStop => _t('nextStop');
+  String get noAllottedRoute => _t('noAllottedRoute');
+
+  String ticketNewCodeIn(int seconds) =>
+      _f('ticketNewCodeIn', {'seconds': '$seconds'});
+  String ticketPaymentPaid(int amount) =>
+      _f('ticketPaymentPaid', {'amount': '$amount'});
+  String ticketPaymentUnpaid(int amount) =>
+      _f('ticketPaymentUnpaid', {'amount': '$amount'});
+  String ticketSeat(String seat) => _f('ticketSeat', {'seat': seat});
+  String ticketAllotted(String id) => _f('ticketAllotted', {'id': id});
+  String scanTicketAlreadyUsed(String by, String time) =>
+      _f('scanTicketAlreadyUsed', {'by': by, 'time': time});
+  String scanTicketDuplicateAlert(String name, String id, String time) =>
+      _f('scanTicketDuplicateAlert', {'name': name, 'id': id, 'time': time});
+  String scanTicketUnpaidWarning(int amount) =>
+      _f('scanTicketUnpaidWarning', {'amount': '$amount'});
+  String etaMinutes(int minutes) => _f('etaMinutes', {'minutes': '$minutes'});
+
+  String get setupTitle => _t('setupTitle');
+  String get setupBody => _t('setupBody');
+  String get setupUniversityName => _t('setupUniversityName');
+  String get setupCity => _t('setupCity');
+  String get setupCampus => _t('setupCampus');
+  String get setupBrandColour => _t('setupBrandColour');
+  String get setupCreateButton => _t('setupCreateButton');
+  String get setupFillAll => _t('setupFillAll');
+  String get setupEntry => _t('setupEntry');
+  String get parentLinkNote => _t('parentLinkNote');
+  String get parentLinkEnter => _t('parentLinkEnter');
+  String get parentLinkButton => _t('parentLinkButton');
+  String get parentLinkOk => _t('parentLinkOk');
+  String get parentLinkError => _t('parentLinkError');
+  String get parentLinkRegenerate => _t('parentLinkRegenerate');
+  String setupCreated(String name, String code) =>
+      _f('setupCreated', {'name': name, 'code': code});
+  String parentLinkCode(String code) => _f('parentLinkCode', {'code': code});
+
   // -- Live map -----------------------------------------------------------
   String get locationUnavailableTitle => _t('locationUnavailableTitle');
   String get locationPermissionOff => _t('locationPermissionOff');
@@ -1965,7 +2379,6 @@ class AppLocalizations {
   }
 
   // -- QR ticket ----------------------------------------------------------
-  String get myTicket => _t('myTicket');
   String get ticketRowJourney => _t('ticketRowJourney');
   String get ticketRowDate => _t('ticketRowDate');
   String get ticketRowSeat => _t('ticketRowSeat');
