@@ -5,6 +5,7 @@ import '../../core/app_localization.dart';
 import '../../core/app_theme.dart';
 import '../../core/humrah_logo.dart';
 import '../../core/page_container.dart';
+import '../workspace/setup_wizard_screen.dart';
 import 'auth_service.dart';
 
 /// First page: the ہمراہ logo, Continue with Google (real Firebase
@@ -97,6 +98,15 @@ class SignInScreen extends StatelessWidget {
                       child: Text(l10n.continueAsGuest),
                     ),
                     const SizedBox(height: 12),
+                    TextButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SetupWizardScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.domain_outlined),
+                      label: Text(l10n.setupEntry),
+                    ),
                     Text(
                       l10n.guestDemoNote,
                       textAlign: TextAlign.center,
@@ -201,6 +211,12 @@ class RoleSelectionScreen extends StatelessWidget {
         l10n.roleDriverBody
       ),
       (
+        UserRole.teacher,
+        Icons.verified_user_outlined,
+        l10n.roleTeacher,
+        l10n.roleTeacherBody
+      ),
+      (
         UserRole.office,
         Icons.admin_panel_settings,
         l10n.roleOffice,
@@ -223,13 +239,13 @@ class RoleSelectionScreen extends StatelessWidget {
                         child: HumrahLogo(size: 128, showTagline: false)),
                     const SizedBox(height: 24),
                     Text(
-                      l10n.chooseRole,
+                      l10n.demoRoleTitle,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      l10n.chooseRoleBody,
+                      l10n.demoRoleBody,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),

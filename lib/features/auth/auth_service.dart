@@ -3,13 +3,16 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/firebase_config.dart';
+import 'invite_service.dart';
 
-/// Who is using Humrah. The role decides which tools are emphasised;
-/// every tool stays reachable for the university demo.
+/// Who is using Humrah. Selecting a role never opens that portion:
+/// real access needs Google sign-in plus a verification invite code
+/// from the transport office. Guest/demo previews sample data only.
 enum UserRole {
   student,
   parent,
   driver,
+  teacher,
   office;
 
   static UserRole? fromName(String? name) {
@@ -24,8 +27,12 @@ enum AuthStage {
   /// Sign-in page (Google or guest).
   signedOut,
 
-  /// Signed in or guest, role not chosen yet.
+  /// Guest demo: choose which role to preview with sample data.
   chooseRole,
+
+  /// Signed in with Google but no verified role record yet: enter the
+  /// verification code from the transport office.
+  verifyCode,
 
   /// Inside the app.
   ready,
@@ -43,6 +50,8 @@ class AuthService extends ChangeNotifier {
     AuthStage stage = AuthStage.signedOut,
     UserRole? role,
     bool isGuest = false,
+    bool isVerified = false,
+    String? verifiedIdentifier,
     String? displayName,
     String? email,
     String? photoUrl,
@@ -50,6 +59,8 @@ class AuthService extends ChangeNotifier {
   })  : _stage = stage,
         _role = role,
         _isGuest = isGuest,
+        _isVerified = isVerified,
+        _verifiedIdentifier = verifiedIdentifier,
         _displayName = displayName,
         _email = email,
         _photoUrl = photoUrl,
@@ -60,12 +71,29 @@ class AuthService extends ChangeNotifier {
     return AuthService(stage: AuthStage.ready, role: role, isGuest: true);
   }
 
+  /// A verified session, for tests.
+  factory AuthService.verified({
+    UserRole role = UserRole.student,
+    String identifier = 'F24-BSSE-0068',
+  }) {
+    return AuthService(
+      stage: AuthStage.ready,
+      role: role,
+      isVerified: true,
+      verifiedIdentifier: identifier,
+      email: 'student@example.com',
+      displayName: 'Verified User',
+    );
+  }
+
   static const String guestKey = 'humrah_guest_v1';
   static const String roleKey = 'humrah_role_v1';
 
   AuthStage _stage;
   UserRole? _role;
   bool _isGuest;
+  bool _isVerified;
+  String? _verifiedIdentifier;
   String? _displayName;
   String? _email;
   String? _photoUrl;
@@ -76,6 +104,15 @@ class AuthService extends ChangeNotifier {
   UserRole? get role => _role;
   bool get isGuest => _isGuest;
   bool get isSignedIn => !_isGuest && _email != null;
+
+  /// True only after Google sign-in + invite redemption (or an existing
+  /// verified role record). Demo/guest is never verified.
+  bool get isVerified => _isVerified && isSignedIn;
+  bool get isDemo => !isVerified;
+  String? get verifiedIdentifier => _verifiedIdentifier;
+
+  /// Real (non-sample) actions: issuing real passes, office invites.
+  bool get canDoRealOfficeActions => isVerified && _role == UserRole.office;
   bool get busy => _busy;
   String? get displayName => _displayName;
   String? get email => _email;
@@ -98,14 +135,21 @@ class AuthService extends ChangeNotifier {
       }
     }
     if (user != null) {
-      return AuthService(
-        stage: role == null ? AuthStage.chooseRole : AuthStage.ready,
-        role: role,
+      final service = AuthService(
+        stage: AuthStage.verifyCode,
         displayName: user.displayName,
         email: user.email,
         photoUrl: user.photoURL,
         prefs: prefs,
       );
+      final record = await InviteService(prefs: prefs).verifiedRecord();
+      if (record != null) {
+        service._role = record.role;
+        service._isVerified = true;
+        service._verifiedIdentifier = record.identifier;
+        service._stage = AuthStage.ready;
+      }
+      return service;
     }
     if (guest) {
       return AuthService(
@@ -139,7 +183,17 @@ class AuthService extends ChangeNotifier {
       _email = user.email;
       _photoUrl = user.photoURL;
       await _prefs?.setBool(guestKey, false);
-      _stage = _role == null ? AuthStage.chooseRole : AuthStage.ready;
+      final record = await InviteService(prefs: _prefs).verifiedRecord();
+      if (record != null) {
+        _role = record.role;
+        _isVerified = true;
+        _verifiedIdentifier = record.identifier;
+        _stage = AuthStage.ready;
+      } else {
+        _isVerified = false;
+        _role = null;
+        _stage = AuthStage.verifyCode;
+      }
       return true;
     } catch (_) {
       return false;
@@ -151,6 +205,8 @@ class AuthService extends ChangeNotifier {
 
   Future<void> continueAsGuest() async {
     _isGuest = true;
+    _isVerified = false;
+    _verifiedIdentifier = null;
     _displayName = null;
     _email = null;
     _photoUrl = null;
@@ -159,11 +215,34 @@ class AuthService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Demo role preview only. A signed-in unverified user tapping a
+  /// role stays locked on the verification screen, and a verified
+  /// role cannot be switched by tapping — that needs a new invite.
   Future<void> chooseRole(UserRole role) async {
+    if (!_isGuest) return;
     _role = role;
     await _prefs?.setString(roleKey, role.name);
     _stage = AuthStage.ready;
     notifyListeners();
+  }
+
+  /// Redeems a transport-office verification code for the signed-in
+  /// user. On success that role portion opens; on failure the app
+  /// stays locked and the error is returned for display.
+  Future<RedeemResult> redeemInvite(String code, String identifier) async {
+    if (!isSignedIn) {
+      return const RedeemResult(error: RedeemError.offline);
+    }
+    final result = await InviteService(prefs: _prefs)
+        .redeemForCurrentUser(code, identifier);
+    if (result.ok) {
+      _role = result.role;
+      _isVerified = true;
+      _verifiedIdentifier = result.identifier;
+      _stage = AuthStage.ready;
+      notifyListeners();
+    }
+    return result;
   }
 
   Future<void> signOut() async {
@@ -175,6 +254,9 @@ class AuthService extends ChangeNotifier {
       }
     }
     _isGuest = false;
+    _isVerified = false;
+    _verifiedIdentifier = null;
+    _role = null;
     _displayName = null;
     _email = null;
     _photoUrl = null;
