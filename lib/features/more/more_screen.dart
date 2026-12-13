@@ -11,10 +11,12 @@ import '../admin/presentation/admin_reports_screen.dart';
 import '../announcements/presentation/announcements_screen.dart';
 import '../attendance/presentation/driver_mode_screen.dart';
 import '../auth/auth_service.dart';
+import '../auth/invites_screen.dart';
 import '../info/info_screens.dart';
 import '../pass/presentation/digital_pass_screen.dart';
 import '../sos/presentation/sos_screen.dart';
 import '../tickets/presentation/qr_scan_screen.dart';
+import '../tickets/presentation/trip_ticket_screen.dart';
 
 /// More page: profile, role, language, every existing tool, and the
 /// information pages.
@@ -26,6 +28,7 @@ class MoreScreen extends StatelessWidget {
       UserRole.student => l10n.roleStudent,
       UserRole.parent => l10n.roleParent,
       UserRole.driver => l10n.roleDriver,
+      UserRole.teacher => l10n.roleTeacher,
       UserRole.office => l10n.roleOffice,
       null => l10n.guestUser,
     };
@@ -50,6 +53,13 @@ class MoreScreen extends StatelessWidget {
     final tools = <(IconData, String, VoidCallback)>[
       (Icons.badge, l10n.myBusPass, () => push(const DigitalPassScreen())),
       (
+        Icons.confirmation_number_outlined,
+        role == UserRole.office || role == UserRole.teacher
+            ? l10n.tripTickets
+            : l10n.myTicket,
+        () => push(const TripTicketScreen())
+      ),
+      (
         Icons.campaign,
         l10n.openAnnouncements,
         () => push(const AnnouncementsScreen())
@@ -61,6 +71,11 @@ class MoreScreen extends StatelessWidget {
           () => push(const AdminDashboardScreen())
         ),
         (Icons.bar_chart, l10n.reports, () => push(const AdminReportsScreen())),
+        (
+          Icons.key_outlined,
+          l10n.invitesTitle,
+          () => push(const InvitesScreen())
+        ),
       ],
       if (role.canUseDriverTools)
         (
@@ -120,19 +135,23 @@ class MoreScreen extends StatelessWidget {
                     Text(l10n.changeRole,
                         style: Theme.of(context).textTheme.titleSmall),
                     const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final role in UserRole.values)
-                          ChoiceChip(
-                            label: Text(_roleLabel(l10n, role)),
-                            selected: auth.role == role,
-                            onSelected: (_) =>
-                                context.read<AuthService>().chooseRole(role),
-                          ),
-                      ],
-                    ),
+                    if (auth.isVerified)
+                      Text(l10n.verifiedRoleNote)
+                    else
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final role in UserRole.values)
+                            ChoiceChip(
+                              label: Text(
+                                  '${_roleLabel(l10n, role)} · ${l10n.demoLabel}'),
+                              selected: auth.role == role,
+                              onSelected: (_) =>
+                                  context.read<AuthService>().chooseRole(role),
+                            ),
+                        ],
+                      ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
