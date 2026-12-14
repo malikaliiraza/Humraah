@@ -17,6 +17,7 @@ import '../routes/data/repositories/route_repository.dart';
 import '../tracking/geo_math.dart';
 import '../tracking/location_service.dart';
 import 'map_view_model.dart';
+import '../../core/back_button.dart';
 
 /// Live Track page (v0.13.0): own GPS on OpenStreetMap with speed,
 /// accuracy, last-updated and trail distance; share-my-location link;
@@ -221,7 +222,10 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
     );
     if (widget.embedded) return body;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.liveMap)),
+      appBar: AppBar(
+          leading: const HumrahBackButton(onDark: true),
+          leadingWidth: 96,
+          title: Text(l10n.liveMap)),
       body: body,
     );
   }
