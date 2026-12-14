@@ -725,6 +725,52 @@ class AppLocalizations {
         'Google sign-in activates when the university account is connected. Guest mode works now',
     'signInFailed':
         'Google sign-in could not be completed. Try again, or continue as guest',
+    'orSignInWithEmail': 'or sign in with email',
+    'emailField': 'Email',
+    'emailHint': 'you@example.com',
+    'passwordField': 'Password',
+    'signInButton': 'Sign in',
+    'createAccountButton': 'Create account',
+    'noAccountCreate': 'New here? Create account',
+    'haveAccountSignIn': 'Already have an account? Sign in',
+    'forgotPassword': 'Forgot password?',
+    'passwordResetSent':
+        'Password reset email sent. Check your inbox and spam folder.',
+    'enterEmailForReset': 'Enter your email first, then tap Forgot password.',
+    'invalidEmailMessage': 'Enter a valid email address.',
+    'passwordTooShort': 'Password must be at least 6 characters.',
+    'showPassword': 'Show password',
+    'hidePassword': 'Hide password',
+    'googleRedirecting': 'Opening Google sign-in. Please wait.',
+    'authErrorCancelled':
+        'Sign-in was cancelled. Tap Continue with Google and choose your account to finish.',
+    'authErrorPopup':
+        'The Google sign-in window could not open in this browser. Try again, or sign in with email below.',
+    'authErrorUnauthorizedDomain':
+        'This website is not yet allowed for sign-in. Please tell the transport office.',
+    'authErrorInvalidCredential':
+        'Email or password is not correct. Check both and try again.',
+    'authErrorUserNotFound':
+        'No account was found for this email. Create an account first.',
+    'authErrorEmailInUse':
+        'An account already exists for this email. Sign in instead.',
+    'authErrorAccountExistsDifferent':
+        'This email already uses a different sign-in method. Try Continue with Google.',
+    'authErrorWeakPassword':
+        'Choose a stronger password, at least 6 characters.',
+    'authErrorInvalidEmail': 'Enter a valid email address.',
+    'authErrorNetwork':
+        'No connection to the sign-in service. Check your internet and try again.',
+    'authErrorProviderDisabled':
+        'Email sign-in is not switched on yet. Use Continue with Google or guest mode for now.',
+    'authErrorTooManyRequests':
+        'Too many tries. Wait a few minutes, then try again.',
+    'authErrorUserDisabled':
+        'This account has been disabled. Please contact the transport office.',
+    'authErrorNotConfigured':
+        'Sign-in is not connected yet. Guest mode works now.',
+    'authErrorUnknown':
+        'Sign-in could not be completed. Try again, or continue as guest.',
     'signedInAs': 'Signed in as {name}',
     'guestUser': 'Guest',
     'signOut': 'Sign out',
@@ -848,7 +894,7 @@ class AppLocalizations {
         'Monday to Friday during university office hours. Visit the transport office on campus for route changes, bus timings and lost items',
     'contactDetailsNote':
         'Phone and email are added by your university when it adopts Humrah, so no number is shown here until then',
-    'versionLabel': 'Version 0.13.7',
+    'versionLabel': 'Version 0.13.8',
     'back': 'Back',
     'close': 'Close',
     'roleGateOfficeTitle': 'This area is for the transport office',
@@ -1523,6 +1569,52 @@ class AppLocalizations {
         'گوگل سائن ان یونیورسٹی اکاؤنٹ جڑنے پر فعال ہوگا۔ مہمان موڈ ابھی کام کرتا ہے',
     'signInFailed':
         'گوگل سائن ان مکمل نہیں ہو سکا۔ دوبارہ کوشش کریں یا مہمان کے طور پر جاری رکھیں',
+    'orSignInWithEmail': 'یا ای میل سے سائن ان کریں',
+    'emailField': 'ای میل',
+    'emailHint': 'you@example.com',
+    'passwordField': 'پاس ورڈ',
+    'signInButton': 'سائن ان کریں',
+    'createAccountButton': 'اکاؤنٹ بنائیں',
+    'noAccountCreate': 'نئے ہیں؟ اکاؤنٹ بنائیں',
+    'haveAccountSignIn': 'پہلے سے اکاؤنٹ ہے؟ سائن ان کریں',
+    'forgotPassword': 'پاس ورڈ بھول گئے؟',
+    'passwordResetSent':
+        'پاس ورڈ بدلنے کی ای میل بھیج دی گئی ہے۔ اپنا ان باکس اور اسپام فولڈر دیکھیں۔',
+    'enterEmailForReset':
+        'پہلے اپنی ای میل لکھیں، پھر پاس ورڈ بھول گئے پر ٹیپ کریں۔',
+    'invalidEmailMessage': 'درست ای میل ایڈریس لکھیں۔',
+    'passwordTooShort': 'پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔',
+    'showPassword': 'پاس ورڈ دکھائیں',
+    'hidePassword': 'پاس ورڈ چھپائیں',
+    'googleRedirecting': 'گوگل سائن ان کھل رہا ہے۔ براہ کرم انتظار کریں۔',
+    'authErrorCancelled':
+        'سائن ان منسوخ ہو گیا۔ گوگل سے جاری رکھیں پر ٹیپ کر کے اپنا اکاؤنٹ چنیں۔',
+    'authErrorPopup':
+        'اس براؤزر میں گوگل سائن ان کی ونڈو نہیں کھل سکی۔ دوبارہ کوشش کریں یا نیچے ای میل سے سائن ان کریں۔',
+    'authErrorUnauthorizedDomain':
+        'یہ ویب سائٹ ابھی سائن ان کے لیے منظور نہیں ہے۔ براہ کرم ٹرانسپورٹ آفس کو بتائیں۔',
+    'authErrorInvalidCredential':
+        'ای میل یا پاس ورڈ درست نہیں ہے۔ دونوں چیک کر کے دوبارہ کوشش کریں۔',
+    'authErrorUserNotFound':
+        'اس ای میل کا کوئی اکاؤنٹ نہیں ملا۔ پہلے اکاؤنٹ بنائیں۔',
+    'authErrorEmailInUse':
+        'اس ای میل کا اکاؤنٹ پہلے سے موجود ہے۔ اس کے بجائے سائن ان کریں۔',
+    'authErrorAccountExistsDifferent':
+        'یہ ای میل پہلے سے کسی اور طریقے سے سائن ان ہوتی ہے۔ گوگل سے جاری رکھیں آزمائیں۔',
+    'authErrorWeakPassword': 'مضبوط پاس ورڈ چنیں، کم از کم 6 حروف کا۔',
+    'authErrorInvalidEmail': 'درست ای میل ایڈریس لکھیں۔',
+    'authErrorNetwork':
+        'سائن ان سروس سے رابطہ نہیں ہو سکا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔',
+    'authErrorProviderDisabled':
+        'ای میل سائن ان ابھی آن نہیں ہے۔ فی الحال گوگل سے جاری رکھیں یا مہمان موڈ استعمال کریں۔',
+    'authErrorTooManyRequests':
+        'بہت زیادہ کوششیں ہو گئی ہیں۔ چند منٹ رک کر دوبارہ کوشش کریں۔',
+    'authErrorUserDisabled':
+        'یہ اکاؤنٹ بند کر دیا گیا ہے۔ براہ کرم ٹرانسپورٹ آفس سے رابطہ کریں۔',
+    'authErrorNotConfigured':
+        'سائن ان ابھی جڑا نہیں ہے۔ مہمان موڈ ابھی کام کرتا ہے۔',
+    'authErrorUnknown':
+        'سائن ان مکمل نہیں ہو سکا۔ دوبارہ کوشش کریں یا مہمان کے طور پر جاری رکھیں۔',
     'signedInAs': '{name} کے طور پر سائن ان ہیں',
     'guestUser': 'مہمان',
     'signOut': 'سائن آؤٹ',
@@ -1644,7 +1736,7 @@ class AppLocalizations {
         'پیر سے جمعہ، یونیورسٹی کے دفتر کے اوقات میں۔ روٹ کی تبدیلی، بس کے اوقات اور گم شدہ چیز کے لیے کیمپس کے ٹرانسپورٹ آفس آئیں',
     'contactDetailsNote':
         'فون اور ای میل آپ کی یونیورسٹی ہمراہ اپنانے پر شامل کرے گی، اس لیے تب تک یہاں کوئی نمبر نہیں دکھایا جاتا',
-    'versionLabel': 'ورژن 0.13.7',
+    'versionLabel': 'ورژن 0.13.8',
     'back': 'واپس',
     'close': 'بند کریں',
     'roleGateOfficeTitle': 'یہ حصہ ٹرانسپورٹ آفس کے لیے ہے',
@@ -2593,6 +2685,38 @@ class AppLocalizations {
   String get signInBody => _t('signInBody');
   String get googleSetupNotice => _t('googleSetupNotice');
   String get signInFailed => _t('signInFailed');
+  String get orSignInWithEmail => _t('orSignInWithEmail');
+  String get emailField => _t('emailField');
+  String get emailHint => _t('emailHint');
+  String get passwordField => _t('passwordField');
+  String get signInButton => _t('signInButton');
+  String get createAccountButton => _t('createAccountButton');
+  String get noAccountCreate => _t('noAccountCreate');
+  String get haveAccountSignIn => _t('haveAccountSignIn');
+  String get forgotPassword => _t('forgotPassword');
+  String get passwordResetSent => _t('passwordResetSent');
+  String get enterEmailForReset => _t('enterEmailForReset');
+  String get invalidEmailMessage => _t('invalidEmailMessage');
+  String get passwordTooShort => _t('passwordTooShort');
+  String get showPassword => _t('showPassword');
+  String get hidePassword => _t('hidePassword');
+  String get googleRedirecting => _t('googleRedirecting');
+  String get authErrorCancelled => _t('authErrorCancelled');
+  String get authErrorPopup => _t('authErrorPopup');
+  String get authErrorUnauthorizedDomain => _t('authErrorUnauthorizedDomain');
+  String get authErrorInvalidCredential => _t('authErrorInvalidCredential');
+  String get authErrorUserNotFound => _t('authErrorUserNotFound');
+  String get authErrorEmailInUse => _t('authErrorEmailInUse');
+  String get authErrorAccountExistsDifferent =>
+      _t('authErrorAccountExistsDifferent');
+  String get authErrorWeakPassword => _t('authErrorWeakPassword');
+  String get authErrorInvalidEmail => _t('authErrorInvalidEmail');
+  String get authErrorNetwork => _t('authErrorNetwork');
+  String get authErrorProviderDisabled => _t('authErrorProviderDisabled');
+  String get authErrorTooManyRequests => _t('authErrorTooManyRequests');
+  String get authErrorUserDisabled => _t('authErrorUserDisabled');
+  String get authErrorNotConfigured => _t('authErrorNotConfigured');
+  String get authErrorUnknown => _t('authErrorUnknown');
   String signedInAs(String name) => _f('signedInAs', {'name': name});
   String get guestUser => _t('guestUser');
   String get signOut => _t('signOut');
