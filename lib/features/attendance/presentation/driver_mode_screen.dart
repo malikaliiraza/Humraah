@@ -14,9 +14,11 @@ import '../../tracking/location_service.dart';
 import '../../admin/models/admin_student.dart';
 import '../../routes/data/models/bus_route.dart';
 import '../../routes/data/repositories/route_repository.dart';
+import '../../tripsystem/trip_repository.dart';
 import '../data/attendance_repository.dart';
 import '../models/boarding_record.dart';
 import 'driver_scan_screen.dart';
+import '../../../core/back_button.dart';
 
 /// Driver mode: mark the students boarding this route today.
 ///
@@ -185,7 +187,36 @@ class _DriverModeScreenState extends State<DriverModeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final routes = context.watch<RouteRepository>().routes;
+    AuthService auth;
+    try {
+      auth = context.watch<AuthService>();
+    } on ProviderNotFoundException {
+      auth = AuthService.demo(role: UserRole.driver);
+    }
+    TripRepository tripRepo;
+    try {
+      tripRepo = context.watch<TripRepository>();
+    } on ProviderNotFoundException {
+      tripRepo = TripRepository();
+    }
+    final myTrip = tripRepo.tripById(auth.tripId);
+    // A trip driver shares live location for that trip's bus only:
+    // the trip is the route (live_buses/{tripId}).
+    final routes = <BusRoute>[
+      if (myTrip != null)
+        BusRoute(
+          id: myTrip.tripId,
+          name: '${myTrip.routeName} · ${myTrip.busNumber}',
+          from: myTrip.from,
+          to: myTrip.destination,
+          departureMinutes: 480,
+          isCustom: true,
+        ),
+      ...context
+          .watch<RouteRepository>()
+          .routes
+          .where((r) => r.isCustom && r.id != auth.tripId),
+    ];
     final admin = context.watch<AdminRepository>();
     final attendance = context.watch<AttendanceRepository>();
     final today = DateTime.now();
@@ -200,7 +231,19 @@ class _DriverModeScreenState extends State<DriverModeScreen> {
           );
     final students = selectedRoute == null
         ? <AdminStudent>[]
-        : admin.studentsOnRoute(selectedRoute.id);
+        : selectedRoute.id == auth.tripId
+            ? [
+                for (final a in tripRepo.assignmentsForTrip(selectedRoute.id))
+                  if (a.role == UserRole.student)
+                    AdminStudent(
+                      id: a.assignmentId,
+                      name: a.personName,
+                      studentId: a.identifier,
+                      routeId: selectedRoute.id,
+                      routeName: selectedRoute.name,
+                    ),
+              ]
+            : admin.studentsOnRoute(selectedRoute.id);
     final boardedIds = selectedRoute == null
         ? <String>{}
         : attendance.boardedStudentIds(selectedRoute.id, today);
@@ -212,7 +255,10 @@ class _DriverModeScreenState extends State<DriverModeScreen> {
         allowed: (role) => role.canUseDriverTools, title: l10n.driverMode);
     if (blocked != null) return blocked;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.driverMode)),
+      appBar: AppBar(
+          leading: const HumrahBackButton(onDark: true),
+          leadingWidth: 96,
+          title: Text(l10n.driverMode)),
       body: PageContainer(
           padding: EdgeInsets.zero,
           child: ListView(

@@ -11,6 +11,7 @@ import '../../admin/models/admin_student.dart';
 import '../../routes/data/models/bus_route.dart';
 import '../data/attendance_repository.dart';
 import '../models/boarding_record.dart';
+import '../../../core/back_button.dart';
 
 /// Matches a scanned code against the students recorded on this device.
 ///
@@ -176,7 +177,10 @@ class _DriverScanScreenState extends State<DriverScanScreen> {
         allowed: (role) => role.canUseDriverTools, title: l10n.scanPassQr);
     if (blocked != null) return blocked;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.scanBoardingTitle(widget.route.name))),
+      appBar: AppBar(
+          leading: const HumrahBackButton(onDark: true),
+          leadingWidth: 96,
+          title: Text(l10n.scanBoardingTitle(widget.route.name))),
       body: PageContainer(
           padding: EdgeInsets.zero,
           child: ListView(
