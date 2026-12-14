@@ -14,8 +14,6 @@ import '../../attendance/data/attendance_repository.dart';
 import '../../attendance/presentation/driver_mode_screen.dart';
 import '../../auth/auth_service.dart';
 import '../../tickets/data/trip_ticket_repository.dart';
-import '../../tickets/presentation/trip_ticket_screen.dart';
-import '../../workspace/setup_wizard_screen.dart';
 import '../../branding/data/university_profile_repository.dart';
 import '../../branding/presentation/university_header.dart';
 import '../../pass/data/bus_pass_repository.dart';
@@ -33,7 +31,7 @@ import '../../tickets/presentation/qr_scan_screen.dart';
 class HomeScreen extends StatefulWidget {
   const HomeScreen({this.onOpenTab, super.key});
 
-  /// Switches the shell tab (1 = Live Track, 2 = Routes, 3 = Alerts).
+  /// Switches the shell tab (1 = Trips, 2 = Live Track, 3 = Routes, 4 = Alerts).
   final ValueChanged<int>? onOpenTab;
 
   @override
@@ -54,9 +52,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _refreshPass() async {
     final auth = context.read<AuthService>();
     final pass = await _passes.loadPass();
-    if (auth.isDemo) {
-      await const TripTicketRepository().ensureDemoTicket();
-    }
     final tickets = await const TripTicketRepository().visibleTickets(auth);
     if (mounted) {
       setState(() {
@@ -122,12 +117,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: 16),
                         Wrap(spacing: 12, runSpacing: 8, children: [
                           ElevatedButton.icon(
-                            onPressed: () => widget.onOpenTab?.call(1),
+                            onPressed: () => widget.onOpenTab?.call(2),
                             icon: const Icon(Icons.my_location),
                             label: Text(l10n.navLiveTrack),
                           ),
                           OutlinedButton.icon(
-                            onPressed: () => widget.onOpenTab?.call(2),
+                            onPressed: () => widget.onOpenTab?.call(3),
                             icon: const Icon(Icons.route),
                             label: Text(l10n.navRoutes),
                           ),
@@ -165,74 +160,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   trailing: Icon(AppTheme.forwardChevron(context),
                       color: Colors.white),
                   onTap: () => _push(const SosScreen()),
-                ),
-              ),
-            ],
-            if (auth.isDemo) ...[
-              SectionTitle(l10n.demoGuideTitle),
-              Card(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(l10n.demoGuideBody),
-                      ),
-                    ),
-                    for (final (label, role, screen)
-                        in <(String, UserRole?, Widget?)>[
-                      (
-                        l10n.demoGuideInvite,
-                        UserRole.office,
-                        const AdminDashboardScreen(showVerificationCodes: true)
-                      ),
-                      (
-                        l10n.demoGuidePass,
-                        UserRole.office,
-                        const DigitalPassScreen()
-                      ),
-                      (
-                        l10n.demoGuideTicket,
-                        UserRole.office,
-                        const TripTicketScreen()
-                      ),
-                      (
-                        l10n.demoGuideStudent,
-                        UserRole.student,
-                        const TripTicketScreen()
-                      ),
-                      (
-                        l10n.demoGuideTeacher,
-                        UserRole.teacher,
-                        const QrScanScreen()
-                      ),
-                      (
-                        l10n.demoGuideParent,
-                        UserRole.parent,
-                        const TripTicketScreen()
-                      ),
-                      (l10n.demoGuideSetup, null, const SetupWizardScreen()),
-                      (l10n.demoGuideRoute, UserRole.student, null),
-                    ])
-                      ListTile(
-                        leading: const Icon(Icons.play_circle_outline,
-                            color: AppTheme.primaryTeal),
-                        title: Text(label),
-                        trailing: Icon(AppTheme.forwardChevron(context)),
-                        onTap: () async {
-                          if (role != null) {
-                            await context.read<AuthService>().chooseRole(role);
-                          }
-                          if (!context.mounted) return;
-                          if (screen == null) {
-                            widget.onOpenTab?.call(2);
-                          } else {
-                            _push(screen);
-                          }
-                        },
-                      ),
-                  ],
                 ),
               ),
             ],
@@ -284,13 +211,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 trailing: DataScope.isScoped(auth)
                     ? null
                     : TextButton(
-                        onPressed: () => widget.onOpenTab?.call(2),
+                        onPressed: () => widget.onOpenTab?.call(3),
                         child: Text(l10n.allRoutes))),
-            Text(
-                repository.hasCustomRoutes
-                    ? l10n.routesWithCustomNote
-                    : l10n.sampleRoutesNote,
-                style: Theme.of(context).textTheme.bodySmall),
+            if (routes.isEmpty) Text(l10n.noTripsBody),
             const SizedBox(height: 12),
             for (final route in routes.take(3))
               RouteCard(
@@ -305,6 +228,12 @@ class _HomeScreenState extends State<HomeScreen> {
               // Role gating: students and parents never see transport
               // office, driver mode or scanning here.
               final actions = <(IconData, String, String, VoidCallback)>[
+                (
+                  Icons.luggage,
+                  auth.role == UserRole.office ? l10n.tripsTitle : l10n.myTrip,
+                  l10n.adminTripsBody,
+                  () => widget.onOpenTab?.call(1),
+                ),
                 (
                   Icons.badge,
                   l10n.myBusPass,
@@ -321,13 +250,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   Icons.my_location,
                   l10n.navLiveTrack,
                   l10n.howStep2Body,
-                  () => widget.onOpenTab?.call(1),
+                  () => widget.onOpenTab?.call(2),
                 ),
                 (
                   Icons.route,
                   l10n.navRoutes,
                   l10n.howStep1Body,
-                  () => widget.onOpenTab?.call(2),
+                  () => widget.onOpenTab?.call(3),
                 ),
                 if (role.canScanTickets)
                   (
@@ -367,7 +296,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               announcements.announcements.first.title)
                           : l10n.allCaughtUp(
                               announcements.announcements.first.title),
-                  () => widget.onOpenTab?.call(3),
+                  () => widget.onOpenTab?.call(4),
                 ),
                 (
                   Icons.sos,
@@ -473,7 +402,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 8),
             Center(
               child: Text(
-                '${auth.isGuest ? l10n.guestUser : (auth.displayName ?? auth.email ?? '')} • ${l10n.versionLabel}',
+                '${auth.displayName ?? auth.email ?? ''} • ${l10n.versionLabel}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
