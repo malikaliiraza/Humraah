@@ -32,6 +32,8 @@ class TripTicket {
     this.isSample = false,
     this.syncStatus = 'local',
     this.parentLinkCode,
+    this.tripId,
+    this.universityId,
   });
 
   static const int rotationSeconds = 30;
@@ -62,6 +64,10 @@ class TripTicket {
   /// unchanged across views until admin regenerates it.
   final String? parentLinkCode;
 
+  /// Trip this ticket belongs to (null for a plain route ticket).
+  final String? tripId;
+  final String? universityId;
+
   String get stableParentLinkCode =>
       parentLinkCode ??
       'PAR-${sha256.convert(utf8.encode('parent|$ticketId|$secret')).toString().substring(0, 4).toUpperCase()}-${sha256.convert(utf8.encode('parent2|$ticketId|$secret')).toString().substring(0, 4).toUpperCase()}';
@@ -91,6 +97,7 @@ class TripTicket {
       'window': window,
       'token': tokenForWindow(window),
       'sample': isSample,
+      'tripId': tripId,
     });
   }
 
@@ -102,6 +109,8 @@ class TripTicket {
     DateTime? verifiedAt,
     String? syncStatus,
     String? parentLinkCode,
+    String? tripId,
+    String? universityId,
   }) {
     return TripTicket(
       ticketId: ticketId,
@@ -123,6 +132,8 @@ class TripTicket {
       isSample: isSample,
       syncStatus: syncStatus ?? this.syncStatus,
       parentLinkCode: parentLinkCode ?? this.parentLinkCode,
+      tripId: tripId ?? this.tripId,
+      universityId: universityId ?? this.universityId,
     );
   }
 
@@ -146,6 +157,8 @@ class TripTicket {
         'isSample': isSample,
         'syncStatus': syncStatus,
         'parentLinkCode': stableParentLinkCode,
+        'tripId': tripId,
+        'universityId': universityId,
       };
 
   factory TripTicket.fromJson(Map<String, dynamic> json) {
@@ -172,6 +185,8 @@ class TripTicket {
       isSample: json['isSample'] as bool? ?? false,
       syncStatus: json['syncStatus'] as String? ?? 'local',
       parentLinkCode: json['parentLinkCode'] as String?,
+      tripId: json['tripId'] as String?,
+      universityId: json['universityId'] as String?,
     );
   }
 
@@ -209,6 +224,7 @@ enum TripTicketValidation {
   sample,
   tampered,
   unknownTicket,
+  wrongTrip,
   badFormat,
 }
 
@@ -220,11 +236,41 @@ class TripTicketScan {
 
 /// Validates a scanned dynamic ticket QR against known tickets.
 class TripTicketValidator {
+  /// Manual entry by ticket ID (TKT-...) typed by the teacher when the
+  /// camera cannot scan. Same checks as QR minus the rotating token:
+  /// wrong trip, already used, cancelled, sample.
+  TripTicketScan validateTicketId(
+    String ticketId,
+    List<TripTicket> tickets, {
+    String? onlyTripId,
+  }) {
+    final id = ticketId.trim().toUpperCase();
+    final ticket =
+        tickets.where((t) => t.ticketId.toUpperCase() == id).firstOrNull;
+    if (ticket == null) {
+      return const TripTicketScan(TripTicketValidation.unknownTicket);
+    }
+    if (onlyTripId != null && ticket.tripId != onlyTripId) {
+      return TripTicketScan(TripTicketValidation.wrongTrip, ticket: ticket);
+    }
+    if (ticket.isUsed) {
+      return TripTicketScan(TripTicketValidation.alreadyUsed, ticket: ticket);
+    }
+    if (ticket.isSample) {
+      return TripTicketScan(TripTicketValidation.sample, ticket: ticket);
+    }
+    if (ticket.status == 'cancelled') {
+      return TripTicketScan(TripTicketValidation.cancelled, ticket: ticket);
+    }
+    return TripTicketScan(TripTicketValidation.valid, ticket: ticket);
+  }
+
   TripTicketScan validate(
     String code,
     List<TripTicket> tickets, {
     DateTime? now,
     bool allowSample = false,
+    String? onlyTripId,
   }) {
     Map<String, dynamic> json;
     try {
@@ -243,6 +289,10 @@ class TripTicketValidator {
         tickets.where((t) => t.ticketId == json['ticketId']).firstOrNull;
     if (ticket == null) {
       return const TripTicketScan(TripTicketValidation.unknownTicket);
+    }
+    // Trip isolation: a teacher of trip A can never verify trip B.
+    if (onlyTripId != null && ticket.tripId != onlyTripId) {
+      return TripTicketScan(TripTicketValidation.wrongTrip, ticket: ticket);
     }
     final window = json['window'] as int? ?? -1;
     final current = TripTicket.windowFor(now ?? DateTime.now());
