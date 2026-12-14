@@ -14,6 +14,7 @@ import '../../tracking/location_service.dart';
 import '../data/sos_repository.dart';
 import '../domain/sos_notification_service.dart';
 import '../models/sos_alert.dart';
+import '../../../core/back_button.dart';
 
 /// SOS emergency screen: a big red button that raises an alert.
 ///
@@ -199,7 +200,10 @@ class _SosScreenState extends State<SosScreen> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.sosEmergency)),
+      appBar: AppBar(
+          leading: const HumrahBackButton(onDark: true),
+          leadingWidth: 96,
+          title: Text(l10n.sosEmergency)),
       body: PageContainer(
           padding: EdgeInsets.zero,
           child: ListView(
