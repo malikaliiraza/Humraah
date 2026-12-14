@@ -6,6 +6,7 @@ import '../../../core/app_theme.dart';
 import '../../../core/page_container.dart';
 import '../data/announcement_repository.dart';
 import '../models/announcement.dart';
+import '../../../core/back_button.dart';
 
 /// The announcements feed: what the transport office has posted — delay
 /// alerts, route changes and general notices — newest first.
@@ -80,6 +81,8 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const HumrahBackButton(onDark: true),
+        leadingWidth: 96,
         title: Text(l10n.announcements),
         actions: [
           if (repository.unreadCount > 0)
