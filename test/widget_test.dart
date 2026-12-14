@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  testWidgets('home dashboard shows ہمراہ branding and sample routes',
+  testWidgets('home dashboard shows ہمراہ branding, real empty routes',
       (tester) async {
     await tester.pumpWidget(
       HumrahApp(
@@ -25,10 +25,8 @@ void main() {
     expect(find.text('Humrah'), findsWidgets);
     expect(find.text('Next departures'), findsOneWidget);
     await tester.pumpAndSettle();
-    // v0.13.4: student Home next departures = own route only (Route B).
-    await tester.scrollUntilVisible(find.text('Route B'), 200,
-        scrollable: find.byType(Scrollable).first);
-    expect(find.text('Route B'), findsOneWidget);
+    // Real app: no sample routes on Home.
+    expect(find.text('Route B'), findsNothing);
     expect(find.text('Route A'), findsNothing);
     await tester.scrollUntilVisible(find.text('My bus pass'), 200,
         scrollable: find.byType(Scrollable).first);

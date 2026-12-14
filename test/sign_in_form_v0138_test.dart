@@ -32,17 +32,18 @@ void main() {
     return auth;
   }
 
-  testWidgets('email form renders with Google and guest at mobile width',
+  testWidgets('email form renders with Google and Register at mobile width',
       (tester) async {
     await pumpSignIn(tester);
     expect(find.text('Continue with Google'), findsOneWidget);
-    expect(find.text('Continue as guest'), findsOneWidget);
+    expect(find.text('Continue as guest'), findsNothing);
+    expect(find.text('Register'), findsWidgets);
     expect(find.byKey(const Key('emailField')), findsOneWidget);
     expect(find.byKey(const Key('passwordField')), findsOneWidget);
     expect(find.byKey(const Key('emailSubmitButton')), findsOneWidget);
     expect(find.byKey(const Key('forgotPasswordButton')), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
-    expect(find.text('Version 0.13.8'), findsOneWidget);
+    expect(find.text('Sign in'), findsWidgets);
+    expect(find.text('Version 0.14.3'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -76,15 +77,15 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('toggleAuthModeButton')));
     await tester.tap(find.byKey(const Key('toggleAuthModeButton')));
     await tester.pump();
-    expect(find.text('Create account'), findsOneWidget);
-    expect(find.text('Already have an account? Sign in'), findsOneWidget);
+    expect(find.text('Create your account'), findsOneWidget);
+    expect(find.text('Already have an account?'), findsOneWidget);
     // Forgot password belongs to sign-in mode only.
     expect(find.byKey(const Key('forgotPasswordButton')), findsNothing);
 
     await tester.tap(find.byKey(const Key('toggleAuthModeButton')));
     await tester.pump();
-    expect(find.text('Sign in'), findsOneWidget);
-    expect(find.text('New here? Create account'), findsOneWidget);
+    expect(find.text('Sign in'), findsWidgets);
+    expect(find.text("Don't have an account?"), findsOneWidget);
     expect(find.byKey(const Key('forgotPasswordButton')), findsOneWidget);
   });
 
@@ -170,8 +171,8 @@ void main() {
       expect(urdu.signInButton, isNot(english.signInButton));
       expect(urdu.forgotPassword, isNotEmpty);
       expect(urdu.authErrorInvalidCredential, isNotEmpty);
-      expect(english.versionLabel, 'Version 0.13.8');
-      expect(urdu.versionLabel, contains('0.13.8'));
+      expect(english.versionLabel, 'Version 0.14.3');
+      expect(urdu.versionLabel, contains('0.14.3'));
     });
   });
 }
