@@ -14,6 +14,7 @@ import '../data/pass_sync_service.dart';
 import '../domain/pass_qr.dart';
 import '../models/bus_pass.dart';
 import 'fee_payment_screen.dart';
+import '../../../core/back_button.dart';
 
 /// Bus pass screen with an office-issued trust model.
 ///
@@ -117,7 +118,7 @@ class _DigitalPassScreenState extends State<DigitalPassScreen> {
         feeAmountPkr: fee,
         feePaid: _feePaid,
         receiptNo: _receiptController.text,
-        sampleOnly: !auth.canDoRealOfficeActions,
+        sampleOnly: false,
       );
       final synced = auth.canDoRealOfficeActions && await _sync.syncPass(pass);
       pass = pass.copyWith(
@@ -195,13 +196,18 @@ class _DigitalPassScreenState extends State<DigitalPassScreen> {
     final isOffice = _role == UserRole.office;
     if (_loading) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.myBusPass)),
+        appBar: AppBar(
+            leading: const HumrahBackButton(onDark: true),
+            leadingWidth: 96,
+            title: Text(l10n.myBusPass)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
     final pass = _pass;
     return Scaffold(
       appBar: AppBar(
+        leading: const HumrahBackButton(onDark: true),
+        leadingWidth: 96,
         title: Text(isOffice ? l10n.issuePassTitle : l10n.myBusPass),
       ),
       body: SingleChildScrollView(
@@ -253,11 +259,6 @@ class _DigitalPassScreenState extends State<DigitalPassScreen> {
                       ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.passSamplePreview,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 12),
                 _PassCard(
@@ -364,7 +365,6 @@ class _IssueForm extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(l10n.feeStartsSample),
         const SizedBox(height: 12),
         TextField(
           controller: receiptController,

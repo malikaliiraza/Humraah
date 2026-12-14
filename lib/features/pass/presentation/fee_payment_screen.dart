@@ -5,6 +5,7 @@ import '../../../core/page_container.dart';
 import '../../../core/role_gate.dart';
 import '../data/bus_pass_repository.dart';
 import '../models/bus_pass.dart';
+import '../../../core/back_button.dart';
 
 /// Transport-office fee recording for an issued bus pass.
 ///
@@ -75,7 +76,10 @@ class _FeePaymentScreenState extends State<FeePaymentScreen> {
         allowed: (role) => role.canUseOfficeTools, title: l10n.paySemesterFee);
     if (blocked != null) return blocked;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.paySemesterFee)),
+      appBar: AppBar(
+          leading: const HumrahBackButton(onDark: true),
+          leadingWidth: 96,
+          title: Text(l10n.paySemesterFee)),
       body: SingleChildScrollView(
         child: PageContainer(
           child: Column(
