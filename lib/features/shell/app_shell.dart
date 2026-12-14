@@ -11,6 +11,7 @@ import '../home/presentation/home_screen.dart';
 import '../map/live_map_screen.dart';
 import '../more/more_screen.dart';
 import '../routes/presentation/routes_screen.dart';
+import '../tripsystem/trips_screen.dart';
 
 /// App shell: five pages (Home, Live Track, Routes, Alerts, More).
 /// Bottom NavigationBar on narrow screens, NavigationRail on wide
@@ -45,6 +46,8 @@ class _AppShellState extends State<AppShell> {
     final unread = announcements.unreadCount;
     final pages = <Widget>[
       HomeScreen(onOpenTab: _openTab),
+      // ignore: prefer_const_constructors
+      TripsScreen(),
       // Not const: const pages would skip rebuilding on language change.
       // ignore: prefer_const_constructors
       LiveMapScreen(embedded: true),
@@ -57,6 +60,7 @@ class _AppShellState extends State<AppShell> {
     ];
     final destinations = <(IconData, IconData, String)>[
       (Icons.home_outlined, Icons.home, l10n.navHome),
+      (Icons.luggage_outlined, Icons.luggage, l10n.tripsTitle),
       (Icons.my_location_outlined, Icons.my_location, l10n.navLiveTrack),
       (Icons.route_outlined, Icons.route, l10n.navRoutes),
       (Icons.notifications_outlined, Icons.notifications, l10n.navAlerts),
@@ -71,7 +75,7 @@ class _AppShellState extends State<AppShell> {
         icon,
         color: selected ? Colors.white : AppTheme.primaryTealDark,
       );
-      if (i != 3 || unread == 0) return widget;
+      if (i != 4 || unread == 0) return widget;
       return Badge(
         label: Text('$unread',
             style: const TextStyle(
@@ -117,9 +121,7 @@ class _AppShellState extends State<AppShell> {
                   padding: const EdgeInsetsDirectional.only(end: 16),
                   child: Center(
                     child: Text(
-                      auth.isGuest
-                          ? l10n.guestUser
-                          : (auth.displayName ?? auth.email ?? ''),
+                      auth.displayName ?? auth.email ?? '',
                       style: const TextStyle(color: Colors.white),
                     ),
                   ),
@@ -128,12 +130,6 @@ class _AppShellState extends State<AppShell> {
           ),
           body: Column(
             children: [
-              if (auth.isDemo)
-                MaterialBanner(
-                  content: Text(l10n.demoBanner),
-                  leading: const Icon(Icons.science_outlined),
-                  actions: const [SizedBox.shrink()],
-                ),
               Expanded(
                 child: wide
                     ? Row(
