@@ -12,10 +12,21 @@ parents can follow the route, and the transport office runs its fleet
 from one dashboard.
 
 **Live:** https://hum-raah.web.app (same site also at https://humrah-pk.web.app)
-**Version:** 0.13.7
+**Version:** 0.13.8
 
 ## What is inside
 
+- **Sign-in that works on phones (v0.13.8)** — Google sign-in tries
+  the popup first and falls back once to a full-page redirect where
+  popups are blocked or unsupported (mobile and in-app browsers),
+  completing through the redirect result on return. A popup closed
+  by the user shows a clear message instead of redirecting. The
+  sign-in page also has an email and password form (sign in, create
+  account, forgot password) with English/Urdu validation and error
+  messages that include the Firebase error code. Role selection and
+  the verification code still come after sign-in; guest demo is
+  unchanged. Email sign-in needs the Email/Password provider enabled
+  in Firebase Auth.
 - **Redeem opens the portion (v0.13.7)** — fixes the live v0.13.6
   failure where a redeemed code was consumed but the verify screen
   stayed: auth-stage changes now replace the Navigator route, the
