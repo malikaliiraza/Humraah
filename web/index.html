@@ -18,7 +18,12 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="ہمراہ Humrah — Smart University Transport: live bus tracking, delay alerts, digital pass and QR tickets for Pakistani universities.">
+  <!-- Correct mobile scale from the first paint: without this, mobile
+       Chrome lays the page out at desktop width (zoomed out) and then
+       jumps/zooms in seconds later when Flutter sizes itself. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0C4444">
+  <meta name="description" content="Humrah - Smart University Transport: live bus tracking, delay alerts, digital pass and QR tickets for Pakistani universities.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -29,10 +34,10 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>ہمراہ | Humrah - Smart University Transport</title>
+  <title>Humrah - Smart University Transport</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    html, body { margin: 0; padding: 0; background: #E9E1CF; height: 100%; }
+    html, body { margin: 0; padding: 0; background: #E9E1CF; height: 100%; width: 100%; overflow: hidden; }
     #humrah-loading {
       position: fixed; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 12px;
@@ -82,6 +87,39 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // PWA install prompt: Chrome fires beforeinstallprompt once when
+    // the app is installable. Capture and hold it so the in-app
+    // "Install app" button (Flutter, via JS interop) can trigger the
+    // browser's own install dialog whenever the user taps it.
+    var humrahDeferredInstallPrompt = null;
+    var humrahAppInstalled = false;
+    window.addEventListener('beforeinstallprompt', function (event) {
+      event.preventDefault();
+      humrahDeferredInstallPrompt = event;
+    });
+    window.addEventListener('appinstalled', function () {
+      humrahDeferredInstallPrompt = null;
+      humrahAppInstalled = true;
+    });
+    window.humrahInstallAvailable = function () {
+      return !!humrahDeferredInstallPrompt;
+    };
+    window.humrahIsStandalone = function () {
+      return humrahAppInstalled ||
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+    };
+    window.humrahPromptInstall = function () {
+      if (!humrahDeferredInstallPrompt) return Promise.resolve(false);
+      var promptEvent = humrahDeferredInstallPrompt;
+      humrahDeferredInstallPrompt = null;
+      promptEvent.prompt();
+      return promptEvent.userChoice.then(function (choice) {
+        return choice.outcome === 'accepted';
+      }).catch(function () { return false; });
+    };
+  </script>
   <script src="flutter_bootstrap.js" async></script>
   <script>
     // Always run the latest deployed version: ask the service worker to
