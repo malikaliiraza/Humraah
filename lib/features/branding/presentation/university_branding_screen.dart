@@ -6,6 +6,7 @@ import '../../../core/page_container.dart';
 import '../data/university_profile_repository.dart';
 import '../models/university_profile.dart';
 import 'university_header.dart';
+import '../../../core/back_button.dart';
 
 /// The transport office edits its university branding here: the name,
 /// the tagline and one of five brand colours.
@@ -121,7 +122,10 @@ class _UniversityBrandingScreenState extends State<UniversityBrandingScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.universityBranding)),
+      appBar: AppBar(
+          leading: const HumrahBackButton(onDark: true),
+          leadingWidth: 96,
+          title: Text(l10n.universityBranding)),
       body: PageContainer(
           padding: EdgeInsets.zero,
           child: ListView(
