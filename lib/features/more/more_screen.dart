@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/app_localization.dart';
 import '../../core/app_theme.dart';
 import '../../core/humrah_logo.dart';
+import '../../core/install_app_button.dart';
 import '../../core/page_container.dart';
 import '../../core/role_gate.dart';
 import '../admin/presentation/admin_dashboard_screen.dart';
@@ -29,7 +30,7 @@ class MoreScreen extends StatelessWidget {
       UserRole.driver => l10n.roleDriver,
       UserRole.teacher => l10n.roleTeacher,
       UserRole.office => l10n.roleOffice,
-      null => l10n.guestUser,
+      null => l10n.roleStudent,
     };
   }
 
@@ -38,9 +39,7 @@ class MoreScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final auth = context.watch<AuthService>();
     final languageService = context.watch<LanguageService>();
-    final name = auth.isGuest
-        ? l10n.guestUser
-        : (auth.displayName ?? auth.email ?? l10n.guestUser);
+    final name = auth.displayName ?? auth.email ?? '';
 
     void push(Widget screen) => Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -111,11 +110,8 @@ class MoreScreen extends StatelessWidget {
                       ),
                 title: Text(name),
                 subtitle: Text(
-                  auth.isGuest
-                      ? '${l10n.yourRole}: ${_roleLabel(l10n, auth.role)}'
-                      : '${auth.email ?? ''}\n${l10n.yourRole}: ${_roleLabel(l10n, auth.role)}',
-                ),
-                isThreeLine: !auth.isGuest,
+                    '${auth.email ?? ''}\n${l10n.yourRole}: ${_roleLabel(l10n, auth.role)}'),
+                isThreeLine: true,
               ),
             ),
             const SizedBox(height: 12),
@@ -129,23 +125,38 @@ class MoreScreen extends StatelessWidget {
                     Text(l10n.changeRole,
                         style: Theme.of(context).textTheme.titleSmall),
                     const SizedBox(height: 8),
-                    if (auth.isVerified)
-                      Text(l10n.verifiedRoleNote)
-                    else
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final role in UserRole.values)
-                            ChoiceChip(
-                              label: Text(
-                                  '${_roleLabel(l10n, role)} · ${l10n.demoLabel}'),
-                              selected: auth.role == role,
-                              onSelected: (_) =>
-                                  context.read<AuthService>().chooseRole(role),
+                    Text(l10n.verifiedRoleNote),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            key: const Key('changeRoleButton'),
+                            onPressed: () =>
+                                context.read<AuthService>().enterAnotherCode(),
+                            icon: const Icon(Icons.swap_horiz),
+                            label: Text(l10n.changeRole),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(48),
+                              backgroundColor: Colors.white,
                             ),
-                        ],
-                      ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            key: const Key('enterAnotherCodeButton'),
+                            onPressed: () =>
+                                context.read<AuthService>().enterAnotherCode(),
+                            icon: const Icon(Icons.key_outlined),
+                            label: Text(l10n.enterAnotherCode),
+                            style: ElevatedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(48),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
@@ -206,6 +217,8 @@ class MoreScreen extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 20),
+            const InstallAppButton(),
             const SizedBox(height: 20),
             const Center(child: HumrahLogo(size: 96, showTagline: false)),
             const SizedBox(height: 16),
