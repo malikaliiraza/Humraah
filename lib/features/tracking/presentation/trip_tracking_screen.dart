@@ -13,6 +13,7 @@ import '../../trips/data/models/recorded_trip.dart';
 import '../../trips/data/trip_history_service.dart';
 import '../geo_math.dart';
 import '../location_service.dart';
+import '../../../core/back_button.dart';
 
 /// Live trip tracking for one route.
 ///
@@ -171,7 +172,10 @@ class _TripTrackingScreenState extends State<TripTrackingScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.liveTrip(widget.route.name))),
+      appBar: AppBar(
+          leading: const HumrahBackButton(onDark: true),
+          leadingWidth: 96,
+          title: Text(l10n.liveTrip(widget.route.name))),
       body: PageContainer(
           padding: EdgeInsets.zero,
           child: ListView(
