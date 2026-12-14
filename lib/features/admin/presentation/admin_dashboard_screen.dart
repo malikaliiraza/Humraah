@@ -10,6 +10,7 @@ import '../../announcements/presentation/post_announcement_sheet.dart';
 import '../../branding/data/university_profile_repository.dart';
 import '../../branding/presentation/university_branding_screen.dart';
 import '../../routes/data/models/bus_route.dart';
+import '../../auth/invites_screen.dart';
 import '../../routes/data/repositories/route_repository.dart';
 import '../data/admin_repository.dart';
 import '../models/admin_bus.dart';
@@ -18,6 +19,7 @@ import '../models/admin_student.dart';
 import 'admin_entry_sheet.dart';
 import 'admin_reports_screen.dart';
 import 'route_entry_sheet.dart';
+import '../../../core/back_button.dart';
 
 /// Admin dashboard for the transport office: the buses, drivers and
 /// students the office has added, plus the routes.
@@ -30,7 +32,10 @@ import 'route_entry_sheet.dart';
 /// Routes section, edit them and delete them; the bundled sample routes
 /// are marked Sample and stay read-only.
 class AdminDashboardScreen extends StatefulWidget {
-  const AdminDashboardScreen({super.key});
+  const AdminDashboardScreen({super.key, this.showVerificationCodes = false});
+
+  /// Admin opens straight at Verification codes when requested.
+  final bool showVerificationCodes;
 
   @override
   State<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
@@ -45,6 +50,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    if (widget.showVerificationCodes) {
+      // Admin opens straight at Verification codes when requested.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const InvitesScreen()));
+        }
+      });
+    }
     _tabController.addListener(() {
       if (_tabController.indexIsChanging) return;
       if (_tabIndex != _tabController.index) {
@@ -216,6 +230,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     if (blocked != null) return blocked;
     return Scaffold(
       appBar: AppBar(
+        leading: const HumrahBackButton(onDark: true),
+        leadingWidth: 96,
         title: Text(l10n.transportOffice),
         actions: [
           IconButton(
@@ -306,6 +322,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                 ),
               ),
               const SizedBox(height: 16),
+              const SizedBox(height: 16),
               SizedBox(
                 height: _tabContentHeight(admin),
                 child: TabBarView(
@@ -370,12 +387,29 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                             ],
                           )
                         : _StatusChip(
-                            label: l10n.sampleRouteLabel,
+                            label: l10n.customRouteLabel,
                             color: AppTheme.alertAmber,
                           ),
                     onTap: route.isCustom ? () => _editRoute(route) : null,
                   ),
                 ),
+              const SizedBox(height: 24),
+              // Whole verification-code procedure lives inside Admin.
+              Card(
+                key: const Key('adminVerificationCodesCard'),
+                child: ListTile(
+                  leading: const Icon(Icons.key_outlined),
+                  title: Text(l10n.adminVerificationCodes),
+                  subtitle: Text(l10n.adminVerificationCodesBody),
+                  isThreeLine: true,
+                  trailing: Icon(AppTheme.forwardChevron(context)),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                        builder: (_) => const InvitesScreen()),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
             ],
           )),
     );

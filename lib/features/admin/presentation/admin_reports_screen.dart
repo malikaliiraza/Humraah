@@ -12,6 +12,7 @@ import '../../routes/data/repositories/route_repository.dart';
 import '../../trips/data/models/recorded_trip.dart';
 import '../data/admin_repository.dart';
 import '../models/admin_report.dart';
+import '../../../core/back_button.dart';
 
 /// Admin reports for the transport office: attendance from the driver's
 /// QR boarding records and delays from the trips recorded on this
@@ -97,6 +98,8 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     if (blocked != null) return blocked;
     return Scaffold(
       appBar: AppBar(
+        leading: const HumrahBackButton(onDark: true),
+        leadingWidth: 96,
         title: Text(l10n.reports),
         actions: [
           IconButton(
