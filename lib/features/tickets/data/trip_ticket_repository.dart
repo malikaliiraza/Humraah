@@ -43,17 +43,31 @@ class TripTicketRepository {
   /// Tickets visible to [auth]: office/teacher/driver see all on this
   /// device; student/parent see ONLY their own (parent = child's ID).
   Future<List<TripTicket>> visibleTickets(AuthService auth) async {
-    final all = await tickets();
-    if (auth.isDemo) {
-      // Demo shows sample/demo tickets only.
-      return all.where((t) => t.isSample).toList();
-    }
+    // Old sample tickets never show again (demo removed in v0.14.0).
+    final all = (await tickets()).where((t) => !t.isSample).toList();
     return switch (auth.role) {
-      UserRole.office || UserRole.teacher || UserRole.driver => all,
-      UserRole.student || UserRole.parent => all
+      // Admin sees the workspace; teacher/driver only their trip.
+      UserRole.office => all
+          .where((t) =>
+              auth.workspaceId == null ||
+              t.universityId == null ||
+              t.universityId == auth.workspaceId)
+          .toList(),
+      UserRole.teacher || UserRole.driver => auth.tripId == null
+          ? all
+          : all.where((t) => t.tripId == auth.tripId).toList(),
+      UserRole.student => all
           .where((t) =>
               t.studentId.toLowerCase() ==
-              (auth.verifiedIdentifier ?? '').toLowerCase())
+                  (auth.verifiedIdentifier ?? '').toLowerCase() &&
+              (auth.tripId == null || t.tripId == auth.tripId))
+          .toList(),
+      UserRole.parent => all
+          .where((t) =>
+              t.studentId.toLowerCase() ==
+                  (auth.childIdentifier ?? auth.verifiedIdentifier ?? '')
+                      .toLowerCase() &&
+              (auth.tripId == null || t.tripId == auth.tripId))
           .toList(),
       null => <TripTicket>[],
     };
@@ -128,6 +142,8 @@ class TripTicketRepository {
     bool paymentPaid = false,
     int paymentAmountPkr = 0,
     String? receiptNo,
+    String? tripId,
+    String? universityId,
   }) async {
     if (auth.role != UserRole.office) {
       throw StateError(
@@ -137,7 +153,7 @@ class TripTicketRepository {
     final prefs = await SharedPreferences.getInstance();
     final counter = (prefs.getInt(_counterKey) ?? 0) + 1;
     await prefs.setInt(_counterKey, counter);
-    final sample = auth.isDemo;
+    const sample = false;
     var ticket = TripTicket(
       ticketId:
           'TKT-${counter.toString().padLeft(6, '0')}-${DateTime.now().millisecondsSinceEpoch.toRadixString(36).toUpperCase()}',
@@ -156,10 +172,11 @@ class TripTicketRepository {
       isSample: sample,
       parentLinkCode:
           'PAR-${TripTicket.newSecret().substring(0, 4).toUpperCase()}-${TripTicket.newSecret().substring(0, 4).toUpperCase()}',
+      tripId: tripId,
+      universityId: universityId,
     );
     final synced = await _syncTicket(ticket);
-    ticket = ticket.copyWith(
-        syncStatus: synced ? 'synced' : (sample ? 'local' : 'syncFailed'));
+    ticket = ticket.copyWith(syncStatus: synced ? 'synced' : 'syncFailed');
     final all = await tickets();
     all.insert(0, ticket);
     await _save(all);
