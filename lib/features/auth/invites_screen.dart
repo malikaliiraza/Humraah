@@ -9,6 +9,7 @@ import '../../core/page_container.dart';
 import '../../core/role_gate.dart';
 import 'auth_service.dart';
 import 'invite_service.dart';
+import '../../core/back_button.dart';
 
 /// Admin-only verification codes screen.
 ///
@@ -27,7 +28,10 @@ class InvitesScreen extends StatelessWidget {
         title: l10n.adminVerificationCodes);
     if (blocked != null) return blocked;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.adminVerificationCodes)),
+      appBar: AppBar(
+          leading: const HumrahBackButton(onDark: true),
+          leadingWidth: 96,
+          title: Text(l10n.adminVerificationCodes)),
       body: const SingleChildScrollView(
         child: PageContainer(child: VerificationCodesSection()),
       ),
@@ -36,7 +40,7 @@ class InvitesScreen extends StatelessWidget {
 }
 
 /// Complete Admin verification-codes procedure, embedded in the Admin
-/// dashboard and opened full-screen from there / the Demo guide.
+/// dashboard and opened full-screen from there.
 class VerificationCodesSection extends StatefulWidget {
   const VerificationCodesSection({super.key});
 
@@ -151,13 +155,12 @@ class _VerificationCodesSectionState extends State<VerificationCodesSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    AuthService? auth;
     try {
-      auth = context.watch<AuthService>();
+      context.watch<AuthService>();
     } on ProviderNotFoundException {
-      auth = null; // single-screen tests; real app always provides it
+      // single-screen tests; real app always provides it
     }
-    final demo = !(auth?.canDoRealOfficeActions ?? false);
+    const demo = false;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -165,15 +168,6 @@ class _VerificationCodesSectionState extends State<VerificationCodesSection> {
             style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),
         Text(l10n.adminVerificationCodesBody),
-        const SizedBox(height: 12),
-        if (demo)
-          Card(
-            color: AppTheme.amberBright.withValues(alpha: 0.18),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.invitesDemoNote),
-            ),
-          ),
         const SizedBox(height: 16),
         Text(l10n.invitesIntro),
         const SizedBox(height: 16),
@@ -263,7 +257,7 @@ class _VerificationCodesSectionState extends State<VerificationCodesSection> {
             Card(
               child: ListTile(
                 title: Text(
-                  '${invite.code}${invite.isDemo ? ' · ${l10n.demoLabel}' : ''}',
+                  invite.code,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 subtitle: Text(

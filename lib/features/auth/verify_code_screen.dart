@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_localization.dart';
 import '../../core/app_theme.dart';
+import '../../core/back_button.dart';
 import '../../core/humrah_logo.dart';
 import '../../core/page_container.dart';
 import 'auth_service.dart';
@@ -71,12 +72,8 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
     });
     final auth = context.read<AuthService>();
     try {
-      // Guest / no Google session redeems locally (demo preview);
-      // it must never depend on Firestore connectivity.
-      final result = (auth.isGuest || auth.email == null)
-          ? await auth.redeemDemoInvite(
-              _codeController.text, _idController.text)
-          : await auth.redeemInvite(_codeController.text, _idController.text);
+      final result =
+          await auth.redeemInvite(_codeController.text, _idController.text);
       if (!mounted) return;
       setState(() {
         _busy = false;
@@ -131,16 +128,6 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                key: const Key('verifyDemoButton'),
-                onPressed: () => context.read<AuthService>().continueAsGuest(),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                  backgroundColor: Colors.white,
-                ),
-                child: Text(l10n.verifyDemoInstead),
-              ),
             ],
           ),
         ),
@@ -152,6 +139,12 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: HumrahBackButton(
+                    onBack: () => context.read<AuthService>().backToRoles(),
+                  ),
+                ),
                 const Center(child: HumrahLogo(size: 60, showTagline: false)),
                 const SizedBox(height: 12),
                 Text(
@@ -175,7 +168,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                   textCapitalization: TextCapitalization.characters,
                   decoration: InputDecoration(
                     labelText: l10n.verifyCodeField,
-                    hintText: 'HUM-XXXX-XXXX',
+                    hintText: 'STU-XXXX-XXXX',
                     border: const OutlineInputBorder(),
                   ),
                 ),

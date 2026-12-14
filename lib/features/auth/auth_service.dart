@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/firebase_config.dart';
+import '../tripsystem/trip_repository.dart';
 import 'invite_service.dart';
 
 /// Who is using Humrah. Selecting a role never opens that portion:
@@ -104,6 +105,9 @@ class AuthService extends ChangeNotifier {
     String? displayName,
     String? email,
     String? photoUrl,
+    String? workspaceId,
+    String? tripId,
+    String? childIdentifier,
     SharedPreferences? prefs,
   })  : _stage = stage,
         _role = role,
@@ -113,11 +117,23 @@ class AuthService extends ChangeNotifier {
         _displayName = displayName,
         _email = email,
         _photoUrl = photoUrl,
+        _workspaceId = workspaceId,
+        _tripId = tripId,
+        _childIdentifier = childIdentifier,
         _prefs = prefs;
 
-  /// A ready-made guest session, for tests and previews.
+  /// A ready-made verified session, for tests only. There is no
+  /// guest/demo entry in the app UI any more (v0.14.0): every real
+  /// session is signed in and code-verified.
   factory AuthService.demo({UserRole role = UserRole.student}) {
-    return AuthService(stage: AuthStage.ready, role: role, isGuest: true);
+    return AuthService(
+      stage: AuthStage.ready,
+      role: role,
+      isVerified: true,
+      verifiedIdentifier: 'SAMPLE-ID',
+      email: 'test@humrah.local',
+      displayName: 'Test User',
+    );
   }
 
   /// A verified session, for tests.
@@ -141,6 +157,10 @@ class AuthService extends ChangeNotifier {
   static const String verifiedIdKey = 'humrah_verified_id_v1';
   static const String verifiedDemoKey = 'humrah_verified_demo_v1';
   static const String verifiedEmailKey = 'humrah_verified_email_v1';
+  static const String workspaceIdKey = 'humrah_workspace_id_v1';
+  static const String tripIdKey = 'humrah_trip_id_v1';
+  static const String childIdKey = 'humrah_child_id_v1';
+  static const String cnicKey = 'humrah_cnic_v1';
 
   AuthStage _stage;
   UserRole? _role;
@@ -151,6 +171,9 @@ class AuthService extends ChangeNotifier {
   String? _displayName;
   String? _email;
   String? _photoUrl;
+  String? _workspaceId;
+  String? _tripId;
+  String? _childIdentifier;
   bool _busy = false;
   final SharedPreferences? _prefs;
 
@@ -163,11 +186,20 @@ class AuthService extends ChangeNotifier {
   /// True only after Google sign-in + invite redemption (or an existing
   /// verified role record). Demo/guest is never verified.
   bool get isVerified => _isVerified && isSignedIn;
-  bool get isDemo => !isVerified;
+
+  /// Demo mode was removed in v0.14.0. Kept as a constant false so
+  /// older call sites compile; nothing in the UI is demo/sample.
+  bool get isDemo => false;
+  String? get workspaceId => _workspaceId;
+  String? get tripId => _tripId;
+
+  /// For a parent session: the one child's student ID.
+  String? get childIdentifier => _childIdentifier;
   String? get verifiedIdentifier => _verifiedIdentifier;
 
   /// Real (non-sample) actions: issuing real passes, office invites.
-  bool get canDoRealOfficeActions => isVerified && _role == UserRole.office;
+  bool get canDoRealOfficeActions =>
+      _role == UserRole.office && (isVerified || _workspaceId != null);
   bool get busy => _busy;
   String? get displayName => _displayName;
   String? get email => _email;
@@ -261,25 +293,10 @@ class AuthService extends ChangeNotifier {
       await service._finishSignIn(user);
       return service;
     }
+    // Guest/demo sessions from older versions are not restored:
+    // v0.14.0 is real sign-in only.
     if (guest) {
-      // A redeemed demo code reopens its labelled demo portion on
-      // reload; otherwise roles come after guest entry.
-      final demoRole = UserRole.fromName(prefs.getString(verifiedRoleKey));
-      if (demoRole != null && (prefs.getBool(verifiedDemoKey) ?? false)) {
-        return AuthService(
-          stage: AuthStage.ready,
-          role: demoRole,
-          isGuest: true,
-          verifiedIdentifier: prefs.getString(verifiedIdKey),
-          prefs: prefs,
-        );
-      }
-      return AuthService(
-        stage: AuthStage.chooseRole,
-        role: role,
-        isGuest: true,
-        prefs: prefs,
-      );
+      await prefs.setBool(guestKey, false);
     }
     return AuthService(role: role, prefs: prefs);
   }
@@ -299,6 +316,9 @@ class AuthService extends ChangeNotifier {
       _role = local._role;
       _isVerified = local._isVerified;
       _verifiedIdentifier = local._verifiedIdentifier;
+      _workspaceId = local._workspaceId;
+      _tripId = local._tripId;
+      _childIdentifier = local._childIdentifier;
       _stage = AuthStage.ready;
       return;
     }
@@ -418,8 +438,8 @@ class AuthService extends ChangeNotifier {
   /// Creates an email and password account, then follows the same
   /// post-sign-in path as Google: role selection, then the
   /// verification code before any real portion opens.
-  Future<AuthResult> createAccountWithEmail(
-      String email, String password) async {
+  Future<AuthResult> createAccountWithEmail(String email, String password,
+      {String? displayName, String? cnic}) async {
     if (_busy) {
       return const AuthResult.failure(AuthErrorKind.unknown, code: 'busy');
     }
@@ -437,7 +457,19 @@ class AuthService extends ChangeNotifier {
       if (user == null) {
         return const AuthResult.failure(AuthErrorKind.unknown, code: 'no-user');
       }
+      if (displayName != null && displayName.trim().isNotEmpty) {
+        try {
+          await user.updateDisplayName(displayName.trim());
+        } catch (_) {}
+      }
+      if (cnic != null && cnic.trim().isNotEmpty) {
+        await _prefs?.setString(cnicKey, cnic.trim());
+      }
       await _finishSignIn(user);
+      if (displayName != null && displayName.trim().isNotEmpty) {
+        _displayName = displayName.trim();
+        notifyListeners();
+      }
       return const AuthResult.success();
     } on FirebaseAuthException catch (e) {
       return _failure(e);
@@ -475,31 +507,17 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  /// Guest entry was removed in v0.14.0. Kept only so old call sites
+  /// compile; it never opens anything.
   Future<void> continueAsGuest() async {
-    _isGuest = true;
-    _isVerified = false;
-    _verifiedIdentifier = null;
-    _displayName = null;
-    _email = null;
-    _photoUrl = null;
-    _stage = AuthStage.chooseRole;
+    _stage = AuthStage.signedOut;
     notifyListeners();
-    await _prefs?.setBool(guestKey, true);
   }
 
   /// Role tapped after sign-in/guest entry. A signed-in unverified user tapping a
   /// role stays locked on the verification screen, and a verified
   /// role cannot be switched by tapping — that needs a new invite.
   Future<void> chooseRole(UserRole role) async {
-    if (_isGuest) {
-      // Demo preview of that role, sample data only.
-      _role = role;
-      _pendingRole = null;
-      await _prefs?.setString(roleKey, role.name);
-      _stage = AuthStage.ready;
-      notifyListeners();
-      return;
-    }
     if (_isVerified) return; // verified role needs a new invite to change
     if (isSignedIn) {
       // Real portion opens only after the verification code.
@@ -507,6 +525,26 @@ class AuthService extends ChangeNotifier {
       _stage = AuthStage.verifyCode;
       notifyListeners();
     }
+  }
+
+  /// Change role / enter another code from inside a portion (e.g. an
+  /// admin testing a student or teacher code). Keeps the sign-in,
+  /// clears the current portion, returns to role selection. The old
+  /// portion can be reopened by entering its code again.
+  Future<void> enterAnotherCode() async {
+    _isVerified = false;
+    _verifiedIdentifier = null;
+    _role = null;
+    _pendingRole = null;
+    _workspaceId = null;
+    _tripId = null;
+    _childIdentifier = null;
+    _stage = AuthStage.chooseRole;
+    notifyListeners();
+    await _prefs?.remove(verifiedRoleKey);
+    await _prefs?.remove(verifiedIdKey);
+    await _prefs?.remove(verifiedDemoKey);
+    await _prefs?.remove(verifiedEmailKey);
   }
 
   /// Back from verification to role selection.
@@ -527,6 +565,9 @@ class AuthService extends ChangeNotifier {
     await _prefs?.setBool(verifiedDemoKey, demo);
     await _prefs?.setString(verifiedEmailKey, _email ?? '');
     await _prefs?.setString(roleKey, _role!.name);
+    await _prefs?.setString(workspaceIdKey, _workspaceId ?? '');
+    await _prefs?.setString(tripIdKey, _tripId ?? '');
+    await _prefs?.setString(childIdKey, _childIdentifier ?? '');
   }
 
   /// Restores a persisted redeemed record for [email] (reload path).
@@ -539,38 +580,64 @@ class AuthService extends ChangeNotifier {
     final savedEmail = store.getString(verifiedEmailKey) ?? '';
     if (savedEmail.toLowerCase() != email.trim().toLowerCase()) return null;
     final demo = store.getBool(verifiedDemoKey) ?? false;
+    if (demo) return null; // old demo records never open real access
+    String? orNull(String? v) => (v == null || v.isEmpty) ? null : v;
     return AuthService(
       stage: AuthStage.ready,
       role: role,
-      isVerified: !demo,
+      isVerified: true,
       verifiedIdentifier: store.getString(verifiedIdKey),
       email: email,
+      workspaceId: orNull(store.getString(workspaceIdKey)),
+      tripId: orNull(store.getString(tripIdKey)),
+      childIdentifier: orNull(store.getString(childIdKey)),
       prefs: store,
     );
   }
 
   Future<RedeemResult> redeemInvite(String code, String identifier) async {
     if (!isSignedIn) {
-      // No Google session: redeem locally as demo preview instead of
-      // a misleading connection error. Guest flow has no Firestore
-      // dependency.
-      return redeemDemoInvite(code, identifier);
+      return const RedeemResult(error: RedeemError.offline);
     }
+    // 1) Trip assignment code: opens only that trip, only that role.
+    final tripResult = await TripRepository(prefs: _prefs)
+        .redeemCode(code, identifier, email: _email);
+    if (tripResult.ok) {
+      _role = tripResult.role;
+      _isVerified = true;
+      _verifiedIdentifier = tripResult.identifier;
+      _workspaceId = tripResult.workspaceId;
+      _tripId = tripResult.tripId;
+      _childIdentifier = tripResult.childIdentifier;
+      _stage = AuthStage.ready;
+      await _persistRecord(demo: false);
+      notifyListeners();
+      return tripResult;
+    }
+    // 2) Workspace invite / owner join code.
     final result = await InviteService(prefs: _prefs)
         .redeemForCurrentUser(code, identifier, email: _email);
-    if (result.ok) {
+    if (result.ok && !result.isDemo) {
       _role = result.role;
-      // A demo-office code opens a labelled demo preview only.
-      _isVerified = !result.isDemo;
+      _isVerified = true;
       _verifiedIdentifier = result.identifier;
+      _workspaceId = result.workspaceId ?? _workspaceId;
+      _tripId = null;
+      _childIdentifier = null;
       _stage = AuthStage.ready;
-      await _persistRecord(demo: result.isDemo);
+      await _persistRecord(demo: false);
       notifyListeners();
+      return result;
     }
-    return result;
+    return result.ok
+        ? const RedeemResult(error: RedeemError.notFound)
+        : (tripResult.error == RedeemError.mismatch ||
+                tripResult.error == RedeemError.revoked
+            ? tripResult
+            : result);
   }
 
-  /// Guest/demo code entry: opens that role as sample-data preview.
+  /// Old demo code entry, removed from the UI in v0.14.0.
   Future<RedeemResult> redeemDemoInvite(String code, String identifier) async {
     final result =
         await InviteService(prefs: _prefs).redeemDemo(code, identifier);
@@ -586,6 +653,20 @@ class AuthService extends ChangeNotifier {
     return result;
   }
 
+  /// First admin after creating a workspace: office portion opens,
+  /// scoped to that workspace.
+  Future<void> becomeWorkspaceAdmin(String workspaceId) async {
+    _role = UserRole.office;
+    _isVerified = isSignedIn;
+    _verifiedIdentifier = _email;
+    _workspaceId = workspaceId;
+    _tripId = null;
+    _childIdentifier = null;
+    _stage = AuthStage.ready;
+    await _persistRecord(demo: false);
+    notifyListeners();
+  }
+
   Future<void> signOut() async {
     // Navigate immediately; Firebase/prefs cleanup must never trap
     // the user on this screen.
@@ -597,6 +678,9 @@ class AuthService extends ChangeNotifier {
     _displayName = null;
     _email = null;
     _photoUrl = null;
+    _workspaceId = null;
+    _tripId = null;
+    _childIdentifier = null;
     _stage = AuthStage.signedOut;
     notifyListeners();
     if (FirebaseConfig.isInitialised) {

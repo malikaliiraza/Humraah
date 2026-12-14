@@ -131,10 +131,19 @@ enum RedeemError {
 
 class RedeemResult {
   const RedeemResult(
-      {this.role, this.identifier, this.error, this.isDemo = false});
+      {this.role,
+      this.identifier,
+      this.error,
+      this.isDemo = false,
+      this.workspaceId,
+      this.tripId,
+      this.childIdentifier});
   final UserRole? role;
   final String? identifier;
   final RedeemError? error;
+  final String? workspaceId;
+  final String? tripId;
+  final String? childIdentifier;
 
   /// True when a demo-office code was redeemed: that role opens as a
   /// labelled demo preview only, never as verified real access.
@@ -418,7 +427,9 @@ class InviteService {
         await _syncRedeemed(invite, uid, userEmail, workspace.joinCode);
       }
       return RedeemResult(
-          role: UserRole.office, identifier: workspace.ownerEmail);
+          role: UserRole.office,
+          identifier: workspace.ownerEmail,
+          workspaceId: workspace.universityId);
     }
 
     if (!isWellFormedInviteCode(code)) {
@@ -443,6 +454,9 @@ class InviteService {
       } catch (_) {
         return const RedeemResult(error: RedeemError.offline);
       }
+    }
+    if (invite != null && invite.isDemo) {
+      return const RedeemResult(error: RedeemError.notFound);
     }
     final error =
         checkRedeemable(invite, identifier: identifier, email: userEmail);
