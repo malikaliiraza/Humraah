@@ -45,8 +45,8 @@ class AppTheme {
 
   /// Card corner. Controls nested inside a card use [controlRadius],
   /// so the inner corner is the outer corner minus the padding.
-  static const double radius = 16;
-  static const double controlRadius = 10;
+  static const double radius = 12;
+  static const double controlRadius = 8;
   static const double tagRadius = 8;
 
   /// Page padding step; all spacing sits on the 4px grid.
@@ -260,7 +260,7 @@ class AppTheme {
           foregroundColor: primaryTeal,
           textStyle: buttonText,
           shape: controlShape,
-          side: const BorderSide(color: _hairline),
+          side: const BorderSide(color: inkMuted, width: 1.2),
           minimumSize: const Size.fromHeight(48),
           padding: const EdgeInsets.symmetric(horizontal: 20),
         ),
@@ -330,7 +330,7 @@ class AppTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(controlRadius),
-          borderSide: const BorderSide(color: _hairline),
+          borderSide: const BorderSide(color: inkMuted, width: 1.1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(controlRadius),

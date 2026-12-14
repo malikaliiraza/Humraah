@@ -251,7 +251,7 @@ class AppLocalizations {
     'recordsStaySubtitle':
         'No account or backend yet — multi-device sync is coming soon.',
     'routesSampleNote':
-        'Sample routes are marked Sample and cannot be changed. Routes you add are saved on this device only.',
+        'Routes you add are saved for your university and shown to assigned students.',
     'addRoute': 'Add route',
     'editRouteTitle': 'Edit route',
     'editTooltip': 'Edit {label}',
@@ -533,6 +533,9 @@ class AppLocalizations {
         'This is a demo preview with sample data. Choosing a role here does not open real records.',
     'verifiedRoleNote':
         'Verified role. Changing role needs a new verification code from the transport office.',
+    'enterAnotherCode': 'Enter another code',
+    'scanNotVerificationCode':
+        'That is a verification code, not a ticket. Enter the ticket ID (TKT-...) or scan the ticket QR code.',
     'verifyTitle': 'Enter verification code',
     'verifyBody':
         'Enter the code from the transport office, issued to your student ID or email. Without it, the real portion stays locked.',
@@ -674,7 +677,7 @@ class AppLocalizations {
     'pointCameraTicket':
         "Point the camera at the student's QR code, or type the code:",
     'ticketCode': 'Ticket code',
-    'ticketCodeHint': 'SR-16112026-RouteA-001',
+    'ticketCodeHint': 'TKT-000001-XXXXXX',
     'validTicket': 'Valid ticket — {route}, seat {seat}. Marked used.',
     'alreadyUsed': 'Already used — this ticket was scanned before.',
     'unknownCode':
@@ -762,7 +765,7 @@ class AppLocalizations {
     'authErrorNetwork':
         'No connection to the sign-in service. Check your internet and try again.',
     'authErrorProviderDisabled':
-        'Email sign-in is not switched on yet. Use Continue with Google or guest mode for now.',
+        'Email sign-in is not switched on yet in Firebase. Use Continue with Google, or ask the Admin to enable Email/Password sign-in.',
     'authErrorTooManyRequests':
         'Too many tries. Wait a few minutes, then try again.',
     'authErrorUserDisabled':
@@ -774,6 +777,7 @@ class AppLocalizations {
     'signedInAs': 'Signed in as {name}',
     'guestUser': 'Guest',
     'signOut': 'Sign out',
+    'backLabel': 'Back',
     'chooseRole': 'Who is using Humrah?',
     'chooseRoleBody':
         'Your role decides which tools open first. You can change it later in More',
@@ -894,9 +898,19 @@ class AppLocalizations {
         'Monday to Friday during university office hours. Visit the transport office on campus for route changes, bus timings and lost items',
     'contactDetailsNote':
         'Phone and email are added by your university when it adopts Humrah, so no number is shown here until then',
-    'versionLabel': 'Version 0.13.8',
+    'versionLabel': 'Version 0.14.3',
     'back': 'Back',
     'close': 'Close',
+    'installApp': 'Install app',
+    'installAppTitle': 'Install Humrah on your phone',
+    'installAppBody':
+        'Install Humrah like a normal app, with its own icon on your home screen. It opens full screen and keeps working with your same account.',
+    'installChromeTitle': 'Android (Chrome)',
+    'installChromeBody':
+        'Tap the three-dot menu at the top right of Chrome, then tap "Install app" (or "Add to Home screen") and confirm Install.',
+    'installIphoneTitle': 'iPhone (Safari)',
+    'installIphoneBody':
+        'Tap the Share button at the bottom of Safari, scroll down and tap "Add to Home Screen", then tap Add.',
     'roleGateOfficeTitle': 'This area is for the transport office',
     'roleGateDriverTitle': 'This area is for drivers and the transport office',
     'roleGateBody':
@@ -926,6 +940,71 @@ class AppLocalizations {
     'enterCodeManually': 'Enter the code manually',
     'openAnnouncements': 'Announcements',
     'myProfile': 'My profile',
+    'registerTitle': 'Create your account',
+    'fullNameField': 'Full name',
+    'nameRequired': 'Enter your full name',
+    'cnicField': 'CNIC / ID (optional)',
+    'cnicHint': 'Format: XXXXX-XXXXXXX-X (13 digits)',
+    'cnicInvalid': 'Enter a valid CNIC, for example 35202-1234567-1',
+    'confirmPasswordField': 'Confirm password',
+    'passwordsDoNotMatch': 'Passwords do not match',
+    'dontHaveAccount': 'Don\'t have an account?',
+    'registerLink': 'Register',
+    'alreadyHaveAccount': 'Already have an account?',
+    'signInLink': 'Sign in',
+    'orDivider': 'or',
+    'tripsTitle': 'Trips',
+    'myTrip': 'My trip',
+    'createTrip': 'Create trip',
+    'editTrip': 'Edit trip',
+    'saveTrip': 'Save trip',
+    'cancelTrip': 'Cancel trip',
+    'completeTrip': 'Mark completed',
+    'tripDestination': 'Destination',
+    'tripPurpose': 'Purpose',
+    'tripDate': 'Trip date',
+    'returnTime': 'Return time',
+    'tripRouteName': 'Route name',
+    'tripFrom': 'From',
+    'tripTo': 'To',
+    'tripStops': 'Stops (comma separated)',
+    'tripBus': 'Bus number',
+    'assignPerson': 'Assign person to this trip',
+    'personName': 'Person name',
+    'personIdOrEmail': 'Student ID or email',
+    'assignAndCode': 'Assign and generate code',
+    'tripCodes': 'Trip codes',
+    'assignedPeople': 'Assigned people',
+    'noTripsYet': 'No trips yet',
+    'noTripsBody':
+        'Trips created by the transport office will appear here. Each trip has its own bus, driver, teachers, students and codes.',
+    'tripActive': 'Active',
+    'tripCancelled': 'Cancelled',
+    'tripCompleted': 'Completed',
+    'removeAssignment': 'Remove',
+    'regenerateCode': 'New code',
+    'revokeCode': 'Revoke code',
+    'codeRevoked': 'Code revoked',
+    'parentCodeForStudent': 'Parent code for this student',
+    'wrongTripTicket':
+        'This ticket belongs to a different trip. It cannot be verified here.',
+    'shareTripLocation': 'Share live location for this trip',
+    'verifyTripTickets': 'Verify tickets for this trip',
+    'viewMyTicket': 'View my ticket',
+    'tripSaved': 'Trip saved',
+    'personAssigned': 'Person assigned. Code generated.',
+    'seatField': 'Seat',
+    'paymentAmountField': 'Payment (Rs.)',
+    'feePaidField': 'Fee paid',
+    'codeStatusActive': 'Active',
+    'codeStatusRedeemed': 'Redeemed',
+    'codeStatusRevoked': 'Revoked',
+    'adminTripsBody':
+        'Create a trip, assign its driver, teachers and students, and give each person their own code for that trip only.',
+    'yourTripBody':
+        'You are assigned to this trip. Only this trip, its bus and its people are visible to you.',
+    'fillTripFields': 'Fill destination, route, from, to and bus number.',
+    'fillPersonFields': 'Fill the person name and student ID or email.',
   };
 
   static const Map<String, String> _ur = <String, String>{
@@ -1373,6 +1452,9 @@ class AppLocalizations {
         'یہ نمونہ ڈیٹا کے ساتھ ڈیمو جھلک ہے۔ یہاں کردار منتخب کرنے سے اصل ریکارڈ نہیں کھلتا۔',
     'verifiedRoleNote':
         'تصدیق شدہ کردار۔ کردار بدلنے کے لیے ٹرانسپورٹ آفس سے نیا تصدیقی کوڈ چاہیے۔',
+    'enterAnotherCode': 'دوسرا کوڈ درج کریں',
+    'scanNotVerificationCode':
+        'یہ تصدیقی کوڈ ہے، ٹکٹ نہیں۔ ٹکٹ نمبر (TKT-...) درج کریں یا ٹکٹ کا QR اسکین کریں۔',
     'verifyTitle': 'تصدیقی کوڈ درج کریں',
     'verifyBody':
         'ٹرانسپورٹ آفس کا کوڈ درج کریں جو آپ کے طالب علم نمبر یا ای میل کے لیے جاری ہوا۔ اس کے بغیر اصل حصہ بند رہے گا۔',
@@ -1515,7 +1597,7 @@ class AppLocalizations {
     'pointCameraTicket':
         'کیمرہ طالب علم کے کیو آر کوڈ کی طرف کریں، یا کوڈ لکھیں:',
     'ticketCode': 'ٹکٹ کوڈ',
-    'ticketCodeHint': 'SR-16112026-RouteA-001',
+    'ticketCodeHint': 'TKT-000001-XXXXXX',
     'validTicket':
         'درست ٹکٹ — {route}، نشست {seat}۔ استعمال شدہ نشان زد کر دیا گیا۔',
     'alreadyUsed': 'پہلے ہی استعمال ہو چکا ہے — یہ ٹکٹ پہلے اسکین ہو چکا ہے۔',
@@ -1606,7 +1688,7 @@ class AppLocalizations {
     'authErrorNetwork':
         'سائن ان سروس سے رابطہ نہیں ہو سکا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔',
     'authErrorProviderDisabled':
-        'ای میل سائن ان ابھی آن نہیں ہے۔ فی الحال گوگل سے جاری رکھیں یا مہمان موڈ استعمال کریں۔',
+        'ای میل سائن ان ابھی فائر بیس میں آن نہیں ہے۔ گوگل سے جاری رکھیں، یا ایڈمن سے ای میل/پاس ورڈ سائن ان آن کروائیں۔',
     'authErrorTooManyRequests':
         'بہت زیادہ کوششیں ہو گئی ہیں۔ چند منٹ رک کر دوبارہ کوشش کریں۔',
     'authErrorUserDisabled':
@@ -1618,6 +1700,7 @@ class AppLocalizations {
     'signedInAs': '{name} کے طور پر سائن ان ہیں',
     'guestUser': 'مہمان',
     'signOut': 'سائن آؤٹ',
+    'backLabel': 'واپس',
     'chooseRole': 'ہمراہ کون استعمال کر رہا ہے؟',
     'chooseRoleBody':
         'آپ کا کردار طے کرتا ہے کہ کون سے اوزار پہلے کھلیں۔ بعد میں مزید صفحے سے بدل سکتے ہیں',
@@ -1736,9 +1819,19 @@ class AppLocalizations {
         'پیر سے جمعہ، یونیورسٹی کے دفتر کے اوقات میں۔ روٹ کی تبدیلی، بس کے اوقات اور گم شدہ چیز کے لیے کیمپس کے ٹرانسپورٹ آفس آئیں',
     'contactDetailsNote':
         'فون اور ای میل آپ کی یونیورسٹی ہمراہ اپنانے پر شامل کرے گی، اس لیے تب تک یہاں کوئی نمبر نہیں دکھایا جاتا',
-    'versionLabel': 'ورژن 0.13.8',
+    'versionLabel': 'ورژن 0.14.3',
     'back': 'واپس',
     'close': 'بند کریں',
+    'installApp': 'ایپ انسٹال کریں',
+    'installAppTitle': 'اپنے فون پر ہمراہ انسٹال کریں',
+    'installAppBody':
+        'ہمراہ کو عام ایپ کی طرح انسٹال کریں، ہوم اسکرین پر اس کا اپنا آئیکن آ جائے گا۔ یہ پوری اسکرین پر کھلے گی اور آپ کے اسی اکاؤنٹ سے چلے گی۔',
+    'installChromeTitle': 'اینڈرائیڈ (کروم)',
+    'installChromeBody':
+        'کروم کے اوپر دائیں طرف تین نقطوں والے مینو پر ٹیپ کریں، پھر "Install app" (یا "Add to Home screen") پر ٹیپ کر کے Install کی تصدیق کریں۔',
+    'installIphoneTitle': 'آئی فون (سفاری)',
+    'installIphoneBody':
+        'سفاری کے نیچے شیئر بٹن پر ٹیپ کریں، نیچے اسکرول کر کے "Add to Home Screen" پر ٹیپ کریں، پھر Add پر ٹیپ کریں۔',
     'roleGateOfficeTitle': 'یہ حصہ ٹرانسپورٹ آفس کے لیے ہے',
     'roleGateDriverTitle': 'یہ حصہ ڈرائیوروں اور ٹرانسپورٹ آفس کے لیے ہے',
     'roleGateBody':
@@ -1767,6 +1860,71 @@ class AppLocalizations {
     'enterCodeManually': 'کوڈ خود لکھیں',
     'openAnnouncements': 'اعلانات',
     'myProfile': 'میرا پروفائل',
+    'registerTitle': 'اپنا اکاؤنٹ بنائیں',
+    'fullNameField': 'پورا نام',
+    'nameRequired': 'اپنا پورا نام لکھیں',
+    'cnicField': 'شناختی کارڈ / آئی ڈی (اختیاری)',
+    'cnicHint': 'فارمیٹ: XXXXX-XXXXXXX-X (13 ہندسے)',
+    'cnicInvalid': 'درست شناختی کارڈ نمبر لکھیں، مثلاً 35202-1234567-1',
+    'confirmPasswordField': 'پاس ورڈ دوبارہ لکھیں',
+    'passwordsDoNotMatch': 'پاس ورڈ آپس میں نہیں ملتے',
+    'dontHaveAccount': 'اکاؤنٹ نہیں ہے؟',
+    'registerLink': 'رجسٹر کریں',
+    'alreadyHaveAccount': 'پہلے سے اکاؤنٹ ہے؟',
+    'signInLink': 'سائن ان کریں',
+    'orDivider': 'یا',
+    'tripsTitle': 'سفر',
+    'myTrip': 'میرا سفر',
+    'createTrip': 'سفر بنائیں',
+    'editTrip': 'سفر بدلیں',
+    'saveTrip': 'سفر محفوظ کریں',
+    'cancelTrip': 'سفر منسوخ کریں',
+    'completeTrip': 'مکمل قرار دیں',
+    'tripDestination': 'منزل',
+    'tripPurpose': 'مقصد',
+    'tripDate': 'سفر کی تاریخ',
+    'returnTime': 'واپسی کا وقت',
+    'tripRouteName': 'روٹ کا نام',
+    'tripFrom': 'کہاں سے',
+    'tripTo': 'کہاں تک',
+    'tripStops': 'اسٹاپ (کوما سے الگ کریں)',
+    'tripBus': 'بس نمبر',
+    'assignPerson': 'اس سفر میں بندہ شامل کریں',
+    'personName': 'بندے کا نام',
+    'personIdOrEmail': 'طالب علم آئی ڈی یا ای میل',
+    'assignAndCode': 'شامل کریں اور کوڈ بنائیں',
+    'tripCodes': 'سفر کے کوڈ',
+    'assignedPeople': 'شامل لوگ',
+    'noTripsYet': 'ابھی کوئی سفر نہیں',
+    'noTripsBody':
+        'ٹرانسپورٹ آفس کے بنائے سفر یہاں نظر آئیں گے۔ ہر سفر کی اپنی بس، ڈرائیور، اساتذہ، طلبہ اور کوڈ ہوں گے۔',
+    'tripActive': 'جاری',
+    'tripCancelled': 'منسوخ',
+    'tripCompleted': 'مکمل',
+    'removeAssignment': 'ہٹائیں',
+    'regenerateCode': 'نیا کوڈ',
+    'revokeCode': 'کوڈ بند کریں',
+    'codeRevoked': 'کوڈ بند کر دیا گیا',
+    'parentCodeForStudent': 'اس طالب علم کے والدین کا کوڈ',
+    'wrongTripTicket':
+        'یہ ٹکٹ کسی اور سفر کا ہے۔ یہاں اس کی تصدیق نہیں ہو سکتی۔',
+    'shareTripLocation': 'اس سفر کی لائیو جگہ شیئر کریں',
+    'verifyTripTickets': 'اس سفر کے ٹکٹوں کی تصدیق کریں',
+    'viewMyTicket': 'میرا ٹکٹ دیکھیں',
+    'tripSaved': 'سفر محفوظ ہو گیا',
+    'personAssigned': 'بندہ شامل ہو گیا۔ کوڈ بن گیا۔',
+    'seatField': 'نشست',
+    'paymentAmountField': 'ادائیگی (روپے)',
+    'feePaidField': 'فیس ادا ہو گئی',
+    'codeStatusActive': 'جاری',
+    'codeStatusRedeemed': 'استعمال شدہ',
+    'codeStatusRevoked': 'بند',
+    'adminTripsBody':
+        'سفر بنائیں، اس کے ڈرائیور، اساتذہ اور طلبہ شامل کریں، اور ہر بندے کو صرف اسی سفر کا الگ کوڈ دیں۔',
+    'yourTripBody':
+        'آپ اس سفر میں شامل ہیں۔ آپ کو صرف یہی سفر، اس کی بس اور اس کے لوگ نظر آتے ہیں۔',
+    'fillTripFields': 'منزل، روٹ، کہاں سے، کہاں تک اور بس نمبر لکھیں۔',
+    'fillPersonFields': 'بندے کا نام اور طالب علم آئی ڈی یا ای میل لکھیں۔',
   };
 
   Map<String, String> get _values {
@@ -2498,6 +2656,8 @@ class AppLocalizations {
   String get demoRoleTitle => _t('demoRoleTitle');
   String get demoRoleBody => _t('demoRoleBody');
   String get verifiedRoleNote => _t('verifiedRoleNote');
+  String get enterAnotherCode => _t('enterAnotherCode');
+  String get scanNotVerificationCode => _t('scanNotVerificationCode');
   String get verifyTitle => _t('verifyTitle');
   String get verifyBody => _t('verifyBody');
   String get verifyCodeField => _t('verifyCodeField');
@@ -2720,6 +2880,7 @@ class AppLocalizations {
   String signedInAs(String name) => _f('signedInAs', {'name': name});
   String get guestUser => _t('guestUser');
   String get signOut => _t('signOut');
+  String get backLabel => _t('backLabel');
   String get chooseRole => _t('chooseRole');
   String get chooseRoleBody => _t('chooseRoleBody');
   String get roleStudent => _t('roleStudent');
@@ -2819,6 +2980,13 @@ class AppLocalizations {
   String get versionLabel => _t('versionLabel');
   String get back => _t('back');
   String get close => _t('close');
+  String get installApp => _t('installApp');
+  String get installAppTitle => _t('installAppTitle');
+  String get installAppBody => _t('installAppBody');
+  String get installChromeTitle => _t('installChromeTitle');
+  String get installChromeBody => _t('installChromeBody');
+  String get installIphoneTitle => _t('installIphoneTitle');
+  String get installIphoneBody => _t('installIphoneBody');
   String get roleGateOfficeTitle => _t('roleGateOfficeTitle');
   String get roleGateDriverTitle => _t('roleGateDriverTitle');
   String get roleGateBody => _t('roleGateBody');
@@ -2846,6 +3014,68 @@ class AppLocalizations {
   String get contactDetailsNote => _t('contactDetailsNote');
   String get openAnnouncements => _t('openAnnouncements');
   String get myProfile => _t('myProfile');
+
+  String get registerTitle => _t('registerTitle');
+  String get fullNameField => _t('fullNameField');
+  String get nameRequired => _t('nameRequired');
+  String get cnicField => _t('cnicField');
+  String get cnicHint => _t('cnicHint');
+  String get cnicInvalid => _t('cnicInvalid');
+  String get confirmPasswordField => _t('confirmPasswordField');
+  String get passwordsDoNotMatch => _t('passwordsDoNotMatch');
+  String get dontHaveAccount => _t('dontHaveAccount');
+  String get registerLink => _t('registerLink');
+  String get alreadyHaveAccount => _t('alreadyHaveAccount');
+  String get signInLink => _t('signInLink');
+  String get orDivider => _t('orDivider');
+  String get tripsTitle => _t('tripsTitle');
+  String get myTrip => _t('myTrip');
+  String get createTrip => _t('createTrip');
+  String get editTrip => _t('editTrip');
+  String get saveTrip => _t('saveTrip');
+  String get cancelTrip => _t('cancelTrip');
+  String get completeTrip => _t('completeTrip');
+  String get tripDestination => _t('tripDestination');
+  String get tripPurpose => _t('tripPurpose');
+  String get tripDate => _t('tripDate');
+  String get returnTime => _t('returnTime');
+  String get tripRouteName => _t('tripRouteName');
+  String get tripFrom => _t('tripFrom');
+  String get tripTo => _t('tripTo');
+  String get tripStops => _t('tripStops');
+  String get tripBus => _t('tripBus');
+  String get assignPerson => _t('assignPerson');
+  String get personName => _t('personName');
+  String get personIdOrEmail => _t('personIdOrEmail');
+  String get assignAndCode => _t('assignAndCode');
+  String get tripCodes => _t('tripCodes');
+  String get assignedPeople => _t('assignedPeople');
+  String get noTripsYet => _t('noTripsYet');
+  String get noTripsBody => _t('noTripsBody');
+  String get tripActive => _t('tripActive');
+  String get tripCancelled => _t('tripCancelled');
+  String get tripCompleted => _t('tripCompleted');
+  String get removeAssignment => _t('removeAssignment');
+  String get regenerateCode => _t('regenerateCode');
+  String get revokeCode => _t('revokeCode');
+  String get codeRevoked => _t('codeRevoked');
+  String get parentCodeForStudent => _t('parentCodeForStudent');
+  String get wrongTripTicket => _t('wrongTripTicket');
+  String get shareTripLocation => _t('shareTripLocation');
+  String get verifyTripTickets => _t('verifyTripTickets');
+  String get viewMyTicket => _t('viewMyTicket');
+  String get tripSaved => _t('tripSaved');
+  String get personAssigned => _t('personAssigned');
+  String get seatField => _t('seatField');
+  String get paymentAmountField => _t('paymentAmountField');
+  String get feePaidField => _t('feePaidField');
+  String get codeStatusActive => _t('codeStatusActive');
+  String get codeStatusRedeemed => _t('codeStatusRedeemed');
+  String get codeStatusRevoked => _t('codeStatusRevoked');
+  String get adminTripsBody => _t('adminTripsBody');
+  String get yourTripBody => _t('yourTripBody');
+  String get fillTripFields => _t('fillTripFields');
+  String get fillPersonFields => _t('fillPersonFields');
 
   String distanceTravelledSummary(String distance, int fixes) => _f(
         'distanceTravelledSummary',

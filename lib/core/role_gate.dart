@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../features/auth/auth_service.dart';
 import 'app_localization.dart';
 import 'page_container.dart';
+import 'back_button.dart';
 
 /// Which areas each role may open (v0.13.1 role gating).
 ///
@@ -68,7 +69,10 @@ Widget? roleGateBlock(
   if (auth == null || role == null || allowed(role)) return null;
   final l10n = AppLocalizations.of(context);
   return Scaffold(
-    appBar: AppBar(title: Text(title)),
+    appBar: AppBar(
+        leading: const HumrahBackButton(onDark: true),
+        leadingWidth: 96,
+        title: Text(title)),
     body: SingleChildScrollView(
       child: PageContainer(
         child: Card(
