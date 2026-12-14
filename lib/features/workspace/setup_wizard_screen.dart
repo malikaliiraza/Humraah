@@ -5,6 +5,7 @@ import '../../core/app_localization.dart';
 import '../../core/page_container.dart';
 import '../auth/auth_service.dart';
 import 'workspace_service.dart';
+import '../../core/back_button.dart';
 
 /// First-run university onboarding.
 ///
@@ -73,6 +74,9 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
       _created = workspace;
       _error = null;
     });
+    // The creator is the first Admin: office portion opens scoped
+    // to this workspace, where trips and codes are managed.
+    await auth.becomeWorkspaceAdmin(workspace.universityId);
   }
 
   @override
@@ -80,7 +84,14 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
     final l10n = AppLocalizations.of(context);
     final created = _created;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.setupTitle)),
+      appBar: AppBar(
+          leading: HumrahBackButton(
+            onDark: true,
+            preferOnBack: _step == 1,
+            onBack: _step == 1 ? () => setState(() => _step = 0) : null,
+          ),
+          leadingWidth: 96,
+          title: Text(l10n.setupTitle)),
       body: SingleChildScrollView(
         child: PageContainer(
           maxWidth: 640,

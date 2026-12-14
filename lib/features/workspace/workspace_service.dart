@@ -77,12 +77,8 @@ class WorkspaceService {
   Future<SharedPreferences> get _store async =>
       _prefs ?? await SharedPreferences.getInstance();
 
-  Future<AppMode> mode() async {
-    final prefs = await _store;
-    return prefs.getString(_modeKey) == 'production'
-        ? AppMode.production
-        : AppMode.demo;
-  }
+  /// Demo mode was removed in v0.14.0: always real/production.
+  Future<AppMode> mode() async => AppMode.production;
 
   Future<UniversityWorkspace?> workspace() async {
     final prefs = await _store;
@@ -137,7 +133,7 @@ class WorkspaceService {
     return records.where((r) => universityIdOf(r) == universityId).toList();
   }
 
-  static bool demoDataVisible(AppMode mode) => mode == AppMode.demo;
+  static bool demoDataVisible(AppMode mode) => false;
 }
 
 /// Parent linking code on a student's ticket/pass: links ONE parent
