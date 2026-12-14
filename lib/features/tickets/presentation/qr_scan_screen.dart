@@ -14,6 +14,7 @@ import '../../pass/domain/pass_qr.dart';
 import '../data/trip_ticket_repository.dart';
 import '../domain/trip_ticket.dart';
 import '../domain/ticket_validator.dart';
+import '../../../core/back_button.dart';
 
 /// Conductor mode: scan a student's QR ticket and check it.
 ///
@@ -41,6 +42,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
   final TripTicketRepository _tripRepo = const TripTicketRepository();
   IssuedTicket? _matched;
   bool _validating = false;
+  bool _verificationCodeEntered = false;
   TripTicket? _verifiedTicket;
   List<DuplicateScanAlert> _duplicateAlerts = <DuplicateScanAlert>[];
   DateTime? _lastCheckAt;
@@ -85,14 +87,30 @@ class _QrScanScreenState extends State<QrScanScreen> {
       _passResult = null;
       _tripResult = null;
       _verifiedTicket = null;
+      _verificationCodeEntered = false;
     });
-    if (TripTicket.looksLikeTripTicket(code)) {
+    // A verification code (STU-/TCH-/DRV-/PAR-/HUM-) is not a ticket:
+    // say so clearly instead of 'not a ticket code'.
+    final normalized = code.trim().toUpperCase();
+    if (RegExp(r'^(STU|TCH|DRV|PAR|HUM)-').hasMatch(normalized)) {
+      if (!mounted) return;
+      setState(() {
+        _verificationCodeEntered = true;
+        _validating = false;
+      });
+      _scrollToResult();
+      return;
+    }
+    final isManualTicketId = normalized.startsWith('TKT-');
+    if (TripTicket.looksLikeTripTicket(code) || isManualTicketId) {
       final auth = context.read<AuthService>();
       final attendance = context.read<AttendanceRepository>();
-      await _tripRepo.ensureDemoTicket();
       var tickets = await _tripRepo.tickets();
-      var result = TripTicketValidator()
-          .validate(code, tickets, allowSample: auth.isDemo);
+      final onlyTrip = auth.role == UserRole.office ? null : auth.tripId;
+      var result = isManualTicketId
+          ? TripTicketValidator()
+              .validateTicketId(code, tickets, onlyTripId: onlyTrip)
+          : TripTicketValidator().validate(code, tickets, onlyTripId: onlyTrip);
       // A used ticket scanned again creates a duplicate-scan alert.
       if ((result.status == TripTicketValidation.alreadyUsed ||
               (result.status == TripTicketValidation.expiredScreenshot &&
@@ -169,6 +187,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
       _passResult = null;
       _tripResult = null;
       _verifiedTicket = null;
+      _verificationCodeEntered = false;
       _matched = null;
       _manualController.clear();
     });
@@ -182,6 +201,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
   }
 
   Color _resultColor() {
+    if (_verificationCodeEntered) return AppTheme.dangerRed;
     if (_tripResult != null) {
       return _tripResult!.status == TripTicketValidation.valid
           ? AppTheme.onTimeGreen
@@ -214,6 +234,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                 : AppLocalizations.current.dateLabel(ticket!.verifiedAt!),
           ),
         TripTicketValidation.sample => l10n.scanTicketSample,
+        TripTicketValidation.wrongTrip => l10n.wrongTripTicket,
         TripTicketValidation.tampered => l10n.scanPassTampered,
         TripTicketValidation.cancelled => l10n.ticketUsed,
         TripTicketValidation.unknownTicket => l10n.unknownCode,
@@ -260,7 +281,10 @@ class _QrScanScreenState extends State<QrScanScreen> {
         allowed: (role) => role.canScanTickets, title: l10n.scanTicket);
     if (blocked != null) return blocked;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.scanTicket)),
+      appBar: AppBar(
+          leading: const HumrahBackButton(onDark: true),
+          leadingWidth: 96,
+          title: Text(l10n.scanTicket)),
       body: PageContainer(
           padding: EdgeInsets.zero,
           child: ListView(
@@ -327,44 +351,14 @@ class _QrScanScreenState extends State<QrScanScreen> {
                         minimumSize: const Size.fromHeight(52)),
                     child: Text(l10n.ticketVerifyBoarding),
                   ),
-                  if (context.read<AuthService>().isDemo) ...[
-                    const SizedBox(height: 8),
-                    OutlinedButton(
-                      onPressed: () async {
-                        final ticket = await _tripRepo.ensureDemoTicket();
-                        setState(() {
-                          _manualController.text =
-                              ticket.qrPayload(DateTime.now());
-                          _lastCode = null;
-                        });
-                      },
-                      child: Text(l10n.demoUseTicketCode),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: () async {
-                        final messenger = ScaffoldMessenger.of(context);
-                        final attendance = context.read<AttendanceRepository>();
-                        await _tripRepo.resetDemoTicket();
-                        await attendance.unmarkBoarded(
-                            'SAMPLE-ID', 'route-b', DateTime.now());
-                        if (!mounted) return;
-                        _scanAnother();
-                        await _loadAlerts();
-                        messenger.showSnackBar(
-                            SnackBar(content: Text(l10n.demoTicketResetDone)));
-                      },
-                      icon: const Icon(Icons.restart_alt),
-                      label: Text(l10n.demoResetTicket),
-                    ),
-                  ],
                 ],
               ),
               const SizedBox(height: 16),
               if (_validating) const Center(child: CircularProgressIndicator()),
               if ((_result != null ||
                       _passResult != null ||
-                      _tripResult != null) &&
+                      _tripResult != null ||
+                      _verificationCodeEntered) &&
                   !_validating)
                 Card(
                   key: _resultKey,
@@ -386,9 +380,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  _verifiedTicket!.isSample
-                                      ? l10n.verifiedSampleBanner
-                                      : l10n.verifiedBanner,
+                                  l10n.verifiedBanner,
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 20,
@@ -416,7 +408,9 @@ class _QrScanScreenState extends State<QrScanScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          _resultText(l10n),
+                          _verificationCodeEntered
+                              ? l10n.scanNotVerificationCode
+                              : _resultText(l10n),
                           style: TextStyle(
                             color: _resultColor(),
                             fontWeight: FontWeight.w600,

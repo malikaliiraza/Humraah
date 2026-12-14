@@ -13,6 +13,7 @@ import '../../routes/data/repositories/route_repository.dart';
 import '../../workspace/workspace_service.dart';
 import '../data/trip_ticket_repository.dart';
 import '../domain/trip_ticket.dart';
+import '../../../core/back_button.dart';
 
 /// Unique trip ticket with a dynamic, rotating QR.
 ///
@@ -67,7 +68,6 @@ class _TripTicketScreenState extends State<TripTicketScreen> {
 
   Future<void> _load() async {
     final auth = context.read<AuthService>();
-    if (auth.isDemo) await _repo.ensureDemoTicket();
     final tickets = await _repo.visibleTickets(auth);
     final alerts = await _repo.alerts();
     String? parentCode;
@@ -78,7 +78,7 @@ class _TripTicketScreenState extends State<TripTicketScreen> {
       await ParentLinkService().ensureCode(
         parentCode,
         tickets.first.studentId,
-        workspace?.universityId ?? UniversityWorkspace.demo.universityId,
+        workspace?.universityId ?? auth.workspaceId ?? '',
       );
     }
     if (mounted) {
@@ -130,10 +130,11 @@ class _TripTicketScreenState extends State<TripTicketScreen> {
     final auth = context.watch<AuthService>();
     final role = auth.role ?? UserRole.student;
     final routes = context.watch<RouteRepository>().routes;
-    final showSample = auth.isDemo && _tickets.isEmpty;
-    final tickets = showSample ? [TripTicket.sample()] : _tickets;
+    final tickets = _tickets;
     return Scaffold(
       appBar: AppBar(
+        leading: const HumrahBackButton(onDark: true),
+        leadingWidth: 96,
         title: Text(role == UserRole.office || role == UserRole.teacher
             ? l10n.tripTickets
             : l10n.myTicket),
@@ -174,16 +175,6 @@ class _TripTicketScreenState extends State<TripTicketScreen> {
                       const SizedBox(height: 16),
                     ],
                     if (role == UserRole.parent) ...[
-                      if (auth.isDemo && _parentCode != null) ...[
-                        Card(
-                          child: ListTile(
-                            leading: const Icon(Icons.key_outlined),
-                            title: Text(l10n.parentLinkCode(_parentCode!)),
-                            subtitle: Text(l10n.demoParentCodeHint),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
                       TextField(
                         controller: _parentCodeController,
                         textCapitalization: TextCapitalization.characters,
@@ -197,7 +188,7 @@ class _TripTicketScreenState extends State<TripTicketScreen> {
                         onPressed: () async {
                           final result = await ParentLinkService().redeem(
                             _parentCodeController.text,
-                            auth.email ?? 'demo-parent',
+                            auth.email ?? '',
                           );
                           if (!mounted) return;
                           setState(() {
@@ -349,26 +340,6 @@ class _TicketCard extends StatelessWidget {
                   size: 220,
                   backgroundColor: Colors.white,
                 ),
-                if (ticket.isSample)
-                  Transform.rotate(
-                    angle: -0.5,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 4),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppTheme.dangerRed, width: 3),
-                        color: Colors.white.withValues(alpha: 0.85),
-                      ),
-                      child: Text(
-                        l10n.passSampleWatermark,
-                        style: const TextStyle(
-                          color: AppTheme.dangerRed,
-                          fontSize: 26,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
               ],
             ),
             const SizedBox(height: 8),
