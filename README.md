@@ -12,9 +12,58 @@ parents can follow the route, and the transport office runs its fleet
 from one dashboard.
 
 **Live:** https://hum-raah.web.app (same site also at https://humrah-pk.web.app)
-**Version:** 0.13.8
+**Version:** 0.14.3
+
+## How to run it (v0.14.3)
+
+Demo mode is removed. Everything is real from the first screen.
+
+1. **Register or sign in** — clean form (full name, email, optional
+   CNIC `XXXXX-XXXXXXX-X`, password, confirm password), Forgot
+   Password, big Sign-In button, "Don't have an account? Register",
+   and Continue with Google below. Email/Password and Google both
+   run through Firebase Auth (Email/Password provider is enabled in
+   the humrah-pk project; if it is ever disabled, the app shows a
+   clear provider-disabled message with the Firebase code).
+2. **First Admin creates the workspace** — after sign-in, choose
+   Admin / Set up a university, enter the university, city, campus
+   and first-admin details. The creator becomes Admin (Transport
+   Office) for that workspace.
+3. **Admin creates trips** — Trips tab, Create trip: destination,
+   purpose, date, departure/return times, route, from/to, stops and
+   bus number. Each trip is a separate unit. Two trips the same day
+   at the same time to different places stay fully separate:
+   different buses, drivers, teachers, students, codes and tickets.
+4. **Admin assigns people to a trip** — open the trip, assign each
+   teacher, driver, student and parent. Every person gets their own
+   code for that trip and role only (`TCH-…`, `DRV-…`, `STU-…`,
+   `PAR-…`). Assigning a student also allots that student's ticket
+   for that trip (30-second rotating QR) and generates the separate
+   parent code. Admin can copy, regenerate, revoke or remove codes,
+   and edit, complete or cancel the trip. The whole code procedure
+   stays inside Admin; nobody else can create a code or a ticket.
+5. **Each person opens only their portion** — sign in, choose the
+   role (or "I have a verification code"), enter the code Admin gave
+   plus the student ID/email it was issued to. A student sees only
+   their trip and ticket, a parent only their child on that trip, a
+   teacher verifies only that trip's tickets (one tap; re-scan shows
+   EXPIRED / ALREADY USED with a duplicate-scan alert), and the
+   driver shares live location for that trip's bus. A teacher or
+   student of trip A cannot see or verify anything of trip B.
+
+Trips and assignments persist on device and sync best-effort to
+Firestore `trips/{tripId}` and `trip_assignments/{id}` when signed
+in, with honest local/synced status on each record. Client-side code
+checks are not a production security boundary: a sold deployment
+should redeem codes and consume tickets in Cloud Functions with
+server-signed rotating tokens and tenant-scoped Firestore rules.
 
 ## What is inside
+
+- **Install app (v0.14.3)** — the website can be installed like a normal app. An **Install app** button sits on the sign-in screen and in More: when Chrome offers its install prompt (`beforeinstallprompt`, captured in `web/index.html`), tapping the button opens the browser's own install dialog; when no prompt is available (iPhone Safari, or Chrome before it offers one), it shows clear step-by-step instructions in English and Urdu (Chrome menu → Install app / Add to Home screen; Safari Share → Add to Home Screen). The button hides itself once Humrah is running installed (standalone display mode). The PWA manifest is standalone with 192/512 and maskable icons.
+- **Manual ticket entry, English tab title, Change role (v0.14.2)** — teacher Scan ticket manual entry accepts the ticket ID (`TKT-...`, any case) as well as the dynamic QR payload: one Verify tap consumes it, re-scan shows EXPIRED / ALREADY USED with a duplicate-scan alert. Entering a verification code (`STU-`/`TCH-`/`DRV-`/`PAR-`/`HUM-`) now says clearly that it is a verification code, not a ticket, and asks for the ticket ID or QR. The browser tab title stays English (Humrah - Smart University Transport) after the app loads, not only in index.html. More now has tappable **Change role** and **Enter another code** buttons, so a verified Admin can return to role selection (still signed in) to test a student/teacher code or switch portion; Sign out remains below.
+- **Sign-in buttons always work (v0.14.1)** — Sign in, Register, Forgot Password and Continue with Google are always enabled with strong contrast, even with empty fields; tapping Sign in empty shows validation under the fields instead of a grey disabled button. Browser tab title is now English only (Humrah - Smart University Transport) so it does not render as boxes on systems without an Urdu font; Urdu stays in the logo and app. Every sub-screen has a clear Back button (register returns to sign in, wizard steps go back a step, browser/system back returns to the previous screen), and the chrome is tightened to a professional transport-office look: smaller card/control corners, visible input and outline borders, quiet teal/amber/paper palette, no gradients, glow or emoji icons.
+- **Real trip-based system (v0.14.0)** — demo/guest/sample entry removed; PITB-style sign-in/register form with Google below; mobile viewport fixed so the site no longer starts zoomed out and jumps; Admin workspace, separate trips with per-person per-trip codes, trip-scoped tickets, teacher verify and parent codes. See "How to run it" above.
 
 - **Sign-in that works on phones (v0.13.8)** — Google sign-in tries
   the popup first and falls back once to a full-page redirect where
