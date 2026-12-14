@@ -24,7 +24,7 @@ enum UserRole {
 }
 
 enum AuthStage {
-  /// Sign-in page (Google or guest).
+  /// Sign-in page (Google, email and password, or guest).
   signedOut,
 
   /// Guest demo: choose which role to preview with sample data.
@@ -38,10 +38,59 @@ enum AuthStage {
   ready,
 }
 
+/// Why a sign-in attempt did not complete. The UI maps each kind to a
+/// clear English/Urdu message and also shows the raw Firebase error
+/// code, so a failure on a real phone is diagnosable instead of a
+/// generic "could not be completed".
+enum AuthErrorKind {
+  cancelled,
+  popupFailed,
+  unauthorizedDomain,
+  invalidCredential,
+  userNotFound,
+  emailInUse,
+  accountExistsDifferent,
+  weakPassword,
+  invalidEmail,
+  network,
+  providerDisabled,
+  tooManyRequests,
+  userDisabled,
+  notConfigured,
+  unknown,
+}
+
+/// Result of a sign-in, account creation or password reset attempt.
+/// [redirecting] means the browser is leaving for Google sign-in and
+/// the result will arrive through getRedirectResult on return.
+class AuthResult {
+  const AuthResult._({
+    required this.ok,
+    this.kind,
+    this.code,
+    this.redirecting = false,
+  });
+
+  const AuthResult.success() : this._(ok: true);
+
+  const AuthResult.failure(AuthErrorKind kind, {String? code})
+      : this._(ok: false, kind: kind, code: code);
+
+  const AuthResult.redirecting() : this._(ok: false, redirecting: true);
+
+  final bool ok;
+  final AuthErrorKind? kind;
+
+  /// Raw Firebase error code, for display and debug logs.
+  final String? code;
+  final bool redirecting;
+}
+
 /// Session and role state for Humrah.
 ///
-/// Google sign-in is real Firebase Auth (popup on web) when
-/// [FirebaseConfig] is filled in by the deployer. When it is not, or
+/// Sign-in is real Firebase Auth (Google popup with redirect
+/// fallback on web, or email and password) when [FirebaseConfig] is
+/// filled in by the deployer. When it is not, or
 /// the device is offline, the guest path always works and nothing
 /// blocks or crashes. Guest choice and role persist locally; a Google
 /// session persists through Firebase itself.
@@ -123,8 +172,56 @@ class AuthService extends ChangeNotifier {
   String? get displayName => _displayName;
   String? get email => _email;
   String? get photoUrl => _photoUrl;
-  bool get googleAvailable =>
+  bool get firebaseAvailable =>
       FirebaseConfig.isConfigured && FirebaseConfig.isInitialised;
+  bool get googleAvailable => firebaseAvailable;
+
+  /// Firebase error codes where the popup itself cannot work in this
+  /// browser (mobile and in-app browsers block or break popups), so
+  /// one redirect attempt is the right fallback. A popup the user
+  /// deliberately closed is not in this list.
+  static const Set<String> redirectFallbackCodes = {
+    'popup-blocked',
+    'operation-not-supported-in-this-environment',
+    'internal-error',
+    'cancelled-popup-request',
+    'web-storage-unsupported',
+  };
+
+  static String normalizeCode(String code) =>
+      code.startsWith('auth/') ? code.substring(5) : code;
+
+  static bool shouldFallbackToRedirect(String code) =>
+      redirectFallbackCodes.contains(normalizeCode(code));
+
+  /// Maps a Firebase Auth error code to the message kind the UI shows.
+  static AuthErrorKind kindForCode(String code) {
+    return switch (normalizeCode(code)) {
+      'popup-closed-by-user' ||
+      'cancelled-popup-request' =>
+        AuthErrorKind.cancelled,
+      'popup-blocked' ||
+      'operation-not-supported-in-this-environment' ||
+      'web-storage-unsupported' =>
+        AuthErrorKind.popupFailed,
+      'unauthorized-domain' => AuthErrorKind.unauthorizedDomain,
+      'invalid-credential' ||
+      'wrong-password' ||
+      'invalid-login-credentials' =>
+        AuthErrorKind.invalidCredential,
+      'user-not-found' => AuthErrorKind.userNotFound,
+      'email-already-in-use' => AuthErrorKind.emailInUse,
+      'account-exists-with-different-credential' =>
+        AuthErrorKind.accountExistsDifferent,
+      'weak-password' => AuthErrorKind.weakPassword,
+      'invalid-email' => AuthErrorKind.invalidEmail,
+      'network-request-failed' => AuthErrorKind.network,
+      'operation-not-allowed' => AuthErrorKind.providerDisabled,
+      'too-many-requests' => AuthErrorKind.tooManyRequests,
+      'user-disabled' => AuthErrorKind.userDisabled,
+      _ => AuthErrorKind.unknown,
+    };
+  }
 
   /// Loads the persisted guest/role choice and any existing Firebase
   /// session. Safe when Firebase is unconfigured.
@@ -135,7 +232,20 @@ class AuthService extends ChangeNotifier {
     User? user;
     if (FirebaseConfig.isInitialised) {
       try {
-        user = FirebaseAuth.instance.currentUser;
+        // Returning from a Google redirect sign-in: complete it here
+        // so the user lands on role selection, or straight inside
+        // when a verified record already exists for this email.
+        final redirect = await FirebaseAuth.instance.getRedirectResult();
+        user = redirect.user ?? FirebaseAuth.instance.currentUser;
+      } on FirebaseAuthException catch (e) {
+        // No redirect loop: log the code once and fall through to the
+        // sign-in page, where Google or email sign-in can be retried.
+        debugPrint('Humrah redirect sign-in failed: ${e.code}');
+        try {
+          user = FirebaseAuth.instance.currentUser;
+        } catch (_) {
+          user = null;
+        }
       } catch (_) {
         user = null;
       }
@@ -148,22 +258,7 @@ class AuthService extends ChangeNotifier {
         photoUrl: user.photoURL,
         prefs: prefs,
       );
-      final local = await restoreForEmail(user.email ?? '', prefs: prefs);
-      if (local != null) {
-        service._role = local._role;
-        service._isVerified = local._isVerified;
-        service._verifiedIdentifier = local._verifiedIdentifier;
-        service._stage = AuthStage.ready;
-        return service;
-      }
-      final record = await InviteService(prefs: prefs).verifiedRecord();
-      if (record != null) {
-        service._role = record.role;
-        service._isVerified = true;
-        service._verifiedIdentifier = record.identifier;
-        service._stage = AuthStage.ready;
-        await service._persistRecord(demo: false);
-      }
+      await service._finishSignIn(user);
       return service;
     }
     if (guest) {
@@ -189,50 +284,191 @@ class AuthService extends ChangeNotifier {
     return AuthService(role: role, prefs: prefs);
   }
 
-  /// Real Google sign-in through Firebase Auth. Returns false (without
-  /// throwing) when unconfigured, cancelled, or offline, so the UI can
-  /// show a plain message and offer guest mode.
-  Future<bool> signInWithGoogle() async {
-    if (!googleAvailable || _busy) return false;
+  /// Shared post-sign-in path for Google and email accounts: clears
+  /// guest mode, restores a verified record for this email when one
+  /// exists, otherwise lands on role selection. Selecting a role
+  /// still needs the verification code before any portion opens.
+  Future<void> _finishSignIn(User user) async {
+    _isGuest = false;
+    _displayName = user.displayName;
+    _email = user.email;
+    _photoUrl = user.photoURL;
+    await _prefs?.setBool(guestKey, false);
+    final local = await restoreForEmail(_email ?? '', prefs: _prefs);
+    if (local != null) {
+      _role = local._role;
+      _isVerified = local._isVerified;
+      _verifiedIdentifier = local._verifiedIdentifier;
+      _stage = AuthStage.ready;
+      return;
+    }
+    final record = await InviteService(prefs: _prefs).verifiedRecord();
+    if (record != null) {
+      _role = record.role;
+      _isVerified = true;
+      _verifiedIdentifier = record.identifier;
+      _stage = AuthStage.ready;
+      await _persistRecord(demo: false);
+    } else {
+      _isVerified = false;
+      _role = null;
+      _pendingRole = null;
+      _stage = AuthStage.chooseRole;
+    }
+  }
+
+  AuthResult _failure(FirebaseAuthException e) {
+    debugPrint('Humrah sign-in failed: ${e.code}');
+    return AuthResult.failure(kindForCode(e.code), code: e.code);
+  }
+
+  /// Real Google sign-in through Firebase Auth.
+  ///
+  /// Web tries the popup first. On phones and in-app browsers the
+  /// popup is often blocked or unsupported, which previously looked
+  /// like "the option is there but sign-in does not happen", so those
+  /// specific failures fall back once to a full-page redirect. The
+  /// return is completed in [load] through getRedirectResult. A popup
+  /// the user closed on purpose does not redirect; it reports a clear
+  /// cancelled message instead.
+  Future<AuthResult> signInWithGoogle() async {
+    if (_busy) {
+      return const AuthResult.failure(AuthErrorKind.unknown, code: 'busy');
+    }
+    if (!firebaseAvailable) {
+      return const AuthResult.failure(AuthErrorKind.notConfigured,
+          code: 'not-configured');
+    }
     _busy = true;
     notifyListeners();
     try {
       final provider = GoogleAuthProvider()
         ..addScope('email')
         ..setCustomParameters({'prompt': 'select_account'});
-      final credential = kIsWeb
-          ? await FirebaseAuth.instance.signInWithPopup(provider)
-          : await FirebaseAuth.instance.signInWithProvider(provider);
+      if (!kIsWeb) {
+        final credential =
+            await FirebaseAuth.instance.signInWithProvider(provider);
+        final user = credential.user;
+        if (user == null) {
+          return const AuthResult.failure(AuthErrorKind.unknown,
+              code: 'no-user');
+        }
+        await _finishSignIn(user);
+        return const AuthResult.success();
+      }
+      try {
+        final credential =
+            await FirebaseAuth.instance.signInWithPopup(provider);
+        final user = credential.user;
+        if (user == null) {
+          return const AuthResult.failure(AuthErrorKind.unknown,
+              code: 'no-user');
+        }
+        await _finishSignIn(user);
+        return const AuthResult.success();
+      } on FirebaseAuthException catch (e) {
+        if (!shouldFallbackToRedirect(e.code)) return _failure(e);
+        debugPrint('Humrah Google popup failed (${e.code}); using redirect.');
+        await FirebaseAuth.instance.signInWithRedirect(provider);
+        return const AuthResult.redirecting();
+      }
+    } on FirebaseAuthException catch (e) {
+      return _failure(e);
+    } catch (e) {
+      debugPrint('Humrah Google sign-in failed: $e');
+      return const AuthResult.failure(AuthErrorKind.unknown, code: 'unknown');
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
+  /// Email and password sign-in through Firebase Auth. Works on
+  /// every browser, including ones where the Google popup cannot.
+  Future<AuthResult> signInWithEmail(String email, String password) async {
+    if (_busy) {
+      return const AuthResult.failure(AuthErrorKind.unknown, code: 'busy');
+    }
+    if (!firebaseAvailable) {
+      return const AuthResult.failure(AuthErrorKind.notConfigured,
+          code: 'not-configured');
+    }
+    _busy = true;
+    notifyListeners();
+    try {
+      final credential = await FirebaseAuth.instance
+          .signInWithEmailAndPassword(email: email.trim(), password: password);
       final user = credential.user;
-      if (user == null) return false;
-      _isGuest = false;
-      _displayName = user.displayName;
-      _email = user.email;
-      _photoUrl = user.photoURL;
-      await _prefs?.setBool(guestKey, false);
-      final local = await restoreForEmail(_email ?? '', prefs: _prefs);
-      if (local != null) {
-        _role = local._role;
-        _isVerified = local._isVerified;
-        _verifiedIdentifier = local._verifiedIdentifier;
-        _stage = AuthStage.ready;
-        return true;
+      if (user == null) {
+        return const AuthResult.failure(AuthErrorKind.unknown, code: 'no-user');
       }
-      final record = await InviteService(prefs: _prefs).verifiedRecord();
-      if (record != null) {
-        _role = record.role;
-        _isVerified = true;
-        _verifiedIdentifier = record.identifier;
-        _stage = AuthStage.ready;
-      } else {
-        _isVerified = false;
-        _role = null;
-        _pendingRole = null;
-        _stage = AuthStage.chooseRole;
+      await _finishSignIn(user);
+      return const AuthResult.success();
+    } on FirebaseAuthException catch (e) {
+      return _failure(e);
+    } catch (e) {
+      debugPrint('Humrah email sign-in failed: $e');
+      return const AuthResult.failure(AuthErrorKind.unknown, code: 'unknown');
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
+  /// Creates an email and password account, then follows the same
+  /// post-sign-in path as Google: role selection, then the
+  /// verification code before any real portion opens.
+  Future<AuthResult> createAccountWithEmail(
+      String email, String password) async {
+    if (_busy) {
+      return const AuthResult.failure(AuthErrorKind.unknown, code: 'busy');
+    }
+    if (!firebaseAvailable) {
+      return const AuthResult.failure(AuthErrorKind.notConfigured,
+          code: 'not-configured');
+    }
+    _busy = true;
+    notifyListeners();
+    try {
+      final credential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+              email: email.trim(), password: password);
+      final user = credential.user;
+      if (user == null) {
+        return const AuthResult.failure(AuthErrorKind.unknown, code: 'no-user');
       }
-      return true;
-    } catch (_) {
-      return false;
+      await _finishSignIn(user);
+      return const AuthResult.success();
+    } on FirebaseAuthException catch (e) {
+      return _failure(e);
+    } catch (e) {
+      debugPrint('Humrah account creation failed: $e');
+      return const AuthResult.failure(AuthErrorKind.unknown, code: 'unknown');
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
+  /// Sends a password reset email for an email account.
+  Future<AuthResult> sendPasswordReset(String email) async {
+    if (_busy) {
+      return const AuthResult.failure(AuthErrorKind.unknown, code: 'busy');
+    }
+    if (!firebaseAvailable) {
+      return const AuthResult.failure(AuthErrorKind.notConfigured,
+          code: 'not-configured');
+    }
+    _busy = true;
+    notifyListeners();
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim());
+      return const AuthResult.success();
+    } on FirebaseAuthException catch (e) {
+      return _failure(e);
+    } catch (e) {
+      debugPrint('Humrah password reset failed: $e');
+      return const AuthResult.failure(AuthErrorKind.unknown, code: 'unknown');
     } finally {
       _busy = false;
       notifyListeners();

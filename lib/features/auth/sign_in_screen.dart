@@ -10,21 +10,100 @@ import 'verify_code_screen.dart';
 import 'auth_service.dart';
 
 /// First page: the ہمراہ logo, Continue with Google (real Firebase
-/// popup when the university account is connected), and guest mode for
-/// the university demo. The setup notice appears only when Firebase
-/// config is missing; guest mode always works.
-class SignInScreen extends StatelessWidget {
+/// popup, with a redirect fallback where popups cannot work), an
+/// email and password form for every browser, and guest mode for the
+/// university demo. Sign-in comes first, then role selection, then
+/// the verification code. Guest mode always works.
+class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
 
-  Future<void> _google(BuildContext context) async {
-    final auth = context.read<AuthService>();
+  @override
+  State<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends State<SignInScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _createMode = false;
+  bool _obscurePassword = true;
+  bool _emailBusy = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  static bool _isValidEmail(String value) =>
+      RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value.trim());
+
+  String _errorText(AppLocalizations l10n, AuthResult result) {
+    final message = switch (result.kind) {
+      AuthErrorKind.cancelled => l10n.authErrorCancelled,
+      AuthErrorKind.popupFailed => l10n.authErrorPopup,
+      AuthErrorKind.unauthorizedDomain => l10n.authErrorUnauthorizedDomain,
+      AuthErrorKind.invalidCredential => l10n.authErrorInvalidCredential,
+      AuthErrorKind.userNotFound => l10n.authErrorUserNotFound,
+      AuthErrorKind.emailInUse => l10n.authErrorEmailInUse,
+      AuthErrorKind.accountExistsDifferent =>
+        l10n.authErrorAccountExistsDifferent,
+      AuthErrorKind.weakPassword => l10n.authErrorWeakPassword,
+      AuthErrorKind.invalidEmail => l10n.authErrorInvalidEmail,
+      AuthErrorKind.network => l10n.authErrorNetwork,
+      AuthErrorKind.providerDisabled => l10n.authErrorProviderDisabled,
+      AuthErrorKind.tooManyRequests => l10n.authErrorTooManyRequests,
+      AuthErrorKind.userDisabled => l10n.authErrorUserDisabled,
+      AuthErrorKind.notConfigured => l10n.authErrorNotConfigured,
+      AuthErrorKind.unknown || null => l10n.authErrorUnknown,
+    };
+    // The raw code stays visible so a real failure can be reported
+    // and fixed, instead of only a generic message.
+    final code = result.code;
+    return code == null || code.isEmpty ? message : '$message ($code)';
+  }
+
+  void _showMessage(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _google() async {
     final l10n = AppLocalizations.of(context);
-    final ok = await auth.signInWithGoogle();
-    if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.signInFailed)),
-      );
+    final result = await context.read<AuthService>().signInWithGoogle();
+    if (!mounted || result.ok) return;
+    _showMessage(
+        result.redirecting ? l10n.googleRedirecting : _errorText(l10n, result));
+  }
+
+  Future<void> _submitEmail() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final l10n = AppLocalizations.of(context);
+    final auth = context.read<AuthService>();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    setState(() => _emailBusy = true);
+    final result = _createMode
+        ? await auth.createAccountWithEmail(email, password)
+        : await auth.signInWithEmail(email, password);
+    if (mounted) setState(() => _emailBusy = false);
+    if (!mounted || result.ok) return;
+    _showMessage(_errorText(l10n, result));
+  }
+
+  Future<void> _forgotPassword() async {
+    final l10n = AppLocalizations.of(context);
+    final email = _emailController.text.trim();
+    if (!_isValidEmail(email)) {
+      _showMessage(l10n.enterEmailForReset);
+      return;
     }
+    final result = await context.read<AuthService>().sendPasswordReset(email);
+    if (!mounted) return;
+    _showMessage(result.ok ? l10n.passwordResetSent : _errorText(l10n, result));
   }
 
   @override
@@ -59,13 +138,14 @@ class SignInScreen extends StatelessWidget {
                           ),
                         ],
                         selected: {languageService.language},
-                        onSelectionChanged: (s) =>
-                            languageService.setLanguage(s.first),
+                        onSelectionChanged: auth.busy
+                            ? null
+                            : (s) => languageService.setLanguage(s.first),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    const Center(child: HumrahLogo(size: 168)),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 8),
+                    const Center(child: HumrahLogo(size: 112)),
+                    const SizedBox(height: 12),
                     Text(
                       l10n.signInTitle,
                       textAlign: TextAlign.center,
@@ -77,9 +157,10 @@ class SignInScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 16),
                     OutlinedButton.icon(
-                      onPressed: auth.busy ? null : () => _google(context),
+                      key: const Key('googleSignInButton'),
+                      onPressed: auth.busy ? null : _google,
                       icon: const _GoogleMark(),
                       label: Text(l10n.continueWithGoogle),
                       style: OutlinedButton.styleFrom(
@@ -88,7 +169,7 @@ class SignInScreen extends StatelessWidget {
                         side: const BorderSide(color: AppTheme.primaryTeal),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     ElevatedButton(
                       onPressed: auth.busy
                           ? null
@@ -98,11 +179,139 @@ class SignInScreen extends StatelessWidget {
                       ),
                       child: Text(l10n.continueAsGuest),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Text(
                       l10n.guestDemoNote,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            l10n.orSignInWithEmail,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: AutofillGroup(
+                          child: Form(
+                            key: _formKey,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                TextFormField(
+                                  key: const Key('emailField'),
+                                  controller: _emailController,
+                                  enabled: !auth.busy,
+                                  keyboardType: TextInputType.emailAddress,
+                                  textInputAction: TextInputAction.next,
+                                  autofillHints: const [AutofillHints.email],
+                                  decoration: InputDecoration(
+                                    labelText: l10n.emailField,
+                                    hintText: l10n.emailHint,
+                                    prefixIcon: const Icon(Icons.mail_outline),
+                                  ),
+                                  validator: (value) =>
+                                      _isValidEmail(value ?? '')
+                                          ? null
+                                          : l10n.invalidEmailMessage,
+                                ),
+                                const SizedBox(height: 12),
+                                TextFormField(
+                                  key: const Key('passwordField'),
+                                  controller: _passwordController,
+                                  enabled: !auth.busy,
+                                  obscureText: _obscurePassword,
+                                  textInputAction: TextInputAction.done,
+                                  autofillHints: [
+                                    _createMode
+                                        ? AutofillHints.newPassword
+                                        : AutofillHints.password,
+                                  ],
+                                  onFieldSubmitted: (_) {
+                                    if (!auth.busy) _submitEmail();
+                                  },
+                                  decoration: InputDecoration(
+                                    labelText: l10n.passwordField,
+                                    prefixIcon: const Icon(Icons.lock_outline),
+                                    suffixIcon: IconButton(
+                                      key:
+                                          const Key('passwordVisibilityToggle'),
+                                      tooltip: _obscurePassword
+                                          ? l10n.showPassword
+                                          : l10n.hidePassword,
+                                      onPressed: auth.busy
+                                          ? null
+                                          : () => setState(() =>
+                                              _obscurePassword =
+                                                  !_obscurePassword),
+                                      icon: Icon(_obscurePassword
+                                          ? Icons.visibility_outlined
+                                          : Icons.visibility_off_outlined),
+                                    ),
+                                  ),
+                                  validator: (value) =>
+                                      (value ?? '').length >= 6
+                                          ? null
+                                          : l10n.passwordTooShort,
+                                ),
+                                if (!_createMode)
+                                  Align(
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    child: TextButton(
+                                      key: const Key('forgotPasswordButton'),
+                                      onPressed:
+                                          auth.busy ? null : _forgotPassword,
+                                      child: Text(l10n.forgotPassword),
+                                    ),
+                                  )
+                                else
+                                  const SizedBox(height: 12),
+                                ElevatedButton(
+                                  key: const Key('emailSubmitButton'),
+                                  onPressed: auth.busy ? null : _submitEmail,
+                                  style: ElevatedButton.styleFrom(
+                                    minimumSize: const Size.fromHeight(52),
+                                  ),
+                                  child: _emailBusy
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                              strokeWidth: 2),
+                                        )
+                                      : Text(_createMode
+                                          ? l10n.createAccountButton
+                                          : l10n.signInButton),
+                                ),
+                                const SizedBox(height: 4),
+                                TextButton(
+                                  key: const Key('toggleAuthModeButton'),
+                                  onPressed: auth.busy
+                                      ? null
+                                      : () => setState(() {
+                                            _createMode = !_createMode;
+                                          }),
+                                  child: Text(_createMode
+                                      ? l10n.haveAccountSignIn
+                                      : l10n.noAccountCreate),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                     if (!auth.googleAvailable) ...[
                       const SizedBox(height: 16),
@@ -116,7 +325,7 @@ class SignInScreen extends StatelessWidget {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
                     Text(
                       l10n.versionLabel,
                       textAlign: TextAlign.center,
