@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_localization.dart';
 import '../../core/humrah_logo.dart';
 import '../../core/page_container.dart';
+import '../../core/back_button.dart';
 
 /// Plain information pages: About ہمراہ, Safety and privacy, Help and
 /// FAQ, Contact Transport Office. No invented pricing or claims.
@@ -52,7 +53,10 @@ class InfoScreen extends StatelessWidget {
         ),
     };
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+          leading: const HumrahBackButton(onDark: true),
+          leadingWidth: 96,
+          title: Text(title)),
       body: SingleChildScrollView(
         child: PageContainer(
           child: Column(
