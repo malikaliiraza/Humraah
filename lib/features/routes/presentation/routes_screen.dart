@@ -15,7 +15,7 @@ import '../data/models/bus_route.dart';
 import '../data/repositories/route_repository.dart';
 import 'route_card.dart';
 
-enum _RouteFilter { all, sample, custom }
+enum _RouteFilter { all, custom }
 
 /// Routes page: search, filter, timetable-style list, and a detail
 /// sheet per route with ticket and start-trip actions.
@@ -39,7 +39,6 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
   Future<void> _loadOwnRoutes() async {
     final auth = context.read<AuthService>();
-    if (auth.isDemo) await const TripTicketRepository().ensureDemoTicket();
     final tickets = await const TripTicketRepository().visibleTickets(auth);
     final pass = await const BusPassRepository().loadPass();
     if (!mounted) return;
@@ -87,7 +86,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                route.isCustom ? l10n.customRouteLabel : l10n.sampleRouteLabel,
+                l10n.customRouteLabel,
                 style: Theme.of(sheetContext).textTheme.bodySmall,
               ),
               const SizedBox(height: 16),
@@ -188,12 +187,11 @@ class _RoutesScreenState extends State<RoutesScreen> {
     final query = _query.trim().toLowerCase();
     final auth = context.watch<AuthService>();
     final scoped = DataScope.isScoped(auth);
-    final visible =
-        DataScope.visibleRoutes(auth, repository.routes, _ownRouteIds);
+    final visible = DataScope.visibleRoutes(auth,
+        repository.routes.where((r) => r.isCustom).toList(), _ownRouteIds);
     final routes = visible.where((route) {
       final matchesFilter = switch (_filter) {
         _RouteFilter.all => true,
-        _RouteFilter.sample => !route.isCustom,
         _RouteFilter.custom => route.isCustom,
       };
       final matchesQuery = query.isEmpty ||
@@ -213,11 +211,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                 style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 4),
             Text(
-              scoped
-                  ? l10n.myRouteOnly
-                  : repository.hasCustomRoutes
-                      ? l10n.routesWithCustomNote
-                      : l10n.sampleRoutesNote,
+              scoped ? l10n.myRouteOnly : l10n.routesWithCustomNote,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
@@ -238,8 +232,6 @@ class _RoutesScreenState extends State<RoutesScreen> {
                 segments: [
                   ButtonSegment(
                       value: _RouteFilter.all, label: Text(l10n.allRoutes)),
-                  ButtonSegment(
-                      value: _RouteFilter.sample, label: Text(l10n.sampleOnly)),
                   ButtonSegment(
                       value: _RouteFilter.custom,
                       label: Text(l10n.yourRoutesOnly)),

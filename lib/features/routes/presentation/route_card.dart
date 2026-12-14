@@ -81,7 +81,7 @@ class RouteCard extends StatelessWidget {
                         Text(
                           route.isCustom
                               ? l10n.customRouteLabel
-                              : l10n.sampleRouteLabel,
+                              : l10n.customRouteLabel,
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
