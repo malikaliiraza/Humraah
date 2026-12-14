@@ -16,7 +16,7 @@ import 'features/routes/data/repositories/route_repository.dart';
 import 'features/shell/app_shell.dart';
 import 'features/sos/data/sos_repository.dart';
 import 'features/sos/domain/sos_notification_service.dart';
-import 'features/workspace/workspace_service.dart';
+import 'features/tripsystem/trip_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,13 +26,9 @@ Future<void> main() async {
   // filled lib/core/firebase_config.dart. Failure never blocks guest
   // mode.
   await FirebaseConfig.initialise();
-  // Demo mode shows labelled sample routes for owner checking.
-  // Production (sold university) starts empty: real routes only,
-  // created by that university's transport office.
-  final appMode = await WorkspaceService().mode();
-  final repository = RouteRepository(
-    routes: appMode == AppMode.production ? [] : null,
-  );
+  // Real app only (demo removed in v0.14.0): starts empty, routes
+  // and trips are created by the university Admin.
+  final repository = RouteRepository(routes: []);
   await repository.loadCustomRoutes();
   await repository.loadRecordedHistory();
   final adminRepository = AdminRepository();
@@ -47,6 +43,8 @@ Future<void> main() async {
   await universityProfileRepository.load();
   final languageService = await LanguageService.load();
   final authService = await AuthService.load();
+  final tripRepository = TripRepository();
+  await tripRepository.load();
   runApp(
     HumrahApp(
       repository: repository,
@@ -57,6 +55,7 @@ Future<void> main() async {
       universityProfileRepository: universityProfileRepository,
       languageService: languageService,
       authService: authService,
+      tripRepository: tripRepository,
     ),
   );
 }
@@ -81,6 +80,7 @@ class HumrahApp extends StatelessWidget {
     this.universityProfileRepository,
     this.languageService,
     this.authService,
+    this.tripRepository,
     super.key,
   });
 
@@ -92,9 +92,9 @@ class HumrahApp extends StatelessWidget {
   final UniversityProfileRepository? universityProfileRepository;
   final LanguageService? languageService;
 
-  /// Session/role store. Defaults to signed-out (sign-in page first);
-  /// tests pass [AuthService.demo] to open the shell directly.
+  /// Session/role store. Defaults to signed-out (sign-in page first).
   final AuthService? authService;
+  final TripRepository? tripRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +120,9 @@ class HumrahApp extends StatelessWidget {
         ChangeNotifierProvider<AuthService>.value(
           value: authService ?? AuthService(),
         ),
+        ChangeNotifierProvider<TripRepository>.value(
+          value: tripRepository ?? TripRepository(),
+        ),
       ],
       child: Consumer2<LanguageService, AuthService>(
         builder: (context, language, auth, _) {
@@ -130,8 +133,8 @@ class HumrahApp extends StatelessWidget {
             // A new key forces the Navigator to the new stage screen
             // (shell Home / roles / landing) immediately.
             key: ValueKey(
-                '${auth.stage}-${auth.role}-${auth.isGuest}-${auth.isVerified}'),
-            title: 'ہمراہ | Humrah',
+                '${auth.stage}-${auth.role}-${auth.isVerified}-${auth.tripId}'),
+            title: 'Humrah - Smart University Transport',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
             builder: (context, child) => Directionality(
