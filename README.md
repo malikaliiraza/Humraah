@@ -12,9 +12,9 @@ parents can follow the route, and the transport office runs its fleet
 from one dashboard.
 
 **Live:** https://hum-raah.web.app (same site also at https://humrah-pk.web.app)
-**Version:** 0.14.4
+**Version:** 0.14.5
 
-## How to run it (v0.14.4)
+## How to run it (v0.14.5)
 
 Demo mode is removed. Everything is real from the first screen.
 
@@ -67,6 +67,15 @@ server-signed rotating tokens and tenant-scoped Firestore rules.
 
 ## What is inside
 
+- **Google sign-in on phones (v0.14.5)** — on mobile web and in
+  the installed app, Continue with Google now uses a full-page
+  redirect first instead of a popup. The popup opened the Google
+  account chooser in a separate tab, and after the account was
+  picked Firebase reported `popup-closed-by-user`, so sign-in
+  restarted with a false "cancelled" message. The redirect stays
+  in the same context and completes on return; desktop keeps the
+  popup with its redirect fallback. Email/password, Register and
+  the role/verification-code gate are unchanged.
 - **Cross-device trip codes (v0.14.4)** — a trip code Admin issued now redeems on the person's own phone, not only on Admin's device. When Admin is signed in and creates a trip and assigns people, the trip and each assignment (including a compact, dash-free form of the person's code and the parent code) sync to Firestore `trips/{tripId}` and `trip_assignments/{id}`. The student, teacher, driver or parent then signs in on their own phone, chooses their role and enters the code (any case, with or without dashes) plus the student ID/email it was issued to; Humrah finds the assignment in Firestore, brings that one trip onto the phone, and runs the same checks as a local code: revoked, trip still active, identifier match, and not already redeemed by someone else. The parent code on a student assignment works the same way and opens only that child on that trip. Revoking or removing a code in Admin also syncs, so other phones stop accepting it, and a regenerated code syncs with its new compact form. Sync status is honest on every record: `local` (Admin was signed out, nothing left the device), `synced`, or `syncFailed` (signed in but the write failed, so the code will not redeem elsewhere yet). If a phone cannot reach Firestore while checking a code, it says so and asks to retry online instead of claiming the code does not exist. This needs Firestore rules allowing signed-in read/write on `trips` and `trip_assignments` (see the rules below); without them, codes still work on Admin's own device only.
 - **Install app (v0.14.3)** — the website can be installed like a normal app. An **Install app** button sits on the sign-in screen and in More: when Chrome offers its install prompt (`beforeinstallprompt`, captured in `web/index.html`), tapping the button opens the browser's own install dialog; when no prompt is available (iPhone Safari, or Chrome before it offers one), it shows clear step-by-step instructions in English and Urdu (Chrome menu → Install app / Add to Home screen; Safari Share → Add to Home Screen). The button hides itself once Humrah is running installed (standalone display mode). The PWA manifest is standalone with 192/512 and maskable icons.
 - **Manual ticket entry, English tab title, Change role (v0.14.2)** — teacher Scan ticket manual entry accepts the ticket ID (`TKT-...`, any case) as well as the dynamic QR payload: one Verify tap consumes it, re-scan shows EXPIRED / ALREADY USED with a duplicate-scan alert. Entering a verification code (`STU-`/`TCH-`/`DRV-`/`PAR-`/`HUM-`) now says clearly that it is a verification code, not a ticket, and asks for the ticket ID or QR. The browser tab title stays English (Humrah - Smart University Transport) after the app loads, not only in index.html. More now has tappable **Change role** and **Enter another code** buttons, so a verified Admin can return to role selection (still signed in) to test a student/teacher code or switch portion; Sign out remains below.

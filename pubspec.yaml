@@ -1,7 +1,7 @@
 name: saferide_campus
 description: "Humrah (ہمراہ) — smart university transport for Pakistan: live bus tracking, Google and email sign-in, delay alerts, digital pass and offline QR tickets."
 publish_to: 'none'
-version: 0.14.4+28
+version: 0.14.5+29
 
 environment:
   sdk: ^3.0.0
