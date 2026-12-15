@@ -43,7 +43,7 @@ void main() {
     expect(find.byKey(const Key('emailSubmitButton')), findsOneWidget);
     expect(find.byKey(const Key('forgotPasswordButton')), findsOneWidget);
     expect(find.text('Sign in'), findsWidgets);
-    expect(find.text('Version 0.14.3'), findsOneWidget);
+    expect(find.text('Version 0.14.4'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -171,8 +171,8 @@ void main() {
       expect(urdu.signInButton, isNot(english.signInButton));
       expect(urdu.forgotPassword, isNotEmpty);
       expect(urdu.authErrorInvalidCredential, isNotEmpty);
-      expect(english.versionLabel, 'Version 0.14.3');
-      expect(urdu.versionLabel, contains('0.14.3'));
+      expect(english.versionLabel, 'Version 0.14.4');
+      expect(urdu.versionLabel, contains('0.14.4'));
     });
   });
 }
