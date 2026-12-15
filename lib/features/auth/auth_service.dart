@@ -629,12 +629,27 @@ class AuthService extends ChangeNotifier {
       notifyListeners();
       return result;
     }
-    return result.ok
-        ? const RedeemResult(error: RedeemError.notFound)
-        : (tripResult.error == RedeemError.mismatch ||
-                tripResult.error == RedeemError.revoked
-            ? tripResult
-            : result);
+    if (result.ok) {
+      return const RedeemResult(error: RedeemError.notFound);
+    }
+    // A trip code's own verdict is authoritative: wrong identifier,
+    // revoked, already used by someone else, or an inactive trip.
+    if (tripResult.error == RedeemError.mismatch ||
+        tripResult.error == RedeemError.revoked ||
+        tripResult.error == RedeemError.alreadyUsed ||
+        tripResult.error == RedeemError.expired) {
+      return tripResult;
+    }
+    // The trip-code check could not reach Firestore, so the code
+    // may still exist on Admin's device: report offline (retry
+    // online) instead of masking it as a bad-format invite code,
+    // unless the invite check itself found a definite verdict.
+    if (tripResult.error == RedeemError.offline &&
+        result.error != RedeemError.mismatch &&
+        result.error != RedeemError.revoked) {
+      return tripResult;
+    }
+    return result;
   }
 
   /// Old demo code entry, removed from the UI in v0.14.0.
