@@ -233,8 +233,12 @@ class TripAssignment {
         'email': email,
         'role': role.name,
         'code': code,
+        // Compact forms let Firestore find this assignment from the
+        // code as entered on another device, dashes/case aside.
+        'codeCompact': compact(code),
         'ticketId': ticketId,
         'parentCode': parentCode,
+        'parentCodeCompact': parentCode == null ? null : compact(parentCode!),
         'childIdentifier': childIdentifier,
         'redeemedBy': redeemedBy,
         'redeemedAt': redeemedAt?.toIso8601String(),
