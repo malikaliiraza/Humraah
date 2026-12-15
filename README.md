@@ -12,9 +12,9 @@ parents can follow the route, and the transport office runs its fleet
 from one dashboard.
 
 **Live:** https://hum-raah.web.app (same site also at https://humrah-pk.web.app)
-**Version:** 0.14.3
+**Version:** 0.14.4
 
-## How to run it (v0.14.3)
+## How to run it (v0.14.4)
 
 Demo mode is removed. Everything is real from the first screen.
 
@@ -53,13 +53,21 @@ Demo mode is removed. Everything is real from the first screen.
 
 Trips and assignments persist on device and sync best-effort to
 Firestore `trips/{tripId}` and `trip_assignments/{id}` when signed
-in, with honest local/synced status on each record. Client-side code
+in, with honest local/synced/sync-failed status on each record.
+That sync is what lets a code redeem on the person's own phone:
+Admin must be signed in when creating the trip and assigning
+people so the trip and codes reach Firestore, and each person
+signs in on their own phone and enters their code there. A code
+created while Admin was signed out stays only on Admin's device
+until it syncs. Cross-device redemption needs the Firestore rules
+for `trips` and `trip_assignments` shown below. Client-side code
 checks are not a production security boundary: a sold deployment
 should redeem codes and consume tickets in Cloud Functions with
 server-signed rotating tokens and tenant-scoped Firestore rules.
 
 ## What is inside
 
+- **Cross-device trip codes (v0.14.4)** — a trip code Admin issued now redeems on the person's own phone, not only on Admin's device. When Admin is signed in and creates a trip and assigns people, the trip and each assignment (including a compact, dash-free form of the person's code and the parent code) sync to Firestore `trips/{tripId}` and `trip_assignments/{id}`. The student, teacher, driver or parent then signs in on their own phone, chooses their role and enters the code (any case, with or without dashes) plus the student ID/email it was issued to; Humrah finds the assignment in Firestore, brings that one trip onto the phone, and runs the same checks as a local code: revoked, trip still active, identifier match, and not already redeemed by someone else. The parent code on a student assignment works the same way and opens only that child on that trip. Revoking or removing a code in Admin also syncs, so other phones stop accepting it, and a regenerated code syncs with its new compact form. Sync status is honest on every record: `local` (Admin was signed out, nothing left the device), `synced`, or `syncFailed` (signed in but the write failed, so the code will not redeem elsewhere yet). If a phone cannot reach Firestore while checking a code, it says so and asks to retry online instead of claiming the code does not exist. This needs Firestore rules allowing signed-in read/write on `trips` and `trip_assignments` (see the rules below); without them, codes still work on Admin's own device only.
 - **Install app (v0.14.3)** — the website can be installed like a normal app. An **Install app** button sits on the sign-in screen and in More: when Chrome offers its install prompt (`beforeinstallprompt`, captured in `web/index.html`), tapping the button opens the browser's own install dialog; when no prompt is available (iPhone Safari, or Chrome before it offers one), it shows clear step-by-step instructions in English and Urdu (Chrome menu → Install app / Add to Home screen; Safari Share → Add to Home Screen). The button hides itself once Humrah is running installed (standalone display mode). The PWA manifest is standalone with 192/512 and maskable icons.
 - **Manual ticket entry, English tab title, Change role (v0.14.2)** — teacher Scan ticket manual entry accepts the ticket ID (`TKT-...`, any case) as well as the dynamic QR payload: one Verify tap consumes it, re-scan shows EXPIRED / ALREADY USED with a duplicate-scan alert. Entering a verification code (`STU-`/`TCH-`/`DRV-`/`PAR-`/`HUM-`) now says clearly that it is a verification code, not a ticket, and asks for the ticket ID or QR. The browser tab title stays English (Humrah - Smart University Transport) after the app loads, not only in index.html. More now has tappable **Change role** and **Enter another code** buttons, so a verified Admin can return to role selection (still signed in) to test a student/teacher code or switch portion; Sign out remains below.
 - **Sign-in buttons always work (v0.14.1)** — Sign in, Register, Forgot Password and Continue with Google are always enabled with strong contrast, even with empty fields; tapping Sign in empty shows validation under the fields instead of a grey disabled button. Browser tab title is now English only (Humrah - Smart University Transport) so it does not render as boxes on systems without an Urdu font; Urdu stays in the logo and app. Every sub-screen has a clear Back button (register returns to sign in, wizard steps go back a step, browser/system back returns to the previous screen), and the chrome is tightened to a professional transport-office look: smaller card/control corners, visible input and outline borders, quiet teal/amber/paper palette, no gradients, glow or emoji icons.
@@ -232,6 +240,23 @@ service cloud.firestore {
       // Authenticated read for the redemption check; office writes.
       // Ideal production: create/revoke only when the caller's
       // users/{uid} role is office, redemption via Cloud Function.
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+    match /trips/{tripId} {
+      // Signed-in read so a person can fetch the one trip their
+      // code opened on their own phone; Admin writes.
+      // Ideal production: create/edit only when the caller's
+      // users/{uid} role is office for that university.
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+    match /trip_assignments/{assignmentId} {
+      // Signed-in read for cross-device code redemption (query by
+      // codeCompact / parentCodeCompact); Admin writes, and the
+      // redeeming person marks their own assignment redeemed.
+      // Ideal production: redemption in a Cloud Function so a code
+      // cannot be taken over by racing, and writes scoped by role.
       allow read: if request.auth != null;
       allow write: if request.auth != null;
     }
