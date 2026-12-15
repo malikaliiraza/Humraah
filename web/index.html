@@ -110,6 +110,21 @@
         window.matchMedia('(display-mode: standalone)').matches ||
         window.navigator.standalone === true;
     };
+    // Browser signals for the Google sign-in popup-vs-redirect
+    // decision (Flutter, via JS interop): on mobile web and in the
+    // installed app the popup runs in a separate tab and Firebase
+    // reports popup-closed-by-user after account selection, so
+    // those contexts redirect first. See
+    // lib/core/google_sign_in_decision.dart.
+    window.humrahBrowserSignals = function () {
+      return JSON.stringify({
+        standalone: window.humrahIsStandalone(),
+        userAgent: window.navigator.userAgent || '',
+        coarsePointer:
+          window.matchMedia('(pointer: coarse)').matches,
+        screenWidth: (window.screen && window.screen.width) || 0
+      });
+    };
     window.humrahPromptInstall = function () {
       if (!humrahDeferredInstallPrompt) return Promise.resolve(false);
       var promptEvent = humrahDeferredInstallPrompt;
