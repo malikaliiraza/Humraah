@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/firebase_config.dart';
+import '../../core/google_sign_in_mode.dart';
 import '../tripsystem/trip_repository.dart';
 import 'invite_service.dart';
 
@@ -211,7 +212,7 @@ class AuthService extends ChangeNotifier {
   /// Firebase error codes where the popup itself cannot work in this
   /// browser (mobile and in-app browsers block or break popups), so
   /// one redirect attempt is the right fallback. A popup the user
-  /// deliberately closed is not in this list.
+  /// deliberately closed on desktop is not in this list.
   static const Set<String> redirectFallbackCodes = {
     'popup-blocked',
     'operation-not-supported-in-this-environment',
@@ -223,8 +224,23 @@ class AuthService extends ChangeNotifier {
   static String normalizeCode(String code) =>
       code.startsWith('auth/') ? code.substring(5) : code;
 
-  static bool shouldFallbackToRedirect(String code) =>
-      redirectFallbackCodes.contains(normalizeCode(code));
+  /// Whether a failed Google popup should retry once as a redirect.
+  ///
+  /// [popupUnreliable] is true on mobile web and in the installed
+  /// PWA (see google_sign_in_decision.dart). There the popup runs
+  /// in a separate tab/context, so Firebase reports
+  /// `popup-closed-by-user` even after the user picked their
+  /// account; that is the environment closing it, not a cancel, so
+  /// it falls back to redirect instead of falsely telling the user
+  /// they cancelled. On desktop a closed popup stays a cancel.
+  /// The retry is a single redirect, completed by
+  /// getRedirectResult in [load], so it cannot loop.
+  static bool shouldFallbackToRedirect(String code,
+      {bool popupUnreliable = false}) {
+    final normalized = normalizeCode(code);
+    if (redirectFallbackCodes.contains(normalized)) return true;
+    return popupUnreliable && normalized == 'popup-closed-by-user';
+  }
 
   /// Maps a Firebase Auth error code to the message kind the UI shows.
   static AuthErrorKind kindForCode(String code) {
@@ -344,13 +360,16 @@ class AuthService extends ChangeNotifier {
 
   /// Real Google sign-in through Firebase Auth.
   ///
-  /// Web tries the popup first. On phones and in-app browsers the
-  /// popup is often blocked or unsupported, which previously looked
-  /// like "the option is there but sign-in does not happen", so those
-  /// specific failures fall back once to a full-page redirect. The
-  /// return is completed in [load] through getRedirectResult. A popup
-  /// the user closed on purpose does not redirect; it reports a clear
-  /// cancelled message instead.
+  /// Mobile web and the installed PWA redirect FIRST (v0.14.5):
+  /// there the popup opens the Google chooser in a separate
+  /// tab/context, and after the user picks their account Firebase
+  /// reports popup-closed-by-user, so sign-in appeared to restart
+  /// with a false "cancelled" message. A redirect stays in the
+  /// same context and the return is completed in [load] through
+  /// getRedirectResult. Desktop web keeps the popup first, with
+  /// one redirect fallback when the popup cannot work in that
+  /// browser. A popup the desktop user closed on purpose does not
+  /// redirect; it reports a clear cancelled message instead.
   Future<AuthResult> signInWithGoogle() async {
     if (_busy) {
       return const AuthResult.failure(AuthErrorKind.unknown, code: 'busy');
@@ -376,6 +395,13 @@ class AuthService extends ChangeNotifier {
         await _finishSignIn(user);
         return const AuthResult.success();
       }
+      final popupUnreliable = googleSignInPrefersRedirect();
+      if (popupUnreliable) {
+        debugPrint('Humrah Google sign-in: mobile/standalone, '
+            'using redirect first.');
+        await FirebaseAuth.instance.signInWithRedirect(provider);
+        return const AuthResult.redirecting();
+      }
       try {
         final credential =
             await FirebaseAuth.instance.signInWithPopup(provider);
@@ -387,7 +413,10 @@ class AuthService extends ChangeNotifier {
         await _finishSignIn(user);
         return const AuthResult.success();
       } on FirebaseAuthException catch (e) {
-        if (!shouldFallbackToRedirect(e.code)) return _failure(e);
+        if (!shouldFallbackToRedirect(e.code,
+            popupUnreliable: popupUnreliable)) {
+          return _failure(e);
+        }
         debugPrint('Humrah Google popup failed (${e.code}); using redirect.');
         await FirebaseAuth.instance.signInWithRedirect(provider);
         return const AuthResult.redirecting();
