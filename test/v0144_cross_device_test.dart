@@ -198,15 +198,16 @@ void main() {
     });
   });
 
-  test('v0.14.4 version is consistent in app, pubspec and README', () {
+  test('v0.14.5 version is consistent in app, pubspec and README', () {
     expect(const AppLocalizations(AppLanguage.english).versionLabel,
-        'Version 0.14.4');
+        'Version 0.14.5');
     expect(const AppLocalizations(AppLanguage.urdu).versionLabel,
-        contains('0.14.4'));
+        contains('0.14.5'));
     expect(File('pubspec.yaml').readAsStringSync(),
-        contains('version: 0.14.4+28'));
+        contains('version: 0.14.5+29'));
     final readme = File('README.md').readAsStringSync();
-    expect(readme, contains('**Version:** 0.14.4'));
+    expect(readme, contains('**Version:** 0.14.5'));
+    expect(readme, contains('Google sign-in on phones (v0.14.5)'));
     expect(readme, contains('Cross-device trip codes (v0.14.4)'));
     expect(readme, contains('match /trip_assignments/{assignmentId}'));
   });
