@@ -88,7 +88,7 @@ void main() {
     await tester.pump();
     // Present in the tree; on web it renders unless already installed.
     expect(find.byType(InstallAppButton), findsOneWidget);
-    expect(find.text('Version 0.14.3'), findsOneWidget);
+    expect(find.text('Version 0.14.4'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
