@@ -898,7 +898,7 @@ class AppLocalizations {
         'Monday to Friday during university office hours. Visit the transport office on campus for route changes, bus timings and lost items',
     'contactDetailsNote':
         'Phone and email are added by your university when it adopts Humrah, so no number is shown here until then',
-    'versionLabel': 'Version 0.14.3',
+    'versionLabel': 'Version 0.14.4',
     'back': 'Back',
     'close': 'Close',
     'installApp': 'Install app',
@@ -1819,7 +1819,7 @@ class AppLocalizations {
         'پیر سے جمعہ، یونیورسٹی کے دفتر کے اوقات میں۔ روٹ کی تبدیلی، بس کے اوقات اور گم شدہ چیز کے لیے کیمپس کے ٹرانسپورٹ آفس آئیں',
     'contactDetailsNote':
         'فون اور ای میل آپ کی یونیورسٹی ہمراہ اپنانے پر شامل کرے گی، اس لیے تب تک یہاں کوئی نمبر نہیں دکھایا جاتا',
-    'versionLabel': 'ورژن 0.14.3',
+    'versionLabel': 'ورژن 0.14.4',
     'back': 'واپس',
     'close': 'بند کریں',
     'installApp': 'ایپ انسٹال کریں',
